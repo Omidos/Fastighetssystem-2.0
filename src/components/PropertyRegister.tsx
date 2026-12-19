@@ -84,6 +84,7 @@ import {
   Briefcase,
   Building2,
   Check,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Columns3,
@@ -98,6 +99,7 @@ import {
   Link2,
   List,
   MapPin,
+  MoreHorizontal,
   Pencil,
   Plus,
   Printer,
@@ -117,6 +119,96 @@ const COMPACT_PROPERTY_COLUMN = 'text-[var(--ds-muted)]';
 function compactPropertyText(text: string | null | undefined, displayText = text) {
   return <span className="block min-w-0 max-w-[9rem] truncate sm:max-w-[12rem] xl:max-w-[15rem]" title={text || undefined}>{displayText || '–'}</span>;
 }
+
+/**
+ * Progressiv visning: viktigaste informationen först, detaljer vid behov.
+ * Sekundära block fälls ihop som standard och öppnas av användaren.
+ */
+function DisclosureSection({
+  title,
+  hint,
+  defaultOpen = false,
+  children,
+}: {
+  title: string;
+  hint?: string;
+  defaultOpen?: boolean;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(defaultOpen);
+  return (
+    <section className="ds-card overflow-hidden">
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="w-full flex items-center justify-between gap-3 px-5 py-3.5 text-left cursor-pointer"
+      >
+        <span className="min-w-0">
+          <span className="block text-sm font-semibold" style={{ color: 'var(--ds-ink-strong)' }}>{title}</span>
+          {hint && !open && (
+            <span className="block text-xs truncate" style={{ color: 'var(--ds-muted)' }}>{hint}</span>
+          )}
+        </span>
+        <ChevronDown
+          className="w-4 h-4 shrink-0 transition-transform"
+          style={{ color: 'var(--ds-muted)', transform: open ? 'rotate(180deg)' : undefined }}
+          aria-hidden="true"
+        />
+      </button>
+      {open && <div className="px-5 pb-5">{children}</div>}
+    </section>
+  );
+}
+
+/** Sekundära åtgärder samlade bakom en enda "Mer"-knapp i stället för många synliga knappar. */
+function MoreMenu({
+  label = 'Mer',
+  activeLabel,
+  children,
+}: {
+  label?: string;
+  activeLabel?: string;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div
+      className="relative"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') setOpen(false);
+      }}
+    >
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="ds-btn-secondary inline-flex items-center gap-1.5 text-xs cursor-pointer whitespace-nowrap"
+      >
+        <MoreHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
+        <span>{activeLabel || label}</span>
+        <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+      </button>
+      {open && (
+        <div
+          role="menu"
+          className="absolute right-0 top-full z-40 mt-1.5 min-w-52 rounded-xl border p-1.5 shadow-lg flex flex-col gap-0.5"
+          style={{ backgroundColor: 'var(--ds-surface-solid, var(--ds-surface))', borderColor: 'var(--ds-border)' }}
+          onClick={() => setOpen(false)}
+        >
+          {children}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const moreMenuItemClass =
+  'w-full inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-left cursor-pointer hover:bg-[var(--ds-surface-2)]';
 
 function agreementDateInput(value?: string) {
   return value?.match(/^\d{4}-\d{2}-\d{2}(?=$|T| )/)?.[0] || '';
@@ -2741,12 +2833,31 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <div className="ds-btn-group">
-              {onSetLinkedReminder && !selectedProperty.archived && <LinkedReminderButton iconOnly
-                when={linkedReminderOf?.(selectedProperty.id)} onClick={()=>onSetLinkedReminder(selectedProperty)}/>}
+            {((onSetLinkedReminder && !selectedProperty.archived) || !localCoordinator) && (
+            <MoreMenu>
+              {onSetLinkedReminder && !selectedProperty.archived && (
+                <span className="[&_button]:w-full [&_button]:justify-start">
+                  <LinkedReminderButton
+                    when={linkedReminderOf?.(selectedProperty.id)}
+                    onClick={() => onSetLinkedReminder(selectedProperty)}
+                  />
+                </span>
+              )}
+              {!localCoordinator && (
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => openQrModal(selectedProperty)}
+                  className={moreMenuItemClass}
+                >
+                  <QrCode className="w-4 h-4" aria-hidden="true" />
+                  <span>QR-kod och kundportal</span>
+                </button>
+              )}
               {!localCoordinator && canEdit && onUpdateProperty && (
                 <button
                   type="button"
+                  role="menuitem"
                   onClick={() => {
                     if (selectedProperty.archived) {
                       void onUpdateProperty(selectedProperty.id, {
@@ -2757,24 +2868,14 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                       openArchivePropertyModal(selectedProperty);
                     }
                   }}
-                  data-tooltip={selectedProperty.archived ? 'Återställ fastighet' : 'Arkivera fastighet'}
-                  aria-label={selectedProperty.archived ? 'Återställ fastighet' : 'Arkivera fastighet'}
-                  className="ds-icon-btn ds-btn-secondary cursor-pointer"
+                  className={moreMenuItemClass}
                 >
-                  <Archive className="w-4 h-4" style={{ color: 'var(--ds-warn)' }} />
+                  <Archive className="w-4 h-4" style={{ color: 'var(--ds-warn)' }} aria-hidden="true" />
+                  <span>{selectedProperty.archived ? 'Återställ fastighet' : 'Arkivera fastighet'}</span>
                 </button>
               )}
-              {!localCoordinator && (
-              <button
-                type="button"
-                onClick={() => openQrModal(selectedProperty)}
-                data-tooltip="QR-kod och kundportal"
-                aria-label="QR-kod / Portal"
-                className="ds-icon-btn ds-btn-secondary cursor-pointer"
-              >
-                <QrCode className="w-4 h-4" />
-              </button>)}
-            </div>
+            </MoreMenu>
+            )}
             {canEdit && onCreateWorkOrderForProperty && (
               <button
                 type="button"
@@ -2830,6 +2931,35 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                 {selectedProperty.address}
               </p>
             </div>
+            {/* Sammanfattning först: nyckeltal utan att öppna detaljer. */}
+            <dl className="flex flex-wrap gap-x-5 gap-y-1 mt-2 text-xs" aria-label="Nyckeltal">
+              <div className="flex gap-1.5">
+                <dt style={{ color: 'var(--ds-muted)' }}>Verksamheter</dt>
+                <dd className="font-semibold tabular-nums">{propOccupancies.length}</dd>
+              </div>
+              {(selectedProperty.totalAreaM2 ?? 0) > 0 && (
+                <div className="flex gap-1.5">
+                  <dt style={{ color: 'var(--ds-muted)' }}>Yta</dt>
+                  <dd className="font-semibold tabular-nums">
+                    {Math.round(selectedProperty.totalAreaM2 ?? 0).toLocaleString('sv-SE')} m²
+                  </dd>
+                </div>
+              )}
+              <div className="flex gap-1.5">
+                <dt style={{ color: 'var(--ds-muted)' }}>Ärenden</dt>
+                <dd className="font-semibold tabular-nums">{propWorkorders.length}</dd>
+              </div>
+              <div className="flex gap-1.5">
+                <dt style={{ color: 'var(--ds-muted)' }}>Dokument &amp; ritningar</dt>
+                <dd className="font-semibold tabular-nums">{activeDocsCount + activeDrawingsCount}</dd>
+              </div>
+              {selectedProperty.archived && (
+                <div className="flex gap-1.5">
+                  <dt style={{ color: 'var(--ds-muted)' }}>Status</dt>
+                  <dd className="font-semibold" style={{ color: 'var(--ds-warn)' }}>Arkiverad</dd>
+                </div>
+              )}
+            </dl>
 
           <div className="ds-detail-tabs" role="tablist" aria-label="Flikar på lokalkortet"
             onKeyDown={(e) => {
@@ -2860,6 +2990,10 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
         {activeTab === 'overview' && (
           <div className="space-y-5">
             {!localCoordinator && (
+            <DisclosureSection
+              title="Avtal"
+              hint="Hyresavtal och villkor — öppna vid behov"
+            >
             <PropertyAgreementView
               key={selectedProperty.id}
               property={selectedProperty}
@@ -2876,13 +3010,20 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                 setDokSubView('docs');
                 setActiveTab('dok');
               }}
-            />)}
+            />
+            </DisclosureSection>
+            )}
+            <DisclosureSection
+              title="Kopplade filer"
+              hint="Länkade dokument och mappar — öppna vid behov"
+            >
             <PropertyLinkedFilesSection
               propertyId={selectedProperty.id}
               category="avtal"
               properties={properties}
               canEdit={canEdit}
             />
+            </DisclosureSection>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="ds-card p-5 space-y-3">
                 <div className="flex items-center justify-between border-b border-[var(--ds-border-soft)] pb-2">
@@ -3171,14 +3312,6 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                     QR-felanmälan
                   </p>
                   <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => openQrModal(selectedProperty)}
-                      className="ds-btn-secondary inline-flex items-center gap-1.5 text-xs cursor-pointer"
-                    >
-                      <QrCode className="w-3.5 h-3.5" style={{ color: 'var(--ds-accent)' }} />
-                      <span>QR-kod</span>
-                    </button>
                     {onOpenCustomerPortal && (
                       <button
                         type="button"
@@ -4965,79 +5098,41 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                 <span>Karta</span>
               </button>
             )}
-            {!localCoordinator && <button
-              type="button"
-              role="tab"
-              aria-selected={activeSubView !== 'map' && activeSubView !== 'compare' && listTab === 'agreements'}
-              data-active={activeSubView !== 'map' && activeSubView !== 'compare' && listTab === 'agreements' ? 'true' : 'false'}
-              onClick={() => {
-                setSubView('list');
-                setListTab('agreements');
-              }}
-              className="ds-segmented-btn cursor-pointer"
-            >
-              <FileText className="w-3.5 h-3.5" style={{ color: 'var(--ds-accent)' }} aria-hidden="true" />
-              <span>Avtal</span>
-            </button>}
-            {!localCoordinator && <button
-              type="button"
-              role="tab"
-              aria-selected={activeSubView !== 'map' && activeSubView !== 'compare' && listTab === 'owners'}
-              data-active={
-                activeSubView !== 'map' && activeSubView !== 'compare' && listTab === 'owners'
-                  ? 'true'
-                  : 'false'
-              }
-              onClick={() => {
-                setSubView('list');
-                setListTab('owners');
-              }}
-              className="ds-segmented-btn cursor-pointer"
-            >
-              <Building2 className="w-3.5 h-3.5" style={{ color: 'var(--ds-accent)' }} />
-              <span>Fastighetsägare ({propertyOwners.length})</span>
-            </button>}
-            {!localCoordinator && <button
-              type="button"
-              role="tab"
-              aria-selected={activeSubView !== 'map' && activeSubView !== 'compare' && listTab === 'boundaries'}
-              data-active={
-                activeSubView !== 'map' && activeSubView !== 'compare' && listTab === 'boundaries'
-                  ? 'true'
-                  : 'false'
-              }
-              onClick={() => {
-                setSubView('list');
-                setListTab('boundaries');
-              }}
-              className="ds-segmented-btn cursor-pointer"
-            >
-              <Scale className="w-3.5 h-3.5" style={{ color: 'var(--ds-accent)' }} />
-              <span>Gränsdragning ({boundaries.length})</span>
-            </button>}
-            {!localCoordinator && moduleConfig?.modules?.drawings !== false && (
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeSubView !== 'map' && activeSubView !== 'compare' && listTab === 'drawings'}
-                data-active={
-                  activeSubView !== 'map' && activeSubView !== 'compare' && listTab === 'drawings'
-                    ? 'true'
-                    : 'false'
-                }
-                onClick={() => {
-                  setSubView('list');
-                  setListTab('drawings');
-                }}
-                className="ds-segmented-btn cursor-pointer"
-              >
-                <FileText className="w-3.5 h-3.5" style={{ color: 'var(--ds-accent)' }} />
-                <span>
-                  Ritningar ({propDocs.filter((d) => !d.archived && d.kind === 'Ritning').length})
-                </span>
-              </button>
-            )}
           </div>
+          {!localCoordinator && (
+            <MoreMenu
+              activeLabel={
+                listTab === 'agreements' ? 'Avtal'
+                : listTab === 'owners' ? 'Fastighetsägare'
+                : listTab === 'boundaries' ? 'Gränsdragning'
+                : listTab === 'drawings' ? 'Ritningar'
+                : undefined
+              }
+            >
+              <button type="button" role="menuitem" className={moreMenuItemClass}
+                onClick={() => { setSubView('list'); setListTab('agreements'); }}>
+                <FileText className="w-4 h-4" style={{ color: 'var(--ds-accent)' }} aria-hidden="true" />
+                <span>Avtal</span>
+              </button>
+              <button type="button" role="menuitem" className={moreMenuItemClass}
+                onClick={() => { setSubView('list'); setListTab('owners'); }}>
+                <Building2 className="w-4 h-4" style={{ color: 'var(--ds-accent)' }} aria-hidden="true" />
+                <span>Fastighetsägare ({propertyOwners.length})</span>
+              </button>
+              <button type="button" role="menuitem" className={moreMenuItemClass}
+                onClick={() => { setSubView('list'); setListTab('boundaries'); }}>
+                <Scale className="w-4 h-4" style={{ color: 'var(--ds-accent)' }} aria-hidden="true" />
+                <span>Gränsdragning ({boundaries.length})</span>
+              </button>
+              {moduleConfig?.modules?.drawings !== false && (
+                <button type="button" role="menuitem" className={moreMenuItemClass}
+                  onClick={() => { setSubView('list'); setListTab('drawings'); }}>
+                  <FileText className="w-4 h-4" style={{ color: 'var(--ds-accent)' }} aria-hidden="true" />
+                  <span>Ritningar ({propDocs.filter((d) => !d.archived && d.kind === 'Ritning').length})</span>
+                </button>
+              )}
+            </MoreMenu>
+          )}
           </div>
 
           {activeSubView !== 'map' &&

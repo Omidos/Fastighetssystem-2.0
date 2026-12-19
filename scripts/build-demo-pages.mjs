@@ -24,44 +24,10 @@ execFileSync(process.execPath, [viteBin, 'build', '--config', 'vite.demo-pages.c
 });
 
 let html = readFileSync(path.join(outDir, 'index.html'), 'utf8');
+// Demopresentationen (stegkort, integritet, tack till Jesper) renderas av
+// React-komponenten DemoIntro endast på översiktssidan, så texten inte
+// upprepas på varje sida. Här läggs bara en noscript-notis in statiskt.
 const presentation = `
-    <footer lang="sv" style="max-width:56rem;margin:0 auto;padding:2rem 1.25rem 3rem;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#0f172a;line-height:1.6">
-      <h1 style="font-size:1.5rem;margin:0 0 .5rem">Fastighetssystem — demo</h1>
-      <p>Fastighetssystem är ett local-first verksamhetsstöd för
-      fastighetsförvaltning: register, felanmälan med intern prioritering,
-      komponentregister och underhållsplan, dokument- och mappimport samt
-      Hustomten, en lokal AI-kärna som tolkar svensk text, föreslår
-      kategori och åtgärd och lär sig av personalens rättelser — helt utan
-      molntjänst. Systemet passar förvaltare och lokalsamordnare som vill
-      äga sin data och kunna migrera den fritt.</p>
-      <p>Det här är en demo med <strong>påhittade exempeldata</strong> som
-      du kan testa direkt i webbläsaren ovan. Källkoden finns på
-      <a href="https://github.com/Omidos/Fastighetssystem-2.0">GitHub</a>.</p>
-      <ol style="list-style:none;padding:0;margin:1.5rem 0;display:grid;gap:.75rem">
-        <li style="background:#0b1f3a;color:#fff;border-radius:.75rem;padding:1rem 1.25rem">
-          <strong>1 · LÄS</strong> — Läs kort om systemet och Hustomten här
-          nedan, så vet du vad du testar.</li>
-        <li style="background:#0b1f3a;color:#fff;border-radius:.75rem;padding:1rem 1.25rem">
-          <strong>2 · TESTA</strong> — Skriv en felanmälan med egna ord,
-          prioritera internt i triage-kön, granska komponenternas
-          underhållsplan och sortera påhittade avtal och ritningar.</li>
-        <li style="background:#0b1f3a;color:#fff;border-radius:.75rem;padding:1rem 1.25rem">
-          <strong>3 · BYGG VIDARE</strong> — Hämta koden på GitHub, kör den
-          lokalt med en startfil för Windows eller Linux och hjälp till
-          att förbättra systemet.</li>
-      </ol>
-      <h2 style="font-size:1.1rem;margin:1.5rem 0 .5rem">Integritet i demon</h2>
-      <p>Demon sätter <strong>inga cookies</strong>, använder ingen
-      spårning eller analys och laddar inga externa skript eller typsnitt.
-      Ingenting du skriver skickas till eller sparas på någon server —
-      allt lever bara i din webbläsares minne och försvinner när du
-      stänger fliken. Öppnar du kartvyn hämtas kartbilder från
-      OpenStreetMap/ArcGIS först då. Lägg aldrig in riktiga
-      personuppgifter i demon. Läs mer i
-      <a href="https://github.com/Omidos/Fastighetssystem-2.0/blob/main/docs/GDPR.md">GDPR-dokumentationen</a>.</p>
-      <p>Tack till Jesper för inspiration till projektkartan:
-      <a href="https://youtu.be/jlyuf_F2pZk" rel="noopener noreferrer">youtu.be/jlyuf_F2pZk</a></p>
-    </footer>
     <noscript><p style="text-align:center;font-family:system-ui,sans-serif">Demon kräver JavaScript. Källkoden finns på GitHub: Omidos/Fastighetssystem-2.0.</p></noscript>`;
 html = html
   .replace('<title>Fastighetssystem</title>', '<title>Fastighetssystem — Demo (påhittade data)</title>')
