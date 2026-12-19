@@ -75,6 +75,7 @@ export const PropertyMapView: React.FC<PropertyMapViewProps> = ({
   const [selectedPropertyId, setSelectedPropertyId] = useState<string | null>(null);
   const [placingPropertyId, setPlacingPropertyId] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [mapFilter, setMapFilter] = useState<'alla' | 'arenden' | 'projekt' | 'utan-position'>('alla');
   const [gpsNotice, setGpsNotice] = useState<string | null>(null);
 
   const placingRef = useRef<string | null>(null);
@@ -82,14 +83,29 @@ export const PropertyMapView: React.FC<PropertyMapViewProps> = ({
 
   const filteredProperties = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return properties;
-    return properties.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        (p.address || '').toLowerCase().includes(q) ||
-        (p.objectNo || '').toLowerCase().includes(q)
-    );
-  }, [properties, search]);
+    return properties.filter((p) => {
+      if (
+        q &&
+        !p.name.toLowerCase().includes(q) &&
+        !(p.address || '').toLowerCase().includes(q) &&
+        !(p.objectNo || '').toLowerCase().includes(q)
+      ) {
+        return false;
+      }
+      if (mapFilter === 'arenden') {
+        return workorders.some(
+          (w) => w.propertyId === p.id && w.status !== 'Klart' && w.status !== 'Stängd'
+        );
+      }
+      if (mapFilter === 'projekt') {
+        return projects.some((pr) => pr.propertyId === p.id && pr.status !== 'Avslutat');
+      }
+      if (mapFilter === 'utan-position') {
+        return typeof p.lat !== 'number' || typeof p.lng !== 'number';
+      }
+      return true;
+    });
+  }, [properties, search, mapFilter, workorders, projects]);
 
   const placedProperties = useMemo(
     () =>
@@ -323,6 +339,30 @@ export const PropertyMapView: React.FC<PropertyMapViewProps> = ({
             placeholder="Sök lokal, adress, objektnr..."
             className="ds-input text-xs w-full sm:w-56"
           />
+          <div className="inline-flex flex-wrap items-center gap-1" role="group" aria-label="Filtrera lokaler på kartan">
+            {(
+              [
+                ['alla', 'Alla'],
+                ['arenden', 'Öppna ärenden'],
+                ['projekt', 'Projekt'],
+                ['utan-position', 'Utan position'],
+              ] as Array<[typeof mapFilter, string]>
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                aria-pressed={mapFilter === id}
+                onClick={() => setMapFilter(id)}
+                className={`px-2.5 py-1 text-xs rounded-full border cursor-pointer transition-colors ${
+                  mapFilter === id
+                    ? 'bg-[#0b1f3a] text-white border-[#0b1f3a] font-semibold'
+                    : 'border-[var(--ds-border)] text-[var(--ds-muted)] hover:text-[var(--ds-ink)]'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
           <div className="inline-flex items-center gap-1 rounded-lg border border-[var(--ds-border)] p-0.5">
             {(
               [
