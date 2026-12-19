@@ -24,12 +24,43 @@ execFileSync(process.execPath, [viteBin, 'build', '--config', 'vite.demo-pages.c
 });
 
 let html = readFileSync(path.join(outDir, 'index.html'), 'utf8');
+const presentation = `
+    <footer lang="sv" style="max-width:56rem;margin:0 auto;padding:2rem 1.25rem 3rem;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#0f172a;line-height:1.6">
+      <h1 style="font-size:1.5rem;margin:0 0 .5rem">Fastighetssystem — demo</h1>
+      <p>Fastighetssystem är ett local-first verksamhetsstöd för
+      fastighetsförvaltning: register, felanmälan med intern prioritering,
+      komponentregister och underhållsplan, dokument- och mappimport samt
+      Hustomten, en lokal AI-kärna som tolkar svensk text, föreslår
+      kategori och åtgärd och lär sig av personalens rättelser — helt utan
+      molntjänst. Systemet passar förvaltare och lokalsamordnare som vill
+      äga sin data och kunna migrera den fritt.</p>
+      <p>Det här är en demo med <strong>påhittade exempeldata</strong> som
+      du kan testa direkt i webbläsaren ovan. Källkoden finns på
+      <a href="https://github.com/Omidos/Fastighetssystem-2.0">GitHub</a>.</p>
+      <h2 style="font-size:1.1rem;margin:1.5rem 0 .5rem">Integritet i demon</h2>
+      <p>Demon sätter <strong>inga cookies</strong>, använder ingen
+      spårning eller analys och laddar inga externa skript eller typsnitt.
+      Ingenting du skriver skickas till eller sparas på någon server —
+      allt lever bara i din webbläsares minne och försvinner när du
+      stänger fliken. Öppnar du kartvyn hämtas kartbilder från
+      OpenStreetMap/ArcGIS först då. Lägg aldrig in riktiga
+      personuppgifter i demon. Läs mer i
+      <a href="https://github.com/Omidos/Fastighetssystem-2.0/blob/main/docs/GDPR.md">GDPR-dokumentationen</a>.</p>
+    </footer>
+    <noscript><p style="text-align:center;font-family:system-ui,sans-serif">Demon kräver JavaScript. Källkoden finns på GitHub: Omidos/Fastighetssystem-2.0.</p></noscript>`;
 html = html
   .replace('<title>Fastighetssystem</title>', '<title>Fastighetssystem — Demo (påhittade data)</title>')
+  .replace(/\s*<meta property="og:[^"]*" content="[^"]*" \/>/g, '')
+  .replace(/\s*<meta name="twitter:[^"]*" content="[^"]*" \/>/g, '')
+  .replace(
+    /<meta name="description" content="[^"]*" \/>/,
+    '<meta name="description" content="Testa Fastighetssystem live: local-first fastighetsförvaltning med Hustomten, en lokal AI-kärna som tolkar felanmälningar, sorterar avtal och ritningar och lär sig av rättelser. Demo med påhittade data, inga cookies, ingenting sparas." />\n    <meta property="og:title" content="Fastighetssystem — Demo" />\n    <meta property="og:description" content="Local-first fastighetssystem med lokal AI-kärna. Testa demon med påhittade data — inga cookies, ingen spårning, ingenting sparas på server." />\n    <meta property="og:type" content="website" />\n    <meta property="og:url" content="https://omidos.github.io/Fastighetssystem-2.0/" />',
+  )
   .replace(
     '<script type="module"',
     '<script>window.__OMNI_STANDALONE__=true;window.__FASTIGHET_DEMO__=true;</script>\n    <script type="module"',
-  );
+  )
+  .replace('<div id="root"></div>', `<div id="root"></div>${presentation}`);
 
 mkdirSync(docsDir, { recursive: true });
 rmSync(path.join(docsDir, 'demo-assets'), { recursive: true, force: true });

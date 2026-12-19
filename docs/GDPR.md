@@ -99,6 +99,15 @@ passage/larm eller ritningar över skyddsvärda lokaler. Bedömningen ska
 också pröva Malmö stads krav på informationsklassning och
 molntjänstanvändning.
 
+## Demo-sidan
+
+Den publika demon (GitHub Pages) sätter inga cookies, använder ingen
+spårning eller analys och laddar inga externa skript eller typsnitt.
+Ingenting skickas till eller sparas på någon server; allt lever i
+besökarens webbläsarminne. Externa kartbilder hämtas först om
+besökaren aktivt öppnar kartvyn. Demon innehåller endast påhittade
+data och ska aldrig matas med riktiga personuppgifter.
+
 ## Sammanfattning
 
 Inga riktiga data i repot eller demon — någonsin. Local-first, RAM-bara
