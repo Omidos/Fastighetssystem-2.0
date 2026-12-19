@@ -114,6 +114,8 @@ import {
 } from './utils/appHistory.ts';
 import { PageHelpModal } from './components/PageHelpModal.tsx';
 import { HelpHintChip } from './components/HelpHintChip.tsx';
+import { BugReportButton } from './components/BugReportButton.tsx';
+import { loadStoredLanguage, resolveLanguage } from './i18n/index.ts';
 import {
   applyAppearance,
   customThemeEquals,
@@ -3078,6 +3080,14 @@ export default function App() {
                   Demo<span className="hidden sm:inline"> — påhittade data</span>
                 </span>
               )}
+              <BugReportButton
+                moduleConfig={moduleConfig}
+                currentModule={currentView}
+                appVersion={__FASTIGHET_BUILD__.version}
+                language={resolveLanguage({ stored: loadStoredLanguage(), orgDefault: moduleConfig.setup?.language })}
+                isAdmin={activeUser.role === 'admin'}
+                onSaveConfig={async (updates) => { const saved = await api.updateModuleConfig(updates); setModuleConfig(saved); }}
+              />
               <p className="min-w-0 tabular-nums break-words" aria-label="Programversion">
                 <span className="sr-only sm:not-sr-only">Version </span>{__FASTIGHET_BUILD__.version}
                 {(__FASTIGHET_BUILD__.channel && !buildReleaseTag) || __FASTIGHET_BUILD__.revision

@@ -3,7 +3,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 
 export const SELF_UPDATE_REPO = 'Omidos/Fastighetssystem-2.0';
-export const RELEASE_TAG_PATTERN = /^v(\d{4})\.(\d{2})\.(\d{2})-(\d{4})$/;
+export const RELEASE_TAG_PATTERN = /^v(\d{4})\.(\d{2})\.(\d{2})(?:-(\d{4}))?$/;
 
 export type SelfUpdateState =
   | 'idle'
@@ -216,9 +216,9 @@ export function describeReleaseFailure(result: {stderr?: string; error?: Error},
   const detail = result.stderr || '';
   if (err?.code === 'ENOENT') return 'GitHub CLI (gh) hittades inte i data/runtime/ eller PATH.';
   if (err?.code === 'ETIMEDOUT' || /timed? out|timeout|deadline exceeded/i.test(detail)) return 'GitHub svarade inte i tid. Kontrollera nätverk och eventuell företagsproxy.';
-  if (/HTTP 404|not found|could not resolve to a repository/i.test(detail)) return 'GitHub hittar inte den privata FASTIGHETSSYSTEM-releasen. Kontrollera att rätt GitHub-konto har läsbehörighet till repot.';
+  if (/HTTP 404|not found|could not resolve to a repository/i.test(detail)) return 'GitHub hittar ingen publicerad release ännu. Releasen är publik — inget konto behövs; kontrollera nätet.';
   if (/HTTP 403|rate limit|forbidden|resource not accessible/i.test(detail)) return 'GitHub nekade åtkomst till releaser. Kontrollera repobehörighet, organisationspolicy eller anropsgräns.';
-  if (/HTTP 401|bad credentials|not logged|authentication|auth login/i.test(detail) || !authenticated) return 'Du är inte inloggad mot GitHub CLI (gh) med giltig behörighet. Logga in via webbläsaren för att hämta privata utgåvor.';
+  if (/HTTP 401|bad credentials|not logged|authentication|auth login/i.test(detail) || !authenticated) return 'Kunde inte läsa den publika releasen. Inget GitHub-konto behövs — kontrollera nätverk/proxy.';
   return 'Kunde inte läsa GitHub Releases. Kontrollera GitHub CLI, nätverket och eventuell företagsproxy.';
 }
 
@@ -497,4 +497,59 @@ export function launchDetachedSelfUpdate(options?: {
   }
 
   return { ok: true, status: initialStatus };
+}
+
+/** Publikt repo: versionskoll helt utan användarnamn/lösenord/token. */
+export interface PublicRelease { tagName: string; name: string | null; body: string | null; publishedAt: string | null; url: string | null; assetNames: string[]; }
+
+export function parsePublicReleases(payload: unknown): PublicRelease[] {
+  if (!Array.isArray(payload)) return [];
+  return payload
+    .filter((r: any) => r && r.draft === false && r.prerelease === false && typeof r.tag_name === 'string' && RELEASE_TAG_PATTERN.test(r.tag_name))
+    .map((r: any) => ({
+      tagName: r.tag_name,
+      name: typeof r.name === 'string' ? r.name : null,
+      body: typeof r.body === 'string' ? r.body : null,
+      publishedAt: typeof r.published_at === 'string' ? r.published_at : null,
+      url: typeof r.html_url === 'string' ? r.html_url : null,
+      assetNames: Array.isArray(r.assets) ? r.assets.map((a: any) => String(a?.name || '')) : [],
+    }))
+    .sort((a, b) => compareReleaseTags(b.tagName, a.tagName));
+}
+
+export async function checkForSelfUpdatePublic(options?: {
+  rootDir?: string; appDir?: string; repo?: string;
+  platform?: NodeJS.Platform; arch?: string;
+  fetchFn?: typeof fetch;
+}): Promise<SelfUpdateCheckResult | null> {
+  const rootDir = options?.rootDir || resolvePortableRoot();
+  const appDir = options?.appDir || process.cwd();
+  const repo = options?.repo || SELF_UPDATE_REPO;
+  const platform = options?.platform || process.platform;
+  const arch = options?.arch || process.arch;
+  const installed = readInstalledVersion(rootDir, appDir);
+  const assetName = getExpectedAssetName(platform, arch);
+  const launcherFound = fs.existsSync(path.join(rootDir, 'fastighet-start.cjs'));
+  try {
+    const fetchFn = options?.fetchFn || fetch;
+    const res = await fetchFn(`https://api.github.com/repos/${repo}/releases?per_page=20`, {
+      headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'Fastighetssystem-update-check' },
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!res.ok) return null;
+    const latest = parsePublicReleases(await res.json())[0];
+    if (!latest) return null;
+    const updateAvailable = installed.tag ? compareReleaseTags(latest.tagName, installed.tag) > 0 : true;
+    const hasMatchingAsset = latest.assetNames.includes(assetName) && latest.assetNames.includes(`${assetName}.sha256`);
+    return {
+      currentVersion: installed.version, currentTag: installed.tag,
+      latestVersion: stripVersionPrefix(latest.tagName), latestTag: latest.tagName,
+      updateAvailable, releaseName: latest.name || latest.tagName,
+      releaseNotes: latest.body, publishedAt: latest.publishedAt,
+      releaseUrl: latest.url || `https://github.com/${repo}/releases/tag/${latest.tagName}`,
+      assetName, hasMatchingAsset, ghAvailable: false, ghAuthenticated: false,
+      launcherFound, canAutoUpdate: launcherFound && updateAvailable && hasMatchingAsset,
+      platform, arch, status: readUpdateStatus(rootDir, installed.version),
+    };
+  } catch { return null; }
 }

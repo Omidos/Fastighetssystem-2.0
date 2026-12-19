@@ -2891,6 +2891,8 @@ class MemoryBundleDriver {
       ...(updates.presentation !== undefined ? { presentation: sanitizePresentationConfig(updates.presentation) } : {}),
       ...(updates.aiState !== undefined ? { aiState: sanitizeAiState(updates.aiState) } : {}),
       ...(updates.setup !== undefined ? { setup: updates.setup } : {}),
+      ...(updates.bugReports !== undefined ? { bugReports: updates.bugReports } : {}),
+      ...(updates.bugReportSettings !== undefined ? { bugReportSettings: updates.bugReportSettings } : {}),
       updatedAt: new Date().toISOString(),
     };
     return this.getModuleConfig();

@@ -62,6 +62,7 @@ import { inferApprovedFolderRule, proposeDocumentMetadata, proposeDocumentContex
 import { DOCUMENT_CATEGORIES, matchDocumentToPropertyAndCategory } from './src/utils/documentMatcher.ts';
 import {
   checkForSelfUpdate,
+  checkForSelfUpdatePublic,
   launchDetachedSelfUpdate,
   readInstalledVersion,
   readUpdateStatus,
@@ -1207,11 +1208,12 @@ async function startServer() {
   if(process.env.FASTIGHET_TEAM_DATA) app.all(['/api/system/update/check','/api/system/update/auth','/api/system/update/apply'],(_req,res)=>{
     res.status(409).json({error:'OneDrive-versionen uppdateras av teamägaren när alla sparat och stängt appen. Se README.md i teammappen.'});
   });
-  app.get('/api/system/update/check', (req: Request, res: Response) => {
+  app.get('/api/system/update/check', async (req: Request, res: Response) => {
     if (!requireAdmin(req, res)) return;
     res.setHeader('Cache-Control', 'no-store');
-    const result = checkForSelfUpdate({ rootDir: resolvePortableRoot() });
-    return res.json(result);
+    // Publikt repo först: inget användarnamn/lösenord/token behövs.
+    const publicResult = await checkForSelfUpdatePublic({ rootDir: resolvePortableRoot() });
+    return res.json(publicResult || checkForSelfUpdate({ rootDir: resolvePortableRoot() }));
   });
 
   app.post('/api/system/update/auth', async (req: Request, res: Response) => {

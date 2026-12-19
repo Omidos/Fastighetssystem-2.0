@@ -1472,6 +1472,8 @@ export interface ModuleConfig {
   /** Hustomtens inlärda vikter (liten JSON, inga personuppgifter). */
   aiState?: import('../utils/aiMotor.ts').AiLearnedState;
   setup?: SetupConfig;
+  bugReports?: import('../utils/bugReport.ts').BugReport[];
+  bugReportSettings?: import('../utils/bugReport.ts').BugReportSettings;
   updatedAt?: string;
 }
 
