@@ -1,6 +1,7 @@
 import type { Property } from './src/types/index';
 import crypto from 'node:crypto';
 import { validateAdminCell } from './src/utils/adminTableFields.ts';
+import { bundleCollections, bundleToCsvFiles, bundleToSql, validateImportBundle, type PortableSqlDialect } from './src/utils/portability.ts';
 import { checkedScannedBoundaries } from './src/utils/scannedBoundaries.ts';
 import {
   buildActionReminderSource, buildProjectReminderSource, buildPropertyReminderSource, buildWorkOrderReminderSource,
@@ -3293,7 +3294,6 @@ async function startServer() {
       faultCategory,
       room,
       floor,
-      priority,
       intakeMode,
       triageAnswers,
       orderSpec,
@@ -3345,7 +3345,9 @@ async function startServer() {
       faultCategory: faultCategory || 'Övrigt',
       room: String(room || '').trim(),
       floor: String(floor || '').trim(),
-      priority: priority === 1 || priority === 3 ? priority : 2,
+      // Prioritet sätts internt av personal — kundens eventuella värde ignoreras.
+      priority: 2,
+      internallyPrioritized: false,
       type: intakeMode === 'bestallning' ? 'Anpassning' : 'Felanmälan',
       intakeMode: intakeMode || 'felanmalan',
       triageAnswers: triageAnswers && typeof triageAnswers === 'object' ? triageAnswers : undefined,
@@ -5153,6 +5155,45 @@ async function startServer() {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.setHeader('Content-Disposition', `attachment; filename="fastighet-databas-offline-${dateStr}.json"`);
     res.send(JSON.stringify(payload, null, 2));
+  });
+
+  // --- Databasportabilitet: öppna exportformat för integration/migrering (endast Admin) ---
+  app.get('/api/export/portability.json', (req: Request, res: Response) => {
+    if (!requireAdmin(req, res)) return;
+    const bundle = fastighetStorage.exportBackup(true);
+    const dateStr = new Date().toISOString().slice(0, 10);
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="fastighet-export-${dateStr}.json"`);
+    res.send(JSON.stringify(bundle, null, 2));
+  });
+
+  app.get('/api/export/csv/:collection', (req: Request, res: Response) => {
+    if (!requireAdmin(req, res)) return;
+    const files = bundleToCsvFiles(fastighetStorage.exportBackup(true));
+    const name = `${String(req.params.collection).replace(/[^A-Za-z0-9_]/g, '')}.csv`;
+    if (!files[name]) {
+      return res.status(404).json({ error: 'Samlingen finns inte.', collections: Object.keys(bundleCollections(fastighetStorage.exportBackup(true))) });
+    }
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="${name}"`);
+    res.send(files[name]);
+  });
+
+  app.get('/api/export/sql', (req: Request, res: Response) => {
+    if (!requireAdmin(req, res)) return;
+    const dialect = (['sqlite', 'postgres', 'mysql'].includes(String(req.query.dialect))
+      ? String(req.query.dialect)
+      : 'sqlite') as PortableSqlDialect;
+    const dateStr = new Date().toISOString().slice(0, 10);
+    res.setHeader('Content-Type', 'application/sql; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="fastighet-migration-${dialect}-${dateStr}.sql"`);
+    res.send(bundleToSql(fastighetStorage.exportBackup(true), dialect));
+  });
+
+  app.post('/api/import/validate-bundle', (req: Request, res: Response) => {
+    if (!requireAdmin(req, res)) return;
+    const result = validateImportBundle(req.body?.bundle ?? req.body);
+    res.status(result.ok ? 200 : 400).json({ ok: result.ok, errors: result.errors, version: result.bundle?.version });
   });
 
   // Direkt nedladdning av fristående en-fils HTML och aktuell JSON-databas (endast Admin)

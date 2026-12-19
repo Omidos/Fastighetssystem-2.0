@@ -406,7 +406,8 @@ class FastighetStorageRepository {
       description: data.description || '',
       faultCategory,
       room: data.room || '',
-      priority: data.priority || 2,
+      priority: data.source === 'kundportal' ? 2 : data.priority || 2,
+      internallyPrioritized: data.source === 'kundportal' ? false : data.internallyPrioritized ?? true,
       type: data.type || 'Felanmälan',
       ...(data.intakeMode ? { intakeMode: data.intakeMode } : {}),
       ...(data.triageAnswers ? { triageAnswers: data.triageAnswers } : {}),
@@ -559,6 +560,10 @@ class FastighetStorageRepository {
     const cleanUpdates = { ...updates };
     delete cleanUpdates.expectedUpdatedAt;
     delete cleanUpdates.forceOverwrite;
+    // Intern personal som sätter prioritet avslutar triage.
+    if (cleanUpdates.priority !== undefined && cleanUpdates.internallyPrioritized === undefined) {
+      cleanUpdates.internallyPrioritized = true;
+    }
 
     const priorTime = Date.parse(prev.updatedAt || '');
     const now = new Date(Math.max(Date.now(), Number.isFinite(priorTime) ? priorTime + 1 : 0)).toISOString();

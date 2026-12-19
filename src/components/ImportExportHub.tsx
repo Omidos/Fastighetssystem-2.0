@@ -75,6 +75,7 @@ import {
   SQL_DIALECTS,
   SqlDialect,
 } from '../utils/sqlMigration.ts';
+import { bundleToCsvFiles } from '../utils/portability.ts';
 import { api } from '../services/api.ts';
 import { M365IntegrationsPanel } from './M365IntegrationsPanel.tsx';
 
@@ -2100,6 +2101,28 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
                       >
                         <Download className="w-3.5 h-3.5" />
                         <span>Relationell JSON</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={migrationBusy}
+                        onClick={async () => {
+                          setMigrationBusy(true);
+                          try {
+                            const bundle = await api.getBackup();
+                            const files = bundleToCsvFiles(bundle);
+                            for (const [fileName, content] of Object.entries(files)) {
+                              downloadTextFile(content, fileName, 'text/csv;charset=utf-8;');
+                            }
+                            setMigrationNotice(`Laddade ner ${Object.keys(files).length} CSV-filer (en per samling).`);
+                          } finally {
+                            setMigrationBusy(false);
+                          }
+                        }}
+                        className="ds-btn-secondary inline-flex items-center gap-1.5 text-xs cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>CSV per samling</span>
                       </button>
                         </>
                       )}

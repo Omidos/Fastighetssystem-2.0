@@ -19,11 +19,19 @@ påhittade exempeldata.
   och schablonkostnad genererar en automatisk 10-årsprognos per fastighet
   eller för hela beståndet, med förfallna åtgärder först; utbyte/renovering
   uppdaterar planen och kan bli ett ärende för planerat underhåll
-- Ärendehantering med felanmälan, uppföljning och leverantörsportal
+- Ärendehantering med felanmälan, uppföljning och leverantörsportal.
+  Kunden väljer aldrig prioritet — den sätts internt av personal, och nya
+  kundärenden hamnar i en triage-kö tills de prioriterats. Statusflödet är
+  enkelt (Mottagen → Tilldelad → Pågår → Klart) med mjuka riktvärden för
+  handläggningstid, inte strikt SLA
 - Projekt, checklistor, möten och protokoll
 - Avtal, nycklar, passage- och larminventering
 - Ekonomi: budget, inköp och uppföljning
-- Import/export (Excel, PDF, JSON) och lokal dokumenttolkning med OCR
+- Import/export (Excel, PDF, JSON, CSV, SQL) och lokal dokumenttolkning
+  med OCR. Data är inte inlåst: komplett JSON-export med schemaversion,
+  CSV per samling och SQL-migrering till SQLite/PostgreSQL/MySQL finns i
+  appen, via API och CLI (`scripts/migrate-db.mjs`) — se
+  [docs/DATABAS.md](docs/DATABAS.md)
 - Rollbaserad behörighet och GDPR-verktyg för maskning av personuppgifter
 - Offline-stöd och synk mellan flera datorer via delad mapp — samtidiga
   ändringar av samma post loggas som konflikter med båda värdena bevarade
@@ -88,6 +96,7 @@ eller hemligheter i Git.
 
 ## Dokumentation
 
+- [Databas, integration och migrering](docs/DATABAS.md)
 - [Arkitektur- och utvecklarguide](docs/ARKITEKTUR_OCH_UTVECKLARGUIDE.md)
 - [Kvalitetskontroll](docs/KVALITETSKONTROLL.md)
 - [Säkerhet, klassificering och GDPR](docs/SAKERHET_KLASSIFICERING_GDPR.md)

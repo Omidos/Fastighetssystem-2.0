@@ -108,7 +108,6 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({
       faultCategory: payload.faultCategoryLabel,
       floor: payload.values.vaningsplan,
       room: payload.values.lokalRumsnr.trim(),
-      priority: 2,
       intakeMode: 'felanmalan',
       kstl: payload.resolvedKostnadsstalle || undefined,
       occupancyId: payload.occupancyId,

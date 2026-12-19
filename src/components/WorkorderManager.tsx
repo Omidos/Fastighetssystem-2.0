@@ -54,6 +54,7 @@ import {
   OutlookBrandIcon,
   TeamsBrandIcon,
 } from '../utils/sideWindowShare.tsx';
+import { isAwaitingInternalPriority } from '../utils/workOrderFlow.ts';
 import {
   AlertTriangle,
   BarChart3,
@@ -196,7 +197,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
   };
 
   const [viewMode, setViewMode] = useViewMode('workorders', 'list');
-  const [filterScope, setFilterScope] = useState<'all' | 'open' | 'closed' | 'archived' | 'prio1' | 'late' | 'landlord' | 'fastighet'>('open');
+  const [filterScope, setFilterScope] = useState<'all' | 'open' | 'closed' | 'archived' | 'triage' | 'prio1' | 'late' | 'landlord' | 'fastighet'>('open');
   const [archiveWoModal, setArchiveWoModal] = useState<WorkOrder | null>(null);
   const [batchArchiveModalOpen, setBatchArchiveModalOpen] = useState(false);
   const [assigneeFilter, setAssigneeFilter] = useState<string>('all');
@@ -647,6 +648,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
       }
       if (filterScope === 'open' && !isOpen) return false;
       if (filterScope === 'closed' && isOpen) return false;
+      if (filterScope === 'triage' && !isAwaitingInternalPriority(w)) return false;
       if (filterScope === 'prio1' && (!isOpen || w.priority !== 1)) return false;
       if (filterScope === 'late' && !isLate) return false;
       if (filterScope === 'landlord' && w.costResponsibility !== 'landlord') return false;
@@ -1061,6 +1063,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
       open: open.length,
       closed: active.length - open.length,
       archived: archived.length,
+      triage: open.filter((w) => isAwaitingInternalPriority(w)).length,
       prio1: open.filter((w) => w.priority === 1).length,
       late: open.filter((w) => w.dueDate && w.dueDate < SYSTEM_TODAY).length,
       landlord: active.filter((w) => w.costResponsibility === 'landlord').length,
@@ -1705,7 +1708,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                       className="block text-[11px] font-medium mb-1"
                       style={{ color: 'var(--ds-muted)' }}
                     >
-                      Prioritet
+                      Prioritet (intern)
                     </label>
                     <select
                       disabled={!canEdit}
@@ -2253,6 +2256,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                     <option value="closed">Avslutade ({counts.closed})</option>
                     <option value="archived">Arkiverade ({counts.archived})</option>
                     <option value="all">Alla inkl. arkiverade ({counts.all})</option>
+                    <option value="triage">Ej prioriterade – triage ({counts.triage})</option>
                     <option value="prio1">Prio 1 ({counts.prio1})</option>
                     <option value="late">Försenade ({counts.late})</option>
                     <option value="fastighet">
