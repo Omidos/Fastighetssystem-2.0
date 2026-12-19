@@ -138,4 +138,5 @@ issue innan större förändringar så att vi kan diskutera upplägget.
 Ingen licens är vald ännu. Tills vidare gäller upphovsrätten fullt ut; kontakta
 repoägaren om du vill använda koden i egna projekt.
 
-Se [NOTICE.md](NOTICE.md) för tack och inspiration.
+Se [NOTICE.md](NOTICE.md) för tack och inspiration. Tack till Jesper för
+inspiration till projektkartan: https://youtu.be/jlyuf_F2pZk

@@ -11,3 +11,6 @@ koncept och arbetsflöden för kommunal fastighetsförvaltning.
 Koden i det här repot är skriven självständigt, med hjälp av AI-verktyg.
 Ingen kod från Malmö stad ingår i projektet.
 
+Tack till Jesper för inspiration till projektkartan:
+https://youtu.be/jlyuf_F2pZk
+
