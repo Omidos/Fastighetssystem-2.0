@@ -19,7 +19,7 @@ Piloten startar normalt på **127.0.0.1:3086** via [distribution](../distributio
 - **Ärenden / Felanmälan:** Fullbredds tabell (100-raders laddning, alltid-synliga massåtgärder inkl. dubblettsammanslagning och arkivering), 2-kolumns ärendemodal med inline-redigering av rubrik & kategori (penn-knapp), renodlad toppknapprad, auto-växande felbeskrivning, checklista, meddelandelogg (`Detaljer`-växling), kompakt bilduppladdning, leverantörsbeställning (`.ds-modal-*`), analysvy, guidad felanmälan (utan statisk adresslista) samt publika QR-portaler.
 - **Projekt, Kalender & Årshjul:** Lokalanpassningar, flyttkedjor, kontaktpersoner, budget/utfall, milstolpar, uppgifter, mötesprotokoll, ritningar, Gantt-/månadskalender samt Polar-SVG-årshjul.
 - **Passage, Larm & Inventarier:** Inventering av passersystem (RCO, ARX, Aptus, kodlås m.m.), dörrar, medicinskåp och teknisk utrustning.
-- **Lokalbehovsplan (LBP) & Återbruk (Malvin):** 100 % dynamiskt beräknade nyckeltal, avdelningsfördelning, simulatorer och hyresprognos från inlästa poster (`0` när tomt) samt internt återbruk i lokal IndexedDB.
+- **Lokalbehovsplan (LBP) & Återbruk:** 100 % dynamiskt beräknade nyckeltal, avdelningsfördelning, simulatorer och hyresprognos från inlästa poster (`0` när tomt) samt internt återbruk i lokal IndexedDB.
 - **Ekonomi & Leverantörer:** Årsbudget (drift/investering), beställningslista (25 000 kr-regel), Excel-utfall, investeringsunderlag och ramavtalsleverantörer.
 - **Lathundar, Verktyg & Dataskydd:** Kunskapsbank (`GuidesView`) med bildkarusell, kraschfri relativ bilagahantering och delning, Texttvätt (GDPR) och RCO-logganalys (bearbetning i webbläsarens arbetsminne), ritningsvisare (`LayerEngine`) samt Import/Export/SQL-migrering.
 

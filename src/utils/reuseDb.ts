@@ -1,5 +1,5 @@
 /**
- * Lokal IndexedDB-lagring för Återbruk (Malvin-modul).
+ * Lokal IndexedDB-lagring för Återbruk (återbruksmodul).
  * 100 % lokalt i webbläsaren (egen isolerad databas, rör inte huvuddatabasen).
  */
 

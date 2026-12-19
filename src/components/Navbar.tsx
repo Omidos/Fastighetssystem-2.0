@@ -144,7 +144,7 @@ export const NAV_ITEMS: NavItemDef[] = [
   { id: 'projects', moduleKey: 'projects', permModule: 'projects', label: 'Projekt', icon: FolderOpen, group: 'main' },
   { id: 'lbp', moduleKey: 'properties', permModule: 'properties', label: 'Lokalbehovsplan', icon: CalendarDays, group: 'main' },
   { id: 'economy', moduleKey: 'economy', permModule: 'economy', label: 'Ekonomi', icon: Banknote, group: 'main' },
-  { id: 'reuse', moduleKey: 'reuse', permModule: 'properties', label: 'Återbruk (Malvin)', icon: Recycle, group: 'main' },
+  { id: 'reuse', moduleKey: 'reuse', permModule: 'properties', label: 'Återbruk', icon: Recycle, group: 'main' },
   { id: 'passageInventory', moduleKey: 'passage', permModule: 'passage', label: 'Passageinventering', pageTitle: 'Inventering passage & Larm', icon: KeyRound, group: 'main' },
   { id: 'privacyScrub', moduleKey: 'privacyScrub', permModule: 'dashboard', label: 'Texttvätt (GDPR)', icon: ShieldCheck, group: 'main' },
   { id: 'guidedFault', moduleKey: 'guidedFault', permModule: 'workorders', label: 'Guidad felanmälan', icon: ClipboardCheck, group: 'main' },

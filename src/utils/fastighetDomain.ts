@@ -654,7 +654,7 @@ export const OPTIONAL_MODULE_LIST: Array<{
   { key: 'economy', label: 'Ekonomi', description: 'Beställningslista, 25 000 kr-regel, årsbudget och leverantörer' },
   { key: 'annual', label: 'Årshjul', description: 'Planerade kontroller per månad med direkt ärendekonvertering' },
   { key: 'lbp', label: 'Lokalbehovsplan', description: 'Nyckeltal, samnyttjande, kostnadsprognos 2023–2037 och lokalbestånd' },
-  { key: 'reuse', label: 'Återbruk (Malvin)', description: 'Internt återbruk av möbler, vitvaror och utrustning mellan lokaler' },
+  { key: 'reuse', label: 'Återbruk', description: 'Internt återbruk av möbler, vitvaror och utrustning mellan lokaler' },
   { key: 'compare', label: 'Jämför boenden', description: 'Intern sida-vid-sida-jämförelse av yta, lägenheter, KSTL och verksamheter' },
   { key: 'privacyScrub', label: 'Texttvätt (GDPR)', description: 'RAM-baserad anonymisering av personnummer, namn, mejl och telefon' },
   { key: 'guidedFault', label: 'Guidad felanmälan', description: 'Stegvis felanmälan, beställning och fråga med kvitto' },

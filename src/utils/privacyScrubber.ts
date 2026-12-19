@@ -1,7 +1,7 @@
 import { isRoleAddress } from './publicRoleContacts.ts';
 /**
  * REN RAM-BASERAD TEXTTVÄTT / GDPR-ANONYMISERING
- * Inspirerad av Exempelkommunens öppna verktyg `exempelstad/secretaries`.
+ * Konceptet är inspirerat av Malmö stads öppna verktyg malmostad/secretaries; implementationen är egen.
  *
  * - Körs 100 % lokalt i webbläsarens RAM-minne.
  * - Sparar aldrig källtext i IndexedDB, localStorage, sessionStorage eller nätverk.

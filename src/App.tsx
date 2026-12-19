@@ -128,7 +128,7 @@ import { PurgeAccess } from './components/PurgeAccess.tsx';
 import { AlertTriangle, Loader2, Lock, RefreshCw, X } from 'lucide-react';
 
 const LbpView = lazy(() => import('./components/views/LbpView.tsx').then(module => ({ default: module.LbpView })));
-const ReuseMalvinView = lazy(() => import('./components/ReuseMalvinView.tsx').then(module => ({ default: module.ReuseMalvinView })));
+const ReuseView = lazy(() => import('./components/ReuseView.tsx').then(module => ({ default: module.ReuseView })));
 const GuidesView = lazy(() => import('./components/GuidesView.tsx').then(module => ({ default: module.GuidesView })));
 const PresentationStudio = lazy(() => import('./components/PresentationStudio.tsx').then(module => ({ default: module.PresentationStudio })));
 const DatabaseTableToolView = lazy(() => import('./components/DatabaseTableToolView.tsx').then(module => ({ default: module.DatabaseTableToolView })));
@@ -2914,7 +2914,7 @@ export default function App() {
                 )}
 
                 {currentView === 'reuse' && isModuleKeyEnabled('reuse', moduleConfig) && (
-                  <ReuseMalvinView
+                  <ReuseView
                     properties={properties}
                     installations={installations}
                     canEdit={canAccess(activeUser, 'properties', 'edit')}
