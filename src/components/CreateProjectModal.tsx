@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { Property, Project, ProjectType, ProjectTemplate } from '../types/index.ts';
 import { Plus, X } from 'lucide-react';
 import { clearFormDraft, loadFormDraft, saveFormDraft } from '../utils/formDrafts.ts';
+import { buildProjectChecklist } from '../utils/projectModule.ts';
 
 const PROJECT_DRAFT_SCOPE = 'project-create';
 const PROJECT_DRAFT_ID = 'new';
@@ -37,6 +38,11 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   const [budgetTotalSek, setBudgetTotalSek] = useState<number>(0);
   const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
   const [endDate, setEndDate] = useState(new Date(Date.now() + 180 * 86400000).toISOString().split('T')[0]);
+  const [extraPropertyIds, setExtraPropertyIds] = useState<string[]>([]);
+  const [needsAnalysis, setNeedsAnalysis] = useState('');
+  const [verksamhetspaverkan, setVerksamhetspaverkan] = useState('');
+  const [supplierName, setSupplierName] = useState('');
+  const [withChecklist, setWithChecklist] = useState(true);
   const [formError, setFormError] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -209,6 +215,13 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         description: description.trim(), projectLeader: projectLeader.trim(), projectLeaderEmail: projectLeaderEmail.trim(),
         projectType, status: 'Planering', budgetTotalSek, spentTotalSek: 0,
         startDate, endDate, progressPercent: 0, templateId: selectedTemplateId || undefined,
+        propertyIds: [...new Set([propertyId, ...extraPropertyIds])],
+        needsAnalysis: needsAnalysis.trim() || undefined,
+        verksamhetspaverkan: verksamhetspaverkan.trim() || undefined,
+        supplierBids: supplierName.trim()
+          ? [{ id: crypto.randomUUID(), supplierName: supplierName.trim() }]
+          : undefined,
+        checklists: withChecklist ? [buildProjectChecklist()] : undefined,
       });
       clearFormDraft(PROJECT_DRAFT_SCOPE, PROJECT_DRAFT_ID);
       onClose();
@@ -326,7 +339,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
               </div>}
               <label className="block">Projekttyp
                 <select value={projectType} onChange={(e) => setProjectType(e.target.value as ProjectType)} className="ds-input mt-1">
-                  {['Lokalanpassning', 'Underhåll & OVK', 'Nybyggnation', 'SBA & Brandskydd', 'Energieffektivisering', 'Tillgänglighet & Vårdmiljö'].map(t => <option key={t}>{t}</option>)}
+                  {['Lokalanpassning', 'Underhåll & OVK', 'Nybyggnation', 'SBA & Brandskydd', 'Energieffektivisering', 'Tillgänglighet & Vårdmiljö', 'Passage & Larm', 'Dörrautomatik', 'Komponentbyte'].map(t => <option key={t}>{t}</option>)}
                 </select>
               </label>
               <label className="block">Projektnummer<input value={projectNumber} onChange={(e) => setProjectNumber(e.target.value)} placeholder="Skapas automatiskt" className="ds-input mt-1" /></label>
@@ -335,6 +348,24 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
               <label className="block">Startdatum<input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="ds-input mt-1" /></label>
               <label className="block">Slutdatum<input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} className="ds-input mt-1" /></label>
               <label className="block sm:col-span-2">Beskrivning<textarea rows={2} value={description} onChange={(e) => setDescription(e.target.value)} className="ds-input mt-1" /></label>
+              <fieldset className="sm:col-span-2">
+                <legend className="font-medium">Fler fastigheter i projektet (valfritt)</legend>
+                <div className="mt-1 grid grid-cols-1 sm:grid-cols-2 gap-1 max-h-36 overflow-y-auto">
+                  {properties.filter(p => !p.archived && p.id !== propertyId).map(p => (
+                    <label key={p.id} className="flex items-center gap-2 text-sm">
+                      <input type="checkbox" checked={extraPropertyIds.includes(p.id)} onChange={(e) => setExtraPropertyIds(prev => e.target.checked ? [...prev, p.id] : prev.filter(id => id !== p.id))} />
+                      {p.name}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <label className="block sm:col-span-2">Behovsanalys<textarea rows={2} value={needsAnalysis} onChange={(e) => setNeedsAnalysis(e.target.value)} placeholder="Vad är problemet och hur ofta händer det?" className="ds-input mt-1" /></label>
+              <label className="block sm:col-span-2">Verksamhetspåverkan<textarea rows={2} value={verksamhetspaverkan} onChange={(e) => setVerksamhetspaverkan(e.target.value)} placeholder="Vilka verksamheter påverkas och hur?" className="ds-input mt-1" /></label>
+              <label className="block sm:col-span-2">Leverantör (valfritt)<input value={supplierName} onChange={(e) => setSupplierName(e.target.value)} placeholder="Kan läggas till senare med anbud och avtal" className="ds-input mt-1" /></label>
+              <label className="flex items-center gap-2 sm:col-span-2">
+                <input type="checkbox" checked={withChecklist} onChange={(e) => setWithChecklist(e.target.checked)} />
+                Skapa färdig projektchecklista (behov till uppföljning)
+              </label>
             </div>
           </details>
           {formError && <p role="alert" className="text-sm" style={{ color: 'var(--ds-danger)' }}>{formError}</p>}

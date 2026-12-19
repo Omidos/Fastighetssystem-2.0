@@ -15,7 +15,10 @@ export type ProjectType =
   | 'Nybyggnation' 
   | 'SBA & Brandskydd' 
   | 'Energieffektivisering' 
-  | 'Tillgänglighet & Vårdmiljö';
+  | 'Tillgänglighet & Vårdmiljö'
+  | 'Passage & Larm'
+  | 'Dörrautomatik'
+  | 'Komponentbyte';
 
 export type TaskStatus = 'Att göra' | 'Pågående' | 'Granskning' | 'Klart';
 export type TaskPriority = 'Låg' | 'Medium' | 'Hög' | 'Kritisk';
@@ -898,6 +901,10 @@ export interface ProjectChecklistItem {
   supplierId?: string | null;
   supplierName?: string | null;
   note?: string;
+  /** Projektfas punkten tillhör (Behov, Genomförande, Garanti …). */
+  phase?: string;
+  responsible?: string;
+  dueDate?: string;
 }
 
 export interface ProjectChecklist {
@@ -928,9 +935,38 @@ export interface ProjectRelocation {
   notes?: string;
 }
 
+export interface ProjectSupplierBid {
+  id: string;
+  supplierName: string;
+  amountSek?: number;
+  priceListRef?: string;
+  agreementRef?: string;
+  chosen?: boolean;
+  note?: string;
+}
+
+export interface ProjectSupplierNote {
+  supplierName: string;
+  problems?: number;
+  warrantyCases?: number;
+  agreementFollowed?: boolean | null;
+  note?: string;
+}
+
 export interface Project {
   id: string;
   propertyId: string;
+  /** Alla fastigheter i projektet (propertyId = första/huvudfastighet). */
+  propertyIds?: string[];
+  needsAnalysis?: string;
+  verksamhetspaverkan?: string;
+  supplierBids?: ProjectSupplierBid[];
+  /** Schablon för akut utryckning: inställelse + timpris. */
+  acuteVisitSek?: number;
+  acuteHourSek?: number;
+  warrantyEndDate?: string;
+  serviceAgreementRef?: string;
+  followUp?: { supplierNotes?: ProjectSupplierNote[]; realityNote?: string };
   projectNumber: string; // t.ex. "PRJ-2026-04"
   diaryNumber?: string; // t.ex. "HVO-2026-7895"
   name: string;

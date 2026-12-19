@@ -1,3 +1,4 @@
+import { buildProjectChecklist } from './projectModule.ts';
 import {
   AppNotification,
   BoundaryParty,
@@ -1786,6 +1787,39 @@ export function buildDemoBundle(): import('../types/index.ts').BackupBundle {
       updatedAt: now,
     },
   ];
+
+  projects.push({
+    id: 'demo-prj-4',
+    propertyId: 'demo-prop-1',
+    propertyIds: ['demo-prop-1', 'demo-prop-2', 'demo-prop-3', 'demo-prop-4', 'demo-prop-5', 'demo-prop-6'],
+    projectNumber: 'PRJ-2026-04',
+    name: 'Byte av dörrautomatik — etapp 1 (demo)',
+    description: 'Påhittat exempelprojekt: slitna dörrar och dörrautomatik byts på flera fastigheter. Dörren får aldrig stå öppen.',
+    needsAnalysis: 'Dörrar och dörrautomatik går ofta sönder med akuta utryckningar som följd.',
+    verksamhetspaverkan: 'Verksamheter pågår dygnet runt; arbete planeras med låst dörr före kvällen och information till verksamheten.',
+    supplierBids: [
+      { id: 'bid-1', supplierName: 'Exempel Passage AB', amountSek: 540000, priceListRef: 'Prislista 2026 (exempel)', agreementRef: 'Ramavtal exempel', chosen: true },
+      { id: 'bid-2', supplierName: 'Demo El & Larm AB', amountSek: 610000, priceListRef: 'Prislista 2026 (exempel)' },
+    ],
+    acuteVisitSek: 1400,
+    acuteHourSek: 750,
+    warrantyEndDate: addDaysIso(today, 700),
+    serviceAgreementRef: 'Serviceavtal exempel',
+    followUp: { supplierNotes: [{ supplierName: 'Exempel Passage AB', problems: 1, warrantyCases: 0, agreementFollowed: true, note: 'Bra relation, snabba återkopplingar (exempel).' }] },
+    projectLeader: 'Lokalsamordnare',
+    projectLeaderEmail: 'samordnare@example.invalid',
+    projectType: 'Dörrautomatik',
+    status: 'Planering',
+    budgetTotalSek: 540000,
+    spentTotalSek: 0,
+    startDate: today,
+    endDate: addDaysIso(today, 180),
+    progressPercent: 10,
+    milestones: [],
+    checklists: [buildProjectChecklist()],
+    createdAt: now,
+    updatedAt: now,
+  });
 
   const tasks: import('../types/index.ts').ProjectTask[] = [
     {

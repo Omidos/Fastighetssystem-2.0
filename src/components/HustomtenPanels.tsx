@@ -123,16 +123,18 @@ export function HustomtenInsightsPanel(props: {
   properties: Property[];
 }) {
   const [components, setComponents] = useState<PropertyComponent[]>([]);
+  const [projects, setProjects] = useState<import('../types/index.ts').Project[]>([]);
   useEffect(() => {
     let alive = true;
+    api.getProjects().then((rows) => { if (alive) setProjects(rows); }).catch(() => { if (alive) setProjects([]); });
     api.getRegister('components')
       .then((rows) => { if (alive) setComponents(rows as PropertyComponent[]); })
       .catch(() => { if (alive) setComponents([]); });
     return () => { alive = false; };
   }, []);
   const insights = useMemo(
-    () => buildInsights({ workorders: props.workorders, components, properties: props.properties }).slice(0, 5),
-    [props.workorders, components, props.properties]
+    () => buildInsights({ workorders: props.workorders, components, properties: props.properties, projects }).slice(0, 5),
+    [props.workorders, components, props.properties, projects]
   );
   if (!insights.length) return null;
   return (

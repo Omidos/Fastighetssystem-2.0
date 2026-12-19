@@ -370,6 +370,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
           <ProjectOverviewTab
             project={project}
             property={property}
+            properties={properties}
             tasks={tasks}
             workorders={workorders}
             meetings={meetings}

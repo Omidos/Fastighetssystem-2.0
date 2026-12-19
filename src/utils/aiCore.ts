@@ -12,7 +12,8 @@
  */
 import { Hustomten, mulberry32, simulateCases, tokenizeSwedish } from './aiMotor.ts';
 import type { AiCase, AiLearnedState, AiSuggestion } from './aiMotor.ts';
-import type { Property, PropertyComponent, WorkOrder } from '../types/index.ts';
+import type { Project, Property, PropertyComponent, WorkOrder } from '../types/index.ts';
+import { warrantyStatus } from './projectModule.ts';
 
 // ---------------------------------------------------------------------------
 // Händelsebuss: modulerna matar kärnan
@@ -526,6 +527,7 @@ export function buildInsights(input: {
   components: PropertyComponent[];
   properties: Property[];
   costs?: CostRecord[];
+  projects?: Project[];
   now?: Date;
 }): AiInsight[] {
   const now = input.now ?? new Date();
@@ -602,6 +604,17 @@ export function buildInsights(input: {
       detail: dq[0].problem,
       severity: 'info', score: 40,
     });
+  }
+  for (const project of input.projects || []) {
+    const w = warrantyStatus(project.warrantyEndDate, now);
+    if (w.state === 'löper-ut-snart' || w.state === 'utgången') {
+      out.push({
+        id: `warranty-${project.id}`, module: 'Projekt',
+        title: `Garanti: ${project.name}`,
+        detail: `${w.label}. Kontrollera fel inom garanti innan nya ärenden betalas.`,
+        severity: w.state === 'utgången' ? 'info' : 'varning', score: 75,
+      });
+    }
   }
   return out.sort((a, b) => b.score - a.score);
 }

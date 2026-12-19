@@ -17,6 +17,7 @@ import { formatSEK, formatDate } from '../utils/formatters.ts';
 import { StageTimeline, StageTimelineItem } from './StageTimeline.tsx';
 import { EntityFilesPanel } from './EntityFilesPanel.tsx';
 import { EntityActivityPanel } from './EntityActivityPanel.tsx';
+import { ProjectModulePanel } from './ProjectModulePanel.tsx';
 import {
   Building2,
   Calendar,
@@ -53,6 +54,7 @@ type ProjectDetailTabKey =
 interface ProjectOverviewTabProps {
   project: Project;
   property?: Property;
+  properties?: Property[];
   tasks?: ProjectTask[];
   workorders?: WorkOrder[];
   meetings?: ProjectMeeting[];
@@ -78,6 +80,7 @@ function makeProjectLog(by: string, text: string): WorkOrderLogEntry {
 export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
   project,
   property,
+  properties = [],
   tasks = [],
   workorders = [],
   meetings = [],
@@ -510,6 +513,14 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
 
   return (
     <div className="space-y-4">
+      <ProjectModulePanel
+        project={project}
+        properties={properties.length ? properties : property ? [property] : []}
+        workorders={workorders}
+        canEdit={canEdit}
+        onUpdateProject={onUpdateProject}
+        onSwitchTab={onSwitchTab ? () => onSwitchTab('checklists') : undefined}
+      />
       {saveMessage && (
         <div
           className="px-4 py-2.5 rounded-xl flex items-center justify-between gap-2 text-xs"
