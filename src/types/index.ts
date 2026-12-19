@@ -506,7 +506,8 @@ export interface CustomerTrackPortalData {
   description: string;
   faultCategory: string;
   status: WorkOrderStatus;
-  priority: 1 | 2 | 3;
+  /** Förenklad status för kunden. Intern prioritet visas aldrig för kunden. */
+  customerStatus: string;
   room: string;
   floor: string;
   propertyName: string;
@@ -595,7 +596,10 @@ export interface WorkOrder {
   faultCategory: string;
   room?: string;
   floor?: string;
+  /** Intern prioritet 1–3. Sätts alltid av personal, aldrig av kunden. */
   priority: 1 | 2 | 3;
+  /** false = kundärende som väntar på intern prioritering (triage). Saknas = prioriterat (äldre data). */
+  internallyPrioritized?: boolean;
   type: WorkOrderType;
   intakeMode?: WorkOrderIntakeMode;
   triageAnswers?: Record<string, string>;

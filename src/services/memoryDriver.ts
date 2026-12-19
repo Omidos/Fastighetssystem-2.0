@@ -1371,7 +1371,8 @@ class MemoryBundleDriver {
       title: data.title || 'Nytt ärende',
       description: data.description || '',
       faultCategory: cat,
-      priority: data.priority || 2,
+      priority: data.source === 'kundportal' ? 2 : data.priority || 2,
+      internallyPrioritized: data.source === 'kundportal' ? false : data.internallyPrioritized ?? true,
       type: data.type || 'Felanmälan',
       intakeMode: data.intakeMode || 'felanmalan',
       triageAnswers: data.triageAnswers,
@@ -1456,6 +1457,9 @@ class MemoryBundleDriver {
     const cleanUpdates = { ...updates };
     delete cleanUpdates.expectedUpdatedAt;
     delete cleanUpdates.forceOverwrite;
+    if (cleanUpdates.priority !== undefined && cleanUpdates.internallyPrioritized === undefined) {
+      cleanUpdates.internallyPrioritized = true;
+    }
     const pureLock = isPureLockPatch(cleanUpdates as Record<string, unknown>);
     const isUnlock = pureLock && cleanUpdates.lockedBy === null;
     if (!isUnlock && !updates.forceOverwrite) {

@@ -26,8 +26,8 @@ export interface WorkOrderSlaInfo {
   targetHours: number;
 }
 
-/** Standard SLA-mål i timmar per prioritet (jfr Jira SM / ServiceNow / Momentum). */
-export const SLA_HOURS_BY_PRIORITY: Record<1 | 2 | 3, number> = {
+/** Mjuka riktvärden i timmar per intern prioritet — vägledning, inte strikt SLA. */
+export const TARGET_HOURS_BY_PRIORITY: Record<1 | 2 | 3, number> = {
   1: 4,
   2: 48,
   3: 120,
@@ -64,8 +64,12 @@ export function formatSlaDuration(ms: number): string {
  * - Prio 1 har 4h, Prio 2 har 48h, Prio 3 har 120h (eller förfallodatum om satt).
  * - Status "Väntar" pausar SLA-klockan (branschstandard i Jira SM / ServiceNow).
  */
-export function computeWorkOrderSla(wo: WorkOrder, nowMs: number = Date.now()): WorkOrderSlaInfo {
-  const targetHours = SLA_HOURS_BY_PRIORITY[wo.priority] ?? 48;
+export function computeWorkOrderSla(
+  wo: WorkOrder,
+  nowMs: number = Date.now(),
+  options?: { targetHoursByPriority?: Record<1 | 2 | 3, number> }
+): WorkOrderSlaInfo {
+  const targetHours = (options?.targetHoursByPriority ?? TARGET_HOURS_BY_PRIORITY)[wo.priority] ?? 48;
   const createdMs = parseDateTimeMs(wo.createdAt, false) ?? nowMs;
   const dueMs = parseDateTimeMs(wo.dueDate, true);
   const prioDeadlineMs = createdMs + targetHours * 3600 * 1000;
@@ -83,10 +87,10 @@ export function computeWorkOrderSla(wo: WorkOrder, nowMs: number = Date.now()): 
     const met = closedMs <= targetMs;
     return {
       state: met ? 'met' : 'breached',
-      label: met ? 'Inom SLA' : 'Klart efter SLA',
+      label: met ? 'Inom riktvärde' : 'Klart efter riktvärde',
       detail: met
-        ? `Åtgärdat i tid (mål ${targetHours}t)`
-        : `Överskred mål med ${formatSlaDuration(closedMs - targetMs)}`,
+        ? `Åtgärdat inom riktvärdet ${targetHours}t`
+        : `Över riktvärdet med ${formatSlaDuration(closedMs - targetMs)} (vägledning)`,
       targetMs,
       remainingMs: targetMs - closedMs,
       targetHours,
@@ -97,8 +101,8 @@ export function computeWorkOrderSla(wo: WorkOrder, nowMs: number = Date.now()): 
     const remainingMs = targetMs - nowMs;
     return {
       state: 'paused',
-      label: 'SLA pausad',
-      detail: wo.waitingFor ? `Väntar på: ${wo.waitingFor}` : 'SLA-klockan är pausad i läge Väntar',
+      label: 'Riktvärde pausat',
+      detail: wo.waitingFor ? `Väntar på: ${wo.waitingFor}` : 'Riktvärdet pausas i läge Väntar',
       targetMs,
       remainingMs,
       targetHours,
@@ -110,8 +114,8 @@ export function computeWorkOrderSla(wo: WorkOrder, nowMs: number = Date.now()): 
     const over = formatSlaDuration(remainingMs);
     return {
       state: 'breached',
-      label: `SLA -${over}`,
-      detail: `Försenad med ${over} (mål Prio ${wo.priority}: ${targetHours}t)`,
+      label: `Över riktvärde ${over}`,
+      detail: `${over} över riktvärdet för Prio ${wo.priority} (${targetHours}t) — vägledning, inte SLA-krav`,
       targetMs,
       remainingMs,
       targetHours,
@@ -124,8 +128,8 @@ export function computeWorkOrderSla(wo: WorkOrder, nowMs: number = Date.now()): 
   if (remainingMs <= warnThreshold) {
     return {
       state: 'warning',
-      label: `SLA ${left}`,
-      detail: `${left} kvar till SLA-gräns (Prio ${wo.priority})`,
+      label: `Riktvärde ${left}`,
+      detail: `${left} kvar till riktvärdet (Prio ${wo.priority})`,
       targetMs,
       remainingMs,
       targetHours,
@@ -134,8 +138,8 @@ export function computeWorkOrderSla(wo: WorkOrder, nowMs: number = Date.now()): 
 
   return {
     state: 'ok',
-    label: `SLA ${left}`,
-    detail: `${left} kvar till SLA-gräns (Prio ${wo.priority})`,
+    label: `Riktvärde ${left}`,
+    detail: `${left} kvar till riktvärdet (Prio ${wo.priority})`,
     targetMs,
     remainingMs,
     targetHours,
@@ -368,3 +372,6 @@ export function defaultSeedSpareParts(nowIso = new Date().toISOString()): SpareP
     },
   ];
 }
+
+/** Bakåtkompatibelt alias. */
+export const SLA_HOURS_BY_PRIORITY = TARGET_HOURS_BY_PRIORITY;

@@ -1959,7 +1959,7 @@ export const api = {
     faultCategory?: string;
     room?: string;
     floor?: string;
-    priority?: 1 | 2 | 3;
+    // Prioritet ingår medvetet inte: den sätts internt av personal.
     intakeMode?: WorkOrder['intakeMode'];
     triageAnswers?: Record<string, 'yes' | 'no'>;
     orderSpec?: WorkOrder['orderSpec'];
@@ -1975,13 +1975,17 @@ export const api = {
     if (isLocalMemoryMode()) {
       const reporter = (data.reporterName || '').trim() || 'Verksamhet (QR Kundportal)';
       const contact = (data.reporterContact || '').trim();
-      const { attachments, address: _address, verksamhet, ...woFields } = data;
+      const { attachments, address: _address, verksamhet, ...rest } = data as typeof data & Record<string, unknown>;
+      // Lita aldrig på kundskickad prioritet/kostnad — prioritet sätts internt.
+      const { priority: _ignoredPriority, costSek: _ignoredCost, costResponsibility: _ignoredCostResp, ...woFields } = rest;
       const w = memoryDriver.createWorkOrder(
         {
           ...woFields,
           propertyId: woFields.propertyId || '',
           ...(verksamhet ? { occupancyName: verksamhet } : {}),
           type: data.intakeMode === 'bestallning' ? 'Anpassning' : 'Felanmälan',
+          priority: 2,
+          internallyPrioritized: false,
           subscribers:
             contact || data.reporterName?.trim()
               ? [{ name: reporter, contact: contact || reporter }]

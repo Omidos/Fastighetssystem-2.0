@@ -22,6 +22,7 @@ import {
 } from '../types/index.ts';
 import { defaultSeedSpareParts } from './cmmsPro.ts';
 import { demoSeedComponents } from './componentPlan.ts';
+import { customerStatusLabel } from './workOrderFlow.ts';
 import {
   FASTIGHET_SEED_BOUNDARIES,
   FASTIGHET_SEED_BUDGETS,
@@ -2182,7 +2183,7 @@ export function buildCustomerTrackView(
     description: wo.description || '',
     faultCategory: wo.faultCategory || 'Övrigt',
     status: wo.status,
-    priority: wo.priority,
+    customerStatus: customerStatusLabel(wo.status),
     room: wo.room || '',
     floor: wo.floor || '',
     propertyName: prop?.name || 'Lokal',

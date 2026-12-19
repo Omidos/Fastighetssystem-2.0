@@ -65,7 +65,7 @@ describe('CMMS / ITAM / Service Management Pro utilities', () => {
       baseCreated + 300 * 60 * 1000
     );
     expect(breachSla.state).toBe('breached');
-    expect(breachSla.label).toContain('SLA -1t');
+    expect(breachSla.label).toContain('Över riktvärde');
 
     // Väntar pauses the SLA clock
     const pausedSla = computeWorkOrderSla(
