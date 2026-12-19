@@ -3,6 +3,11 @@ import type { ReviewedBoundary } from '../src/utils/scannedBoundaries.ts';
 import { approvedContractOccupancy } from '../src/utils/approvedContract.ts';
 import { sanitizePresentationConfig } from '../src/types/index.ts';
 import { sanitizeAiState } from '../src/utils/aiMotor.ts';
+import {
+  applyFirstRunSetup,
+  coordinatorPasswordlessEnabled,
+  type FirstRunSetupInput,
+} from '../src/utils/setupConfig.ts';
 import crypto from 'node:crypto';
 import {
   AbsenceRecord,
@@ -3562,12 +3567,35 @@ class FastighetStorageRepository {
       ...(updates.guides !== undefined ? { guides: updates.guides } : {}),
       ...(updates.presentation !== undefined ? { presentation: sanitizePresentationConfig(updates.presentation) } : {}),
       ...(updates.aiState !== undefined ? { aiState: sanitizeAiState(updates.aiState) } : {}),
+      ...(updates.setup !== undefined ? { setup: updates.setup } : {}),
       updatedAt: new Date().toISOString(),
     };
     if (this.users.some((u) => u.id === 'usr-fastigheter-public')) {
       this.getOrEnsureFastigheterUser();
     }
     return this.moduleConfig;
+  }
+
+  /** Första gången: förvaltning, stad, aktiva/synliga moduler, lösenordsval. */
+  applyFirstRunSetup(input: FirstRunSetupInput): ModuleConfig {
+    this.moduleConfig = applyFirstRunSetup(this.moduleConfig, input);
+    this.ensureRequiredAccounts();
+    return this.moduleConfig;
+  }
+
+  coordinatorPasswordlessEnabled(): boolean {
+    return coordinatorPasswordlessEnabled(this.moduleConfig);
+  }
+
+  /** Lokalsamordnare-kontot för lösenordsfri inloggning (om admin aktiverat). */
+  getCoordinatorUser(): AppUser | null {
+    if (!this.coordinatorPasswordlessEnabled()) return null;
+    this.ensureRequiredAccounts();
+    const user = this.users.find(
+      (u) => u.id === 'usr-lokalsamordnare' || deriveUsernameServer(u) === 'lokalsamordnare'
+    );
+    if (!user || user.active === false) return null;
+    return sanitizeUserForClient(user);
   }
 
   // --- Backup & Restore ---

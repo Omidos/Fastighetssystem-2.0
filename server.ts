@@ -84,6 +84,7 @@ import { buildInitialBundle, findDuplicateWorkOrders } from './src/utils/fastigh
 import { AppUser, BackupBundle, PermissionLevel, PermissionModuleKey, RoleKey, WorkspaceAttachmentScope } from './src/types/index.ts';
 import { ATTACHMENT_MAX_BYTES } from './src/utils/attachmentUtils.ts';
 import { canAccessRegister, isRegisterKind, REGISTER_LABELS } from './src/utils/registerStore.ts';
+import { permissionModuleAllowedForRole, validateFirstRunSetup } from './src/utils/setupConfig.ts';
 import { validateComponentInput } from './src/utils/componentPlan.ts';
 import { occupancyCostCenters, passageSystemsOf } from './src/utils/lokalModel.ts';
 import { describePropertyChanges } from './src/utils/propertyCore.ts';
@@ -424,6 +425,14 @@ function requirePerm(
     });
     return false;
   }
+  // Modulspärr från första-gången-inställningarna: admin alltid,
+  // lokalsamordnare bara öppnade moduler, avstängt spärras för övriga.
+  if (!permissionModuleAllowedForRole(module, fastighetStorage.getModuleConfig(), user.role)) {
+    res.status(403).json({
+      error: `Modulen (${module}) är inte öppen för rollen ${user.role}. Admin kan öppna den under Inställningar → Moduler.`,
+    });
+    return false;
+  }
   return true;
 }
 
@@ -576,6 +585,7 @@ async function startServer() {
     '/auth/login',
     '/auth/logout',
     '/auth/bootstrap',
+    '/auth/coordinator-login',
     '/auth/connect-db',
     '/database/disconnect',
     '/database/connect',
@@ -626,6 +636,7 @@ async function startServer() {
     '/auth/enter-fastigheter',
     '/auth/logout',
     '/auth/bootstrap',
+    '/auth/coordinator-login',
     '/auth/connect-db',
     '/database/disconnect',
     '/database/connect',
@@ -4168,9 +4179,16 @@ async function startServer() {
       propertyCount: dbStatus.detached ? 0 : storage.getAllProperties().length,
     };
     const localSetupAllowed = localFirstRunAllowed(req) && !status.expressInitialized;
-    const setup = localSetupAllowed
-      ? { localSetupAllowed, serverFileExists: fs.existsSync(getLocalDbPath()) }
-      : {};
+    const moduleConfig = fastighetStorage.getModuleConfig();
+    const setup = {
+      ...(localSetupAllowed
+        ? { localSetupAllowed, serverFileExists: fs.existsSync(getLocalDbPath()) }
+        : {}),
+      setupCompleted: Boolean(moduleConfig.setup?.completedAt),
+      coordinatorPasswordless: fastighetStorage.coordinatorPasswordlessEnabled(),
+      orgName: moduleConfig.orgName || undefined,
+      orgCity: moduleConfig.orgCity || undefined,
+    };
     if (sqliteLocalMode) return res.json({
       sqliteLocalCoordinator: true, localCoordinatorReady: localCoordinatorReady(),
       expressInitialized: status.expressInitialized, envAdminConfigured: status.envAdminConfigured, ...dbMeta, ...setup,
@@ -4245,8 +4263,12 @@ async function startServer() {
         error: 'Administratörskontot är redan aktiverat. Logga in med befintliga uppgifter.',
       });
     }
-    const { password, migrateBundle } = req.body || {};
+    const { password, migrateBundle, setup: setupInput } = req.body || {};
     const cleanPassword = String(password || '');
+    if (setupInput !== undefined) {
+      const setupError = validateFirstRunSetup(setupInput || {});
+      if (setupError) return res.status(400).json({ error: setupError });
+    }
     if (cleanPassword.length < 8) {
       recordLoginFailure(ip);
       return res.status(400).json({ error: 'Lösenordet måste vara minst 8 tecken.' });
@@ -4259,6 +4281,9 @@ async function startServer() {
     try {
       if (migrateBundle) fastighetStorage.restoreBackup(migrateBundle, ['all'], false);
       result = fastighetStorage.bootstrapExpressAdmin(cleanPassword, false);
+      if (!('error' in result) && setupInput) {
+        fastighetStorage.applyFirstRunSetup(setupInput);
+      }
       if ('error' in result || result.user.role !== 'admin' || !saveLocalDb(firstRunStoredBundle(migrateBundle), false, true)) {
         throw new Error('Databasen kunde inte sparas säkert.');
       }
@@ -4275,6 +4300,30 @@ async function startServer() {
     const token = issueSessionToken(result.user);
     setSessionCookie(req, res, token);
     res.status(201).json({ ...result, token });
+  });
+
+  // Lösenordsfri lokalsamordnare — bara om admin aktiverat det i
+  // första-gången-inställningarna. Endast för betrott lokalt nätverk.
+  app.post('/api/auth/coordinator-login', (req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (req.get('X-Requested-With') !== 'OmniFASTIGHET') {
+      return res.status(403).json({ error: 'Ogiltig förfrågan.' });
+    }
+    const ip = getClientIp(req);
+    if (isLoginRateLimited(ip)) {
+      return res.status(429).json({ error: 'För många försök. Vänta 15 minuter och försök igen.' });
+    }
+    const user = fastighetStorage.getCoordinatorUser();
+    if (!user) {
+      recordLoginFailure(ip);
+      return res.status(403).json({
+        error: 'Lösenordsfri inloggning för lokalsamordnare är inte aktiverad. Admin aktiverar den under Inställningar → Moduler.',
+      });
+    }
+    clearLoginFailures(ip);
+    const token = issueSessionToken(user);
+    setSessionCookie(req, res, token);
+    res.json({ user, token, mustChangePassword: false });
   });
 
   app.post('/api/auth/connect-db', (req: Request, res: Response) => {
