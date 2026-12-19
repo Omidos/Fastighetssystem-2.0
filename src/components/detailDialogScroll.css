@@ -1,0 +1,16 @@
+/* On wide screens the header is a flex sibling, never an overlay on the body.
+   A narrow or short viewport gets exactly one vertical scroll container. */
+@media (max-width: 639px), (max-height: 520px) {
+  .ds-detail-dialog-scroll-safe.ds-modal-panel {
+    display: block;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .ds-detail-dialog-scroll-safe > .ds-detail-dialog-header,
+  .ds-detail-dialog-scroll-safe > .ds-detail-dialog-body {
+    max-height: none;
+    overflow: visible;
+    scrollbar-gutter: auto;
+  }
+}

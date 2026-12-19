@@ -1,0 +1,2084 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
+
+@theme {
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.35rem;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.4rem;
+}
+
+/* ENHETLIGHT CSS-DESIGNSYSTEM — Intranät, Fastighetssystem Grön, macOS Glas och Excel Rutnät.
+   Anpassningsbara färger, hörnradier och valbar glaseffekt via html[data-glass="1"]. */
+
+:root {
+  --font-display: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* Gemensam geometri & rytm (ren minimal modern design med mjuka rundningar) */
+  --ds-radius: 16px;
+  --ds-btn-r: 10px;
+  --ds-capsule-r: 12px;
+  --ds-seg-r: 9999px;
+  --ds-shadow: 0 1px 2px rgba(37, 43, 53, 0.04), 0 6px 18px -6px rgba(37, 43, 53, 0.05);
+  --ds-blur: none;
+
+  /* Basvariabler (Intranät standard — sval sidbakgrund #F7F9FD, vit topp/meny/kort & dimblå accent) */
+  --ds-surface: #ffffff;
+  --ds-surface-solid: #ffffff;
+  --ds-surface-2: #f7f9fd;
+  --ds-surface-3: #eef2f7;
+  --ds-surface-hover: #f3f7fc;
+  --ds-row-surface: transparent;
+  --ds-row-surface-hover: var(--ds-surface-hover);
+  --ds-row-border: var(--ds-border-soft);
+  --ds-ink: #1e242d;
+  --ds-ink-strong: #11161d;
+  --ds-muted: #475262;
+  --ds-ink-muted: var(--ds-muted);
+  --ds-surface-soft: var(--ds-surface-hover);
+  --ds-border: #d8e0eb;
+  --ds-border-soft: #e6ecf4;
+
+  --ds-accent: #365a7a;
+  --ds-accent-hover: #2a4863;
+  --ds-accent-ink: #ffffff;
+  --ds-accent-soft: #e4eef8;
+  --ds-accent-border: #8eb0d1;
+
+  --ds-warn: #b45309;
+  --ds-danger: #be123c;
+  --ds-ok: #047857;
+
+  /* Ren vit sidomeny & tydliga dimblå aktiva ytor */
+  --ds-sidebar-bg: #ffffff;
+  --ds-sidebar-bg-solid: #ffffff;
+  --ds-sidebar-ink: #1e242d;
+  --ds-sidebar-border: #dce3ee;
+  --ds-capsule-bg: #ffffff;
+  --ds-capsule-border: #d7e0ec;
+  --ds-capsule-ink: #334155;
+  --ds-capsule-active-bg: #dde9f6;
+  --ds-capsule-active-ink: #1e4466;
+  --ds-capsule-active-border: #365a7a;
+  --ds-capsule-active-ring: rgba(54, 90, 122, 0.18);
+  --ds-seg-active-bg: #e1ecf7;
+  --ds-seg-active-ink: #1b3854;
+  --ds-seg-active-border: #7da3c7;
+
+  /* Ren vit toppbar (#FFFFFF) med dämpad blå CTA (#365A7A) */
+  --ds-topbar-bg: #ffffff;
+  --ds-topbar-bg-solid: #ffffff;
+  --ds-topbar-ink: #1e242d;
+  --ds-topbar-muted: #475262;
+  --ds-topbar-border: #dce3ee;
+  --ds-topbar-btn-bg: #ffffff;
+  --ds-topbar-btn-border: #d4dce8;
+  --ds-topbar-btn-hover: #f2f6fb;
+  --ds-topbar-btn-ink: #1e242d;
+  --ds-topbar-cta-bg: #365a7a;
+  --ds-topbar-cta-hover: #2a4863;
+  --ds-topbar-cta-ink: #ffffff;
+  --ds-topbar-cta-border: #365a7a;
+
+  /* Tabeller & inmatningsfält */
+  --ds-table-head-bg: #f5f8fc;
+  --ds-table-head-ink: #334155;
+  --ds-table-grid: #e2e8f2;
+  --ds-table-stripe: #fbfcfe;
+  --ds-table-row-hover: #f1f6fc;
+  --ds-input-bg: #ffffff;
+  --ds-input-border: #cbd5e4;
+
+  --ds-modal-bg: #ffffff;
+  --ds-tooltip-bg: #252b35;
+  --ds-tooltip-ink: #ffffff;
+  --ds-badge-bg: #d97706;
+  --ds-badge-ink: #ffffff;
+
+  /* Diskreta svala bakgrundstoner när macOS Glas-effekt slås på */
+  --ds-glass-tint-a: rgba(231, 239, 247, 0.6);
+  --ds-glass-tint-b: rgba(247, 249, 253, 0.55);
+  --ds-glass-tint-c: rgba(255, 255, 255, 0.5);
+
+  --ds-heading-weight: 700;
+  --ds-btn: 36px;
+  --ds-ctl-h: 36px;
+  --ds-gap: 8px;
+  --ds-danger-gap: 16px;
+  --ds-max-w: 100%;
+}
+
+/* ==========================================================================
+   1. EXEMPELKOMMUNENS INTRANÄT (Vit meny/topp/kort #FFFFFF, sval sidyta #F7F9FD & dimblå #E7EFF7)
+   ========================================================================== */
+html[data-theme="intranet"] {
+  --ds-radius: 16px;
+  --ds-surface: #ffffff;
+  --ds-surface-solid: #ffffff;
+  --ds-surface-2: #f7f9fd;
+  --ds-surface-3: #eef2f7;
+  --ds-surface-hover: #f3f7fc;
+  --ds-ink: #1e242d;
+  --ds-ink-strong: #11161d;
+  --ds-muted: #475262;
+  --ds-border: #d8e0eb;
+  --ds-border-soft: #e6ecf4;
+  --ds-shadow: 0 1px 2px rgba(37, 43, 53, 0.04), 0 6px 18px -6px rgba(37, 43, 53, 0.05);
+
+  --ds-accent: #365a7a;
+  --ds-accent-hover: #2a4863;
+  --ds-accent-ink: #ffffff;
+  --ds-accent-soft: #e4eef8;
+  --ds-accent-border: #8eb0d1;
+
+  --ds-sidebar-bg: #ffffff;
+  --ds-sidebar-bg-solid: #ffffff;
+  --ds-sidebar-ink: #1e242d;
+  --ds-sidebar-border: #dce3ee;
+  --ds-capsule-bg: #ffffff;
+  --ds-capsule-border: #d7e0ec;
+  --ds-capsule-ink: #334155;
+  --ds-capsule-active-bg: #dde9f6;
+  --ds-capsule-active-ink: #1e4466;
+  --ds-capsule-active-border: #365a7a;
+  --ds-capsule-active-ring: rgba(54, 90, 122, 0.18);
+  --ds-seg-active-bg: #e1ecf7;
+  --ds-seg-active-ink: #1b3854;
+  --ds-seg-active-border: #7da3c7;
+
+  --ds-topbar-bg: #ffffff;
+  --ds-topbar-bg-solid: #ffffff;
+  --ds-topbar-ink: #1e242d;
+  --ds-topbar-muted: #475262;
+  --ds-topbar-border: #dce3ee;
+  --ds-topbar-btn-bg: #ffffff;
+  --ds-topbar-btn-border: #d4dce8;
+  --ds-topbar-btn-hover: #f2f6fb;
+  --ds-topbar-btn-ink: #1e242d;
+  --ds-topbar-cta-bg: #365a7a;
+  --ds-topbar-cta-hover: #2a4863;
+  --ds-topbar-cta-ink: #ffffff;
+  --ds-topbar-cta-border: #365a7a;
+
+  --ds-table-head-bg: #f5f8fc;
+  --ds-table-head-ink: #334155;
+  --ds-table-grid: #e2e8f2;
+  --ds-table-stripe: #fbfcfe;
+  --ds-table-row-hover: #f1f6fc;
+  --ds-input-bg: #ffffff;
+  --ds-input-border: #cbd5e4;
+  --ds-modal-bg: #ffffff;
+
+  --ds-glass-tint-a: rgba(231, 239, 247, 0.6);
+  --ds-glass-tint-b: rgba(247, 249, 253, 0.55);
+  --ds-glass-tint-c: rgba(255, 255, 255, 0.5);
+}
+
+html[data-theme="intranet"][data-mode="dark"] {
+  --ds-surface: #12202e;
+  --ds-surface-solid: #12202e;
+  --ds-surface-2: #0b141e;
+  --ds-surface-3: #192b3d;
+  --ds-surface-hover: #1c3145;
+  --ds-ink: #eaf1f7;
+  --ds-ink-strong: #ffffff;
+  --ds-muted: #acc0d2;
+  --ds-border: #253b52;
+  --ds-border-soft: #1b2d40;
+  --ds-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+
+  --ds-accent: #38bdf8;
+  --ds-accent-hover: #7dd3fc;
+  --ds-accent-ink: #061826;
+  --ds-accent-soft: rgba(56, 189, 248, 0.18);
+  --ds-accent-border: rgba(56, 189, 248, 0.46);
+
+  --ds-sidebar-bg: #0d1824;
+  --ds-sidebar-bg-solid: #0d1824;
+  --ds-sidebar-ink: #eaf1f7;
+  --ds-sidebar-border: #253b52;
+  --ds-capsule-bg: #192b3d;
+  --ds-capsule-border: #253b52;
+  --ds-capsule-ink: #dbeafe;
+  --ds-capsule-active-bg: #38bdf8;
+  --ds-capsule-active-ink: #061826;
+  --ds-capsule-active-border: #7dd3fc;
+  --ds-capsule-active-ring: rgba(56, 189, 248, 0.34);
+  --ds-seg-active-bg: rgba(56, 189, 248, 0.2);
+  --ds-seg-active-ink: #ffffff;
+  --ds-seg-active-border: rgba(56, 189, 248, 0.5);
+
+  --ds-topbar-bg: #0d1824;
+  --ds-topbar-bg-solid: #0d1824;
+  --ds-topbar-ink: #eaf1f7;
+  --ds-topbar-muted: #9eb4c8;
+  --ds-topbar-border: #253b52;
+  --ds-topbar-btn-bg: transparent;
+  --ds-topbar-btn-border: transparent;
+  --ds-topbar-btn-hover: #192b3d;
+  --ds-topbar-btn-ink: #eaf1f7;
+  --ds-topbar-cta-bg: #38bdf8;
+  --ds-topbar-cta-hover: #7dd3fc;
+  --ds-topbar-cta-ink: #061826;
+  --ds-topbar-cta-border: #38bdf8;
+
+  --ds-table-head-bg: #162636;
+  --ds-table-head-ink: #c7d9ea;
+  --ds-table-grid: #22374c;
+  --ds-table-stripe: #0f1b27;
+  --ds-table-row-hover: #1a2d40;
+  --ds-input-bg: #0d1722;
+  --ds-input-border: #2b445e;
+  --ds-modal-bg: #12202e;
+  --ds-tooltip-bg: #eaf1f7;
+  --ds-tooltip-ink: #0b141e;
+
+  --ds-glass-tint-a: rgba(56, 189, 248, 0.14);
+  --ds-glass-tint-b: rgba(14, 165, 233, 0.1);
+  --ds-glass-tint-c: rgba(0, 91, 130, 0.16);
+}
+
+/* ==========================================================================
+   2. Fastighetssystem GRÖN (Ren vit sidomeny, lugn neutral bakgrund & skogsgrön toppbar)
+   ========================================================================== */
+html[data-theme="fastighet"] {
+  --ds-radius: 14px;
+  --ds-surface: #ffffff;
+  --ds-surface-solid: #ffffff;
+  --ds-surface-2: #f7faf8;
+  --ds-surface-3: #edf2ef;
+  --ds-surface-hover: #f2f6f3;
+  --ds-ink: #0f172a;
+  --ds-ink-strong: #020617;
+  --ds-muted: #3f4d5e;
+  --ds-border: #d5e0da;
+  --ds-border-soft: #e6eee9;
+  --ds-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 14px -4px rgba(15, 23, 42, 0.05);
+
+  --ds-accent: #456653;
+  --ds-accent-hover: #365341;
+  --ds-accent-ink: #ffffff;
+  --ds-accent-soft: #e4efe7;
+  --ds-accent-border: #96b8a3;
+
+  --ds-sidebar-bg: #ffffff;
+  --ds-sidebar-bg-solid: #ffffff;
+  --ds-sidebar-ink: #0f172a;
+  --ds-sidebar-border: #d8e2dc;
+  --ds-capsule-bg: #ffffff;
+  --ds-capsule-border: #d5e0da;
+  --ds-capsule-ink: #27382f;
+  --ds-capsule-active-bg: #dfece3;
+  --ds-capsule-active-ink: #234231;
+  --ds-capsule-active-border: #456653;
+  --ds-capsule-active-ring: rgba(69, 102, 83, 0.2);
+  --ds-seg-active-bg: #e2eee6;
+  --ds-seg-active-ink: #1f3b2c;
+  --ds-seg-active-border: #8ab09a;
+
+  --ds-topbar-bg: #ffffff;
+  --ds-topbar-bg-solid: #ffffff;
+  --ds-topbar-ink: #1e242d;
+  --ds-topbar-muted: #3f4d5e;
+  --ds-topbar-border: #d8e2dc;
+  --ds-topbar-btn-bg: #ffffff;
+  --ds-topbar-btn-border: #d5e0da;
+  --ds-topbar-btn-hover: #f2f6f3;
+  --ds-topbar-btn-ink: #1e242d;
+  --ds-topbar-cta-bg: #456653;
+  --ds-topbar-cta-hover: #365341;
+  --ds-topbar-cta-ink: #ffffff;
+  --ds-topbar-cta-border: #456653;
+
+  --ds-table-head-bg: #f4f7f5;
+  --ds-table-head-ink: #27382f;
+  --ds-table-grid: #dce5e0;
+  --ds-table-stripe: #fcfdfc;
+  --ds-table-row-hover: #f1f6f3;
+  --ds-input-bg: #ffffff;
+  --ds-input-border: #cbd5e1;
+  --ds-modal-bg: #ffffff;
+
+  --ds-glass-tint-a: rgba(221, 234, 224, 0.45);
+  --ds-glass-tint-b: rgba(247, 250, 248, 0.55);
+  --ds-glass-tint-c: rgba(148, 163, 184, 0.09);
+}
+
+html[data-theme="fastighet"][data-mode="dark"] {
+  --ds-surface: #111f17;
+  --ds-surface-solid: #111f17;
+  --ds-surface-2: #08120c;
+  --ds-surface-3: #182b20;
+  --ds-surface-hover: #1b3124;
+  --ds-ink: #eef7f0;
+  --ds-ink-strong: #ffffff;
+  --ds-muted: #b8d1bf;
+  --ds-border: #254230;
+  --ds-border-soft: #1a3022;
+  --ds-shadow: 0 2px 10px rgba(0, 0, 0, 0.36);
+
+  --ds-accent: #4ade80;
+  --ds-accent-hover: #22c55e;
+  --ds-accent-ink: #052e16;
+  --ds-accent-soft: rgba(74, 222, 128, 0.17);
+  --ds-accent-border: rgba(74, 222, 128, 0.44);
+
+  --ds-sidebar-bg: #0c1811;
+  --ds-sidebar-bg-solid: #0c1811;
+  --ds-sidebar-ink: #eef7f0;
+  --ds-sidebar-border: #254230;
+  --ds-capsule-bg: #182b20;
+  --ds-capsule-border: #254230;
+  --ds-capsule-ink: #dcfce7;
+  --ds-capsule-active-bg: #4ade80;
+  --ds-capsule-active-ink: #052e16;
+  --ds-capsule-active-border: #86efac;
+  --ds-capsule-active-ring: rgba(74, 222, 128, 0.34);
+  --ds-seg-active-bg: rgba(74, 222, 128, 0.18);
+  --ds-seg-active-ink: #ffffff;
+  --ds-seg-active-border: rgba(74, 222, 128, 0.48);
+
+  --ds-topbar-bg: #0c1811;
+  --ds-topbar-bg-solid: #0c1811;
+  --ds-topbar-ink: #eef7f0;
+  --ds-topbar-muted: #9ebda7;
+  --ds-topbar-border: #254230;
+  --ds-topbar-btn-bg: transparent;
+  --ds-topbar-btn-border: transparent;
+  --ds-topbar-btn-hover: #182b20;
+  --ds-topbar-btn-ink: #eef7f0;
+  --ds-topbar-cta-bg: #4ade80;
+  --ds-topbar-cta-hover: #22c55e;
+  --ds-topbar-cta-ink: #052e16;
+  --ds-topbar-cta-border: #4ade80;
+
+  --ds-table-head-bg: #15261c;
+  --ds-table-head-ink: #cde3d3;
+  --ds-table-grid: #213a2a;
+  --ds-table-stripe: #0e1a13;
+  --ds-table-row-hover: #192e21;
+  --ds-input-bg: #0b1610;
+  --ds-input-border: #2a4a36;
+  --ds-modal-bg: #111f17;
+  --ds-tooltip-bg: #eef7f0;
+  --ds-tooltip-ink: #08120c;
+
+  --ds-glass-tint-a: rgba(34, 197, 94, 0.14);
+  --ds-glass-tint-b: rgba(16, 185, 129, 0.09);
+  --ds-glass-tint-c: rgba(6, 78, 59, 0.14);
+}
+
+/* ==========================================================================
+   3. macOS GLAS (Frostad genomskinlighet, ren vit sidomeny & ljusa innerkort)
+   ========================================================================== */
+html[data-theme="glas"] {
+  --ds-radius: 14px;
+  --ds-surface: #ffffff;
+  --ds-surface-solid: #ffffff;
+  --ds-surface-2: #e9eff7;
+  --ds-surface-3: #edf2f8;
+  --ds-surface-hover: rgba(255, 255, 255, 0.82);
+  --ds-ink: #111827;
+  --ds-ink-strong: #030712;
+  --ds-muted: #3c4858;
+  --ds-border: rgba(255, 255, 255, 0.74);
+  --ds-border-soft: rgba(15, 23, 42, 0.1);
+  --ds-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12), 0 1px 2px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+
+  --ds-accent: #0071e3;
+  --ds-accent-hover: #005bb5;
+  --ds-accent-ink: #ffffff;
+  --ds-accent-soft: rgba(0, 113, 227, 0.12);
+  --ds-accent-border: rgba(0, 113, 227, 0.42);
+
+  --ds-sidebar-bg: #ffffff;
+  --ds-sidebar-bg-solid: #ffffff;
+  --ds-sidebar-ink: #111827;
+  --ds-sidebar-border: rgba(255, 255, 255, 0.78);
+  --ds-capsule-bg: rgba(255, 255, 255, 0.92);
+  --ds-capsule-border: rgba(15, 23, 42, 0.12);
+  --ds-capsule-ink: #1f2937;
+  --ds-capsule-active-bg: #0071e3;
+  --ds-capsule-active-ink: #ffffff;
+  --ds-capsule-active-border: #005bb5;
+  --ds-capsule-active-ring: rgba(0, 113, 227, 0.24);
+  --ds-seg-active-bg: rgba(0, 113, 227, 0.13);
+  --ds-seg-active-ink: #004b99;
+  --ds-seg-active-border: rgba(0, 113, 227, 0.42);
+
+  /* Ren frostad ljus toppbar */
+  --ds-topbar-bg: #ffffff;
+  --ds-topbar-bg-solid: #ffffff;
+  --ds-topbar-ink: #111827;
+  --ds-topbar-muted: #3c4858;
+  --ds-topbar-border: rgba(255, 255, 255, 0.74);
+  --ds-topbar-btn-bg: rgba(255, 255, 255, 0.68);
+  --ds-topbar-btn-border: rgba(15, 23, 42, 0.12);
+  --ds-topbar-btn-hover: rgba(255, 255, 255, 0.94);
+  --ds-topbar-btn-ink: #111827;
+  --ds-topbar-cta-bg: #0071e3;
+  --ds-topbar-cta-hover: #005bb5;
+  --ds-topbar-cta-ink: #ffffff;
+  --ds-topbar-cta-border: #0071e3;
+
+  --ds-table-head-bg: rgba(255, 255, 255, 0.74);
+  --ds-table-head-ink: #1f2937;
+  --ds-table-grid: rgba(15, 23, 42, 0.09);
+  --ds-table-stripe: rgba(255, 255, 255, 0.42);
+  --ds-table-row-hover: rgba(255, 255, 255, 0.78);
+  --ds-input-bg: rgba(255, 255, 255, 0.85);
+  --ds-input-border: rgba(15, 23, 42, 0.15);
+  --ds-modal-bg: #ffffff;
+
+  --ds-glass-tint-a: rgba(167, 139, 250, 0.16);
+  --ds-glass-tint-b: rgba(147, 197, 253, 0.2);
+  --ds-glass-tint-c: rgba(203, 213, 225, 0.22);
+}
+
+html[data-theme="glas"][data-mode="dark"] {
+  --ds-surface: #181c24;
+  --ds-surface-solid: #181c24;
+  --ds-surface-2: #0c0f15;
+  --ds-surface-3: #222834;
+  --ds-surface-hover: #262e3d;
+  --ds-ink: #f5f7fa;
+  --ds-ink-strong: #ffffff;
+  --ds-muted: #b8c2ce;
+  --ds-border: rgba(255, 255, 255, 0.14);
+  --ds-border-soft: rgba(255, 255, 255, 0.08);
+  --ds-shadow: 0 12px 32px -10px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+
+  --ds-accent: #409cff;
+  --ds-accent-hover: #64b0ff;
+  --ds-accent-ink: #06182c;
+  --ds-accent-soft: rgba(64, 156, 255, 0.2);
+  --ds-accent-border: rgba(64, 156, 255, 0.48);
+
+  --ds-sidebar-bg: #141820;
+  --ds-sidebar-bg-solid: #141820;
+  --ds-sidebar-ink: #f5f7fa;
+  --ds-sidebar-border: rgba(255, 255, 255, 0.12);
+  --ds-capsule-bg: rgba(38, 44, 56, 0.78);
+  --ds-capsule-border: rgba(255, 255, 255, 0.12);
+  --ds-capsule-ink: #eef2f7;
+  --ds-capsule-active-bg: #409cff;
+  --ds-capsule-active-ink: #06182c;
+  --ds-capsule-active-border: #78bdff;
+  --ds-capsule-active-ring: rgba(64, 156, 255, 0.36);
+  --ds-seg-active-bg: rgba(64, 156, 255, 0.22);
+  --ds-seg-active-ink: #ffffff;
+  --ds-seg-active-border: rgba(64, 156, 255, 0.52);
+
+  --ds-topbar-bg: #141820;
+  --ds-topbar-bg-solid: #141820;
+  --ds-topbar-ink: #f5f7fa;
+  --ds-topbar-muted: #a6b2c2;
+  --ds-topbar-border: rgba(255, 255, 255, 0.12);
+  --ds-topbar-btn-bg: rgba(255, 255, 255, 0.06);
+  --ds-topbar-btn-border: rgba(255, 255, 255, 0.11);
+  --ds-topbar-btn-hover: rgba(255, 255, 255, 0.14);
+  --ds-topbar-btn-ink: #f5f7fa;
+  --ds-topbar-cta-bg: #409cff;
+  --ds-topbar-cta-hover: #64b0ff;
+  --ds-topbar-cta-ink: #06182c;
+  --ds-topbar-cta-border: #409cff;
+
+  --ds-table-head-bg: rgba(34, 40, 52, 0.82);
+  --ds-table-head-ink: #d1d8e3;
+  --ds-table-grid: rgba(255, 255, 255, 0.11);
+  --ds-table-stripe: rgba(255, 255, 255, 0.02);
+  --ds-table-row-hover: rgba(64, 156, 255, 0.1);
+  --ds-input-bg: rgba(14, 18, 25, 0.85);
+  --ds-input-border: rgba(255, 255, 255, 0.16);
+  --ds-modal-bg: #181c24;
+  --ds-tooltip-bg: #f5f7fa;
+  --ds-tooltip-ink: #0c0f15;
+
+  --ds-glass-tint-a: rgba(64, 156, 255, 0.16);
+  --ds-glass-tint-b: rgba(129, 140, 248, 0.12);
+  --ds-glass-tint-c: rgba(56, 189, 248, 0.1);
+}
+
+/* ==========================================================================
+   4. EXCEL RUTNÄT (Minimal bakgrundsfärg, krispiga 1px cellinjer & kalkylblad)
+   ========================================================================== */
+html[data-theme="excel"] {
+  --ds-radius: 4px;
+  --ds-btn-r: 4px;
+  --ds-capsule-r: 6px;
+  --ds-seg-r: 4px;
+  --ds-shadow: none;
+
+  --ds-surface: #ffffff;
+  --ds-surface-solid: #ffffff;
+  --ds-surface-2: #fafafa;
+  --ds-surface-3: #f3f5f7;
+  --ds-surface-hover: #f0f7f3;
+  --ds-ink: #111827;
+  --ds-ink-strong: #030712;
+  --ds-muted: #3f4956;
+  --ds-border: #c9d2dc;
+  --ds-border-soft: #dde4ec;
+
+  --ds-accent: #107c41;
+  --ds-accent-hover: #0b6333;
+  --ds-accent-ink: #ffffff;
+  --ds-accent-soft: #e4f3ea;
+  --ds-accent-border: #62b687;
+
+  --ds-sidebar-bg: #ffffff;
+  --ds-sidebar-bg-solid: #ffffff;
+  --ds-sidebar-ink: #111827;
+  --ds-sidebar-border: #d8e0e8;
+  --ds-capsule-bg: #ffffff;
+  --ds-capsule-border: #d5dde6;
+  --ds-capsule-ink: #1f2937;
+  --ds-capsule-active-bg: #107c41;
+  --ds-capsule-active-ink: #ffffff;
+  --ds-capsule-active-border: #0b5a2f;
+  --ds-capsule-active-ring: rgba(16, 124, 65, 0.24);
+  --ds-seg-active-bg: #e4f3ea;
+  --ds-seg-active-ink: #0b522a;
+  --ds-seg-active-border: #5cb382;
+
+  /* Ren ljus toppbar utan tunga färgytor */
+  --ds-topbar-bg: #ffffff;
+  --ds-topbar-bg-solid: #ffffff;
+  --ds-topbar-ink: #111827;
+  --ds-topbar-muted: #3f4956;
+  --ds-topbar-border: #d0d7de;
+  --ds-topbar-btn-bg: #ffffff;
+  --ds-topbar-btn-border: #c9d2dc;
+  --ds-topbar-btn-hover: #f3f5f7;
+  --ds-topbar-btn-ink: #111827;
+  --ds-topbar-cta-bg: #107c41;
+  --ds-topbar-cta-hover: #0b6333;
+  --ds-topbar-cta-ink: #ffffff;
+  --ds-topbar-cta-border: #107c41;
+
+  --ds-table-head-bg: #f3f5f7;
+  --ds-table-head-ink: #1f2937;
+  --ds-table-grid: #d4dbe2;
+  --ds-table-stripe: #ffffff;
+  --ds-table-row-hover: #f0f7f3;
+  --ds-input-bg: #ffffff;
+  --ds-input-border: #cbd5e1;
+  --ds-modal-bg: #ffffff;
+
+  --ds-glass-tint-a: rgba(16, 124, 65, 0.08);
+  --ds-glass-tint-b: rgba(148, 163, 184, 0.08);
+  --ds-glass-tint-c: rgba(100, 116, 139, 0.06);
+}
+
+html[data-theme="excel"][data-mode="dark"] {
+  --ds-surface: #11161d;
+  --ds-surface-solid: #11161d;
+  --ds-surface-2: #0b0f14;
+  --ds-surface-3: #181f28;
+  --ds-surface-hover: #17261f;
+  --ds-ink: #f0f4f8;
+  --ds-ink-strong: #ffffff;
+  --ds-muted: #a6b3c2;
+  --ds-border: #2b3440;
+  --ds-border-soft: #1f2731;
+  --ds-shadow: none;
+
+  --ds-accent: #3fb950;
+  --ds-accent-hover: #2ea043;
+  --ds-accent-ink: #041d0a;
+  --ds-accent-soft: rgba(63, 185, 80, 0.18);
+  --ds-accent-border: rgba(63, 185, 80, 0.48);
+
+  --ds-sidebar-bg: #0e1319;
+  --ds-sidebar-bg-solid: #0e1319;
+  --ds-sidebar-ink: #f0f4f8;
+  --ds-sidebar-border: #2b3440;
+  --ds-capsule-bg: #181f28;
+  --ds-capsule-border: #2b3440;
+  --ds-capsule-ink: #e2e8f0;
+  --ds-capsule-active-bg: #3fb950;
+  --ds-capsule-active-ink: #041d0a;
+  --ds-capsule-active-border: #7ee787;
+  --ds-capsule-active-ring: rgba(63, 185, 80, 0.34);
+  --ds-seg-active-bg: rgba(63, 185, 80, 0.2);
+  --ds-seg-active-ink: #ffffff;
+  --ds-seg-active-border: rgba(63, 185, 80, 0.5);
+
+  --ds-topbar-bg: #0e1319;
+  --ds-topbar-bg-solid: #0e1319;
+  --ds-topbar-ink: #f0f4f8;
+  --ds-topbar-muted: #9aa7b6;
+  --ds-topbar-border: #2b3440;
+  --ds-topbar-btn-bg: #141a22;
+  --ds-topbar-btn-border: #2b3440;
+  --ds-topbar-btn-hover: #1e2631;
+  --ds-topbar-btn-ink: #f0f4f8;
+  --ds-topbar-cta-bg: #3fb950;
+  --ds-topbar-cta-hover: #2ea043;
+  --ds-topbar-cta-ink: #041d0a;
+  --ds-topbar-cta-border: #3fb950;
+
+  --ds-table-head-bg: #161c24;
+  --ds-table-head-ink: #d4dde7;
+  --ds-table-grid: #2a3340;
+  --ds-table-stripe: #11161d;
+  --ds-table-row-hover: #17261f;
+  --ds-input-bg: #0d1117;
+  --ds-input-border: #303a47;
+  --ds-modal-bg: #11161d;
+  --ds-tooltip-bg: #f0f4f8;
+  --ds-tooltip-ink: #0b0f14;
+
+  --ds-glass-tint-a: rgba(63, 185, 80, 0.1);
+  --ds-glass-tint-b: rgba(148, 163, 184, 0.08);
+  --ds-glass-tint-c: rgba(30, 41, 59, 0.14);
+}
+
+/* ==========================================================================
+   AMOLED-LÄGE (Helsvart duk för OLED med bevarat tema-DNA)
+   ========================================================================== */
+html[data-mode="dark"][data-amoled="1"] {
+  --ds-surface: #09090b;
+  --ds-surface-solid: #09090b;
+  --ds-surface-2: #000000;
+  --ds-surface-3: #141418;
+  --ds-surface-hover: #1a1b21;
+  --ds-sidebar-bg: #030305;
+  --ds-sidebar-bg-solid: #030305;
+  --ds-topbar-bg: #030305;
+  --ds-topbar-bg-solid: #030305;
+  --ds-table-head-bg: #0e0f13;
+  --ds-table-stripe: #060608;
+  --ds-input-bg: #050507;
+  --ds-modal-bg: #09090b;
+}
+
+/* ==========================================================================
+   VALBAR macOS GLAS-EFFEKT (Alltid aktiv i macOS Glas, valfri i alla teman)
+   Skapar äkta frostad akryl/glas-känsla med mjuka ljusare innerkort,
+   ljus frostad sidomeny och bevarad WCAG AA-kontrast genom hela systemet.
+   ========================================================================== */
+html[data-glass="1"] {
+  --ds-blur: blur(28px) saturate(185%);
+  --ds-surface: color-mix(in srgb, var(--ds-surface-solid) 66%, transparent);
+  --ds-sidebar-bg: color-mix(in srgb, var(--ds-sidebar-bg-solid) 86%, transparent);
+  --ds-topbar-bg: color-mix(in srgb, var(--ds-topbar-bg-solid) 88%, transparent);
+  --ds-modal-bg: color-mix(in srgb, var(--ds-surface-solid) 90%, transparent);
+  --ds-row-surface: rgba(255, 255, 255, 0.78);
+  --ds-row-surface-hover: rgba(255, 255, 255, 0.94);
+  --ds-row-border: rgba(255, 255, 255, 0.8);
+  --ds-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12), 0 1px 2px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+html[data-glass="1"]:not([data-theme="excel"]) {
+  --ds-radius: 18px;
+  --ds-btn-r: 12px;
+  --ds-capsule-r: 13px;
+}
+
+html[data-glass="1"][data-theme="glas"]:not([data-mode="dark"]) {
+  --ds-surface: rgba(255, 255, 255, 0.56);
+  --ds-sidebar-bg: rgba(255, 255, 255, 0.84);
+  --ds-topbar-bg: rgba(255, 255, 255, 0.76);
+  --ds-row-surface: rgba(255, 255, 255, 0.74);
+  --ds-row-surface-hover: rgba(255, 255, 255, 0.92);
+  --ds-row-border: rgba(255, 255, 255, 0.84);
+}
+
+html[data-glass="1"][data-mode="dark"] {
+  --ds-surface: color-mix(in srgb, var(--ds-surface-solid) 64%, transparent);
+  --ds-sidebar-bg: color-mix(in srgb, var(--ds-sidebar-bg-solid) 72%, transparent);
+  --ds-topbar-bg: color-mix(in srgb, var(--ds-topbar-bg-solid) 76%, transparent);
+  --ds-modal-bg: color-mix(in srgb, var(--ds-surface-solid) 90%, transparent);
+  --ds-row-surface: rgba(255, 255, 255, 0.065);
+  --ds-row-surface-hover: rgba(255, 255, 255, 0.11);
+  --ds-row-border: rgba(255, 255, 255, 0.1);
+  --ds-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+html[data-glass="1"][data-mode="dark"][data-amoled="1"] {
+  --ds-surface: rgba(14, 16, 22, 0.74);
+  --ds-sidebar-bg: rgba(7, 8, 12, 0.78);
+  --ds-topbar-bg: rgba(7, 8, 12, 0.82);
+  --ds-modal-bg: rgba(14, 16, 22, 0.92);
+  --ds-row-surface: rgba(255, 255, 255, 0.055);
+  --ds-row-surface-hover: rgba(255, 255, 255, 0.1);
+  --ds-row-border: rgba(255, 255, 255, 0.09);
+}
+
+/* --- TÄTHETSLÄGEN: KOMPAKT / STANDARD / LUFTIG (samt bakåtkompatibel FÄLT) --- */
+html[data-density="kompakt"] {
+  --ds-btn: 32px;
+  --ds-ctl-h: 32px;
+  --ds-gap: 6px;
+  --ds-card-pad: 13px;
+  --ds-cell-py: 6px;
+}
+
+html[data-density="standard"] {
+  --ds-btn: 36px;
+  --ds-ctl-h: 36px;
+  --ds-gap: 10px;
+  --ds-card-pad: 16px;
+  --ds-cell-py: 9px;
+}
+
+html[data-density="luftig"] {
+  --ds-btn: 42px;
+  --ds-ctl-h: 42px;
+  --ds-gap: 14px;
+  --ds-card-pad: 22px;
+  --ds-cell-py: 12px;
+}
+
+html[data-density="luftig"] .ds-card {
+  padding: var(--ds-card-pad);
+}
+
+html[data-density="luftig"] table td,
+html[data-density="luftig"] table th {
+  padding-top: var(--ds-cell-py);
+  padding-bottom: var(--ds-cell-py);
+}
+
+html[data-density="standard"] table td,
+html[data-density="standard"] table th {
+  padding-top: var(--ds-cell-py);
+  padding-bottom: var(--ds-cell-py);
+}
+
+html[data-density="falt"] {
+  --ds-btn: 48px;
+  --ds-ctl-h: 48px;
+  --ds-gap: 12px;
+}
+
+/* --- TILLGÄNGLIGHET --- */
+html[data-cb="1"] {
+  --ds-danger: #c2410c;
+  --ds-ok: #0369a1;
+  --ds-warn: #b45309;
+}
+
+html[data-dys="1"] body {
+  letter-spacing: 0.025em;
+  word-spacing: 0.08em;
+  line-height: 1.65;
+}
+
+html[data-dys="1"] * {
+  font-style: normal !important;
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    background-color: var(--ds-surface-2);
+    color: var(--ds-ink);
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    font-weight: var(--ds-heading-weight);
+    color: var(--ds-ink);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Enhetliga tabellsiffror & ren grundstruktur för alla tabeller i systemet */
+  table {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  thead th {
+    background-color: var(--ds-table-head-bg);
+    color: var(--ds-table-head-ink);
+    border-bottom: 1px solid var(--ds-border);
+    font-weight: 600;
+  }
+
+  tbody tr {
+    border-bottom: 1px solid var(--ds-table-grid);
+    transition: background-color 0.12s ease;
+  }
+
+  tbody tr:hover {
+    background-color: var(--ds-table-row-hover);
+  }
+}
+
+/* ==========================================================================
+   LÅST CSS-DESIGNLAGER FÖR SHELL, IKONMENY, KORT & KOMPONENTER
+   ========================================================================== */
+@layer components {
+  .ds-shell {
+    background-color: var(--ds-surface-2);
+    color: var(--ds-ink);
+  }
+
+  /* Diskret atmosfärisk duk när glas-effekt är påslagen (ljus, aldrig murrig) */
+  html[data-glass="1"] body,
+  html[data-glass="1"] .ds-shell {
+    background-image:
+      radial-gradient(at 10% 8%, var(--ds-glass-tint-a) 0, transparent 52%),
+      radial-gradient(at 88% 12%, var(--ds-glass-tint-b) 0, transparent 48%),
+      radial-gradient(at 70% 88%, var(--ds-glass-tint-c) 0, transparent 52%);
+    background-attachment: fixed;
+  }
+
+  html[data-glass="1"][data-theme="glas"]:not([data-mode="dark"]) body,
+  html[data-glass="1"][data-theme="glas"]:not([data-mode="dark"]) .ds-shell {
+    background-image:
+      radial-gradient(at 14% 12%, rgba(196, 181, 253, 0.26) 0, transparent 52%),
+      radial-gradient(at 88% 18%, rgba(147, 197, 253, 0.28) 0, transparent 50%),
+      radial-gradient(at 52% 92%, rgba(226, 232, 240, 0.45) 0, transparent 56%),
+      linear-gradient(160deg, #e7edf6 0%, #e1e8f3 48%, #eceaf4 100%);
+    background-attachment: fixed;
+  }
+
+  html[data-glass="1"][data-mode="dark"] body,
+  html[data-glass="1"][data-mode="dark"] .ds-shell {
+    background-image:
+      radial-gradient(at 14% 10%, var(--ds-glass-tint-a) 0, transparent 52%),
+      radial-gradient(at 86% 18%, var(--ds-glass-tint-b) 0, transparent 48%),
+      radial-gradient(at 60% 90%, var(--ds-glass-tint-c) 0, transparent 52%);
+    background-attachment: fixed;
+  }
+
+  html[data-glass="1"][data-mode="dark"][data-amoled="1"] body,
+  html[data-glass="1"][data-mode="dark"][data-amoled="1"] .ds-shell {
+    background-image:
+      radial-gradient(at 12% 8%, var(--ds-glass-tint-a) 0, transparent 42%),
+      radial-gradient(at 88% 88%, var(--ds-glass-tint-b) 0, transparent 42%);
+    background-color: #000000;
+  }
+
+  .ds-sidebar {
+    background-color: var(--ds-sidebar-bg);
+    color: var(--ds-sidebar-ink);
+    border-color: var(--ds-sidebar-border);
+    backdrop-filter: var(--ds-blur);
+    -webkit-backdrop-filter: var(--ds-blur);
+  }
+
+  .ds-topbar {
+    background-color: var(--ds-topbar-bg);
+    color: var(--ds-topbar-ink);
+    border-color: var(--ds-topbar-border);
+    backdrop-filter: var(--ds-blur);
+    -webkit-backdrop-filter: var(--ds-blur);
+  }
+
+  .ds-main-container {
+    max-width: var(--ds-max-w);
+  }
+
+  @keyframes dsMainFadeIn {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .ds-main-fade-in {
+    animation: dsMainFadeIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .ds-card {
+    background-color: var(--ds-surface);
+    color: var(--ds-ink);
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius);
+    box-shadow: var(--ds-shadow);
+    backdrop-filter: var(--ds-blur);
+    -webkit-backdrop-filter: var(--ds-blur);
+    transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .ds-card[data-selected="true"],
+  .ds-card[aria-selected="true"],
+  .ds-card-selected {
+    border-color: var(--ds-accent);
+    background-color: color-mix(in srgb, var(--ds-accent-soft) 72%, var(--ds-surface));
+    box-shadow: 0 0 0 2px var(--ds-capsule-active-ring), var(--ds-shadow);
+  }
+
+  /* Låst ikonkapsel för rak vertikal linjering (exakt 40×40px) */
+  .ds-nav-capsule {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    border-radius: var(--ds-capsule-r);
+    background-color: var(--ds-capsule-bg);
+    color: var(--ds-capsule-ink);
+    border: 1px solid var(--ds-capsule-border);
+    transition: transform 0.14s ease, background-color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, color 0.14s ease;
+  }
+
+  .ds-nav-capsule:hover {
+    background-color: var(--ds-accent-soft);
+    color: var(--ds-capsule-active-ink, var(--ds-accent));
+    border-color: var(--ds-accent-border);
+    transform: translateY(-1px);
+  }
+
+  .ds-nav-capsule-active {
+    background-color: var(--ds-capsule-active-bg);
+    color: var(--ds-capsule-active-ink);
+    border: 1.5px solid var(--ds-capsule-active-border, var(--ds-accent));
+    box-shadow: 0 0 0 3px var(--ds-capsule-active-ring);
+  }
+
+  .ds-nav-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border-radius: 9999px;
+    background-color: var(--ds-badge-bg);
+    color: var(--ds-badge-ink);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-variant-numeric: tabular-nums;
+    border: 2px solid var(--ds-sidebar-bg-solid);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+  }
+
+  .ds-nav-tooltip {
+    background-color: var(--ds-tooltip-bg);
+    color: var(--ds-tooltip-ink);
+    border-radius: var(--ds-btn-r);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+  }
+
+  .ds-btn-primary {
+    background-color: var(--ds-accent);
+    color: var(--ds-accent-ink);
+    border: 1px solid var(--ds-accent);
+    min-height: var(--ds-ctl-h);
+    padding-inline: 16px;
+    border-radius: var(--ds-btn-r);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+
+  .ds-btn-primary:hover {
+    background-color: var(--ds-accent-hover);
+    border-color: var(--ds-accent-hover);
+  }
+
+  /* Primär CTA i toppmenyn anpassar sig automatiskt efter färgad vs ljus toppbar */
+  .ds-topbar .ds-btn-primary {
+    background-color: var(--ds-topbar-cta-bg);
+    color: var(--ds-topbar-cta-ink);
+    border-color: var(--ds-topbar-cta-border);
+  }
+
+  .ds-topbar .ds-btn-primary:hover {
+    background-color: var(--ds-topbar-cta-hover);
+    border-color: var(--ds-topbar-cta-hover);
+  }
+
+  .ds-btn-accent {
+    background-color: var(--ds-accent);
+    color: var(--ds-accent-ink);
+    border: 1px solid var(--ds-accent);
+    min-height: var(--ds-ctl-h);
+    padding-inline: 14px;
+    border-radius: var(--ds-btn-r);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+
+  .ds-btn-accent:hover {
+    background-color: var(--ds-accent-hover);
+    border-color: var(--ds-accent-hover);
+  }
+
+  .ds-btn-secondary {
+    background-color: var(--ds-surface);
+    color: var(--ds-ink);
+    border: 1px solid var(--ds-border);
+    min-height: var(--ds-ctl-h);
+    padding-inline: 16px;
+    border-radius: var(--ds-btn-r);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+
+  .ds-btn-secondary:hover {
+    background-color: var(--ds-surface-3);
+    border-color: var(--ds-accent);
+  }
+
+  .ds-btn-danger {
+    background-color: var(--ds-danger);
+    color: #ffffff;
+    border: 1px solid var(--ds-danger);
+    min-height: var(--ds-ctl-h);
+    padding-inline: 14px;
+    border-radius: var(--ds-btn-r);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1;
+    white-space: nowrap;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: opacity 0.14s ease, background-color 0.14s ease, border-color 0.14s ease;
+  }
+
+  .ds-btn-danger:hover {
+    opacity: 0.92;
+  }
+
+  .ds-btn-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .ds-icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: var(--ds-ctl-h);
+    height: var(--ds-ctl-h);
+    padding: 0;
+    border-radius: var(--ds-btn-r);
+    transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+  }
+
+  .ds-icon-btn.ds-btn-primary,
+  .ds-icon-btn.ds-btn-secondary,
+  .ds-icon-btn.ds-btn-accent,
+  .ds-icon-btn.ds-btn-danger {
+    width: var(--ds-ctl-h);
+    height: var(--ds-ctl-h);
+    min-width: var(--ds-ctl-h);
+    min-height: var(--ds-ctl-h);
+    padding-inline: 0;
+    padding-block: 0;
+  }
+
+  .ds-btn-control {
+    min-height: var(--ds-btn);
+    border-radius: var(--ds-btn-r);
+    gap: var(--ds-gap);
+  }
+
+  .ds-nav-active {
+    background-color: var(--ds-accent);
+    color: var(--ds-accent-ink);
+  }
+
+  /* Token-styrd toppmenyknapp — konsekvent kontrast i alla 8 teman */
+  .ds-topbar-btn {
+    background-color: var(--ds-topbar-btn-bg);
+    color: var(--ds-topbar-btn-ink);
+    border: 1px solid var(--ds-topbar-btn-border);
+    min-height: var(--ds-btn);
+    border-radius: var(--ds-btn-r);
+    transition: background-color 0.12s ease, border-color 0.12s ease, color 0.12s ease;
+  }
+
+  .ds-topbar-btn:hover {
+    background-color: var(--ds-topbar-btn-hover);
+    border-color: var(--ds-topbar-btn-border);
+  }
+
+  .ds-tile {
+    background-color: var(--ds-surface);
+    color: var(--ds-ink);
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius);
+    padding: 14px;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    box-shadow: var(--ds-shadow);
+    backdrop-filter: var(--ds-blur);
+    -webkit-backdrop-filter: var(--ds-blur);
+    transition: border-color 0.14s ease, background-color 0.14s ease, transform 0.12s ease;
+  }
+
+  .ds-tile:hover {
+    border-color: var(--ds-accent);
+    background-color: var(--ds-accent-soft);
+  }
+
+  .ds-tile-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--ds-capsule-r);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--ds-capsule-border);
+    background-color: var(--ds-capsule-bg);
+    color: var(--ds-accent);
+  }
+
+  .ds-icon-app-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 2px;
+    background: transparent;
+    transition: transform 0.14s ease;
+  }
+
+  .ds-icon-app-btn:hover {
+    transform: translateY(-2px);
+  }
+
+  .ds-icon-app-box {
+    width: 40px;
+    height: 40px;
+    border-radius: var(--ds-capsule-r);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: var(--ds-capsule-bg);
+    border: 1px solid var(--ds-capsule-border);
+    box-shadow: var(--ds-shadow);
+    color: var(--ds-accent);
+    backdrop-filter: var(--ds-blur);
+    -webkit-backdrop-filter: var(--ds-blur);
+    transition: border-color 0.14s ease, background-color 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .ds-icon-app-btn:hover .ds-icon-app-box {
+    border-color: var(--ds-accent);
+    background-color: var(--ds-accent-soft);
+  }
+
+  .ds-bottom-nav {
+    background-color: var(--ds-sidebar-bg);
+    color: var(--ds-ink);
+    border-top: 1px solid var(--ds-border);
+    backdrop-filter: var(--ds-blur);
+    -webkit-backdrop-filter: var(--ds-blur);
+    box-shadow: 0 -4px 18px rgba(15, 23, 42, 0.08);
+  }
+
+  .ds-kpi-flat {
+    background-color: var(--ds-surface);
+    color: var(--ds-ink);
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius);
+    padding: 14px 16px;
+    text-align: left;
+    box-shadow: var(--ds-shadow);
+    backdrop-filter: var(--ds-blur);
+    -webkit-backdrop-filter: var(--ds-blur);
+    transition: border-color 0.14s ease;
+  }
+
+  .ds-kpi-flat:hover {
+    border-color: var(--ds-accent);
+  }
+
+  .ds-split {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  @media (min-width: 1024px) {
+    .ds-split {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .ds-create-menu,
+  .ds-dropdown-panel {
+    background-color: var(--ds-modal-bg);
+    color: var(--ds-ink);
+    border: 1px solid var(--ds-border);
+    border-radius: var(--ds-radius);
+    box-shadow: 0 16px 38px rgba(15, 23, 42, 0.22), 0 2px 6px rgba(15, 23, 42, 0.06);
+    backdrop-filter: var(--ds-blur);
+    -webkit-backdrop-filter: var(--ds-blur);
+  }
+
+  .ds-doc-drop {
+    border: 1.5px dashed var(--ds-border);
+    background-color: var(--ds-surface-2);
+    border-radius: var(--ds-radius);
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+  }
+
+  .ds-doc-drop:hover {
+    border-color: var(--ds-accent);
+    background-color: var(--ds-accent-soft);
+  }
+}
+
+/* ==========================================================================
+   EXCEL RUTNÄT — KALKYLBLADSLÄGE MED SKARPA 1PX CELLINJER & MINIMAL FÄRG
+   ========================================================================== */
+html[data-theme="excel"] table {
+  background-color: var(--ds-surface);
+  border: 1px solid var(--ds-table-grid);
+}
+
+html[data-theme="excel"] thead th {
+  background-color: var(--ds-table-head-bg);
+  color: var(--ds-table-head-ink);
+  border: 1px solid var(--ds-table-grid);
+  border-bottom: 1.5px solid var(--ds-border);
+  font-weight: 600;
+}
+
+html[data-theme="excel"] tbody td {
+  border-right: 1px solid var(--ds-table-grid);
+  border-bottom: 1px solid var(--ds-table-grid);
+}
+
+html[data-theme="excel"] tbody td:last-child,
+html[data-theme="excel"] thead th:last-child {
+  border-right: 0;
+}
+
+html[data-theme="excel"] .ds-card,
+html[data-theme="excel"] .ds-kpi-flat,
+html[data-theme="excel"] .ds-tile,
+html[data-theme="excel"] .ds-workspace-panel {
+  box-shadow: none;
+}
+
+html[data-theme="excel"][data-glass="1"] .ds-card,
+html[data-theme="excel"][data-glass="1"] .ds-kpi-flat,
+html[data-theme="excel"][data-glass="1"] .ds-workspace-panel {
+  box-shadow: var(--ds-shadow);
+}
+
+/* ==========================================================================
+   SYSTEMTÄCKANDE TEMALAGER — SÄKERSTÄLLER ATT ALLA VYER FÖLJER SAMMA SCHEMA
+   Gäller både ljust och mörkt läge utan !important-hack som saboterar badges.
+   ========================================================================== */
+.bg-white.rounded-xl,
+.bg-white.rounded-2xl {
+  background-color: var(--ds-surface);
+  border-color: var(--ds-border);
+  border-radius: var(--ds-radius);
+  box-shadow: var(--ds-shadow);
+  backdrop-filter: var(--ds-blur);
+  -webkit-backdrop-filter: var(--ds-blur);
+}
+
+.bg-white.rounded-lg {
+  background-color: var(--ds-surface);
+  border-color: var(--ds-border);
+}
+
+.fixed .bg-white.rounded-xl,
+.fixed .bg-white.rounded-2xl {
+  background-color: var(--ds-modal-bg);
+}
+
+/* Neutrala ytor & linjer följer valt tema även i ljust läge */
+.bg-slate-50,
+.bg-slate-50\/80,
+.bg-slate-50\/70,
+.bg-slate-50\/60,
+.bg-slate-50\/50,
+.bg-slate-50\/40 {
+  background-color: var(--ds-surface-2);
+}
+
+.bg-slate-100,
+.bg-slate-100\/80 {
+  background-color: var(--ds-surface-3);
+}
+
+.border-slate-200,
+.border-slate-200\/80,
+.border-slate-200\/70,
+.border-slate-300 {
+  border-color: var(--ds-border);
+}
+
+.border-slate-100 {
+  border-color: var(--ds-border-soft);
+}
+
+.divide-slate-200 > :not([hidden]) ~ :not([hidden]),
+.divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--ds-border-soft);
+}
+
+.hover\:bg-slate-50:hover,
+.hover\:bg-slate-50\/80:hover,
+.hover\:bg-slate-50\/70:hover,
+.hover\:bg-slate-100:hover {
+  background-color: var(--ds-surface-hover);
+}
+
+/* Tydlig kontrast i alla lägen – förbjud blek/halvsynlig text */
+.text-slate-900,
+.text-slate-800,
+.text-slate-700 {
+  color: var(--ds-ink);
+}
+
+.text-slate-600,
+.text-slate-500,
+.text-slate-400 {
+  color: var(--ds-muted);
+}
+
+/* Lägsta läsbara etikettstorlek: lyft 9–11px-klasser till 12px */
+.text-\[9px\],
+.text-\[10px\],
+.text-\[11px\] {
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+}
+
+/* Enhetliga formulärfält i både ljust och mörkt läge */
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]),
+select,
+textarea {
+  background-color: var(--ds-input-bg);
+  color: var(--ds-ink);
+  border-color: var(--ds-input-border);
+}
+
+html[data-mode="dark"] .bg-white {
+  background-color: var(--ds-surface);
+}
+
+html[data-mode="dark"] .bg-slate-50,
+html[data-mode="dark"] .bg-slate-50\/80,
+html[data-mode="dark"] .bg-slate-50\/70,
+html[data-mode="dark"] .bg-slate-50\/60,
+html[data-mode="dark"] .bg-slate-50\/50,
+html[data-mode="dark"] .bg-slate-50\/40,
+html[data-mode="dark"] .bg-slate-100,
+html[data-mode="dark"] .bg-slate-100\/80 {
+  background-color: var(--ds-surface-3);
+}
+
+/* Fältläge (48px touchytor & extra avstånd mellan avslutande knappar) */
+html[data-density="falt"] button:not([role="switch"]):not(.ds-no-touch-min),
+html[data-density="falt"] select,
+html[data-density="falt"] input:not([type="checkbox"]):not([type="radio"]) {
+  min-height: var(--ds-ctl-h);
+}
+
+button[role="switch"] {
+  min-height: 24px;
+  height: 24px;
+  width: 44px;
+  min-width: 44px;
+  align-items: center;
+}
+
+html[data-density="falt"] button[role="switch"]::after {
+  content: "";
+  position: absolute;
+  inset: -10px -2px;
+}
+
+html[data-density="falt"] .ds-danger-row {
+  gap: var(--ds-danger-gap);
+}
+
+@media print {
+  body.printing-qr-poster * {
+    visibility: hidden;
+  }
+  body.printing-qr-poster #qr-poster-print,
+  body.printing-qr-poster #qr-poster-print * {
+    visibility: visible;
+  }
+  body.printing-qr-poster #qr-poster-print {
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 100%;
+    padding: 32px;
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+}
+
+/* ==========================================================================
+   TILLGÄNGLIGHET: Hoppa-till-innehåll, fokusring & reducerad rörelse
+   ========================================================================== */
+.ds-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 9999;
+  padding: 8px 14px;
+  background-color: var(--ds-accent);
+  color: var(--ds-accent-ink);
+  border-radius: var(--ds-btn-r);
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.22);
+}
+
+.ds-skip-link:focus {
+  left: 12px;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ==========================================================================
+   MODERN NORDIC WORKSPACE & UNIFIED MODAL SYSTEM (HTML / CSS / REACT)
+   ========================================================================== */
+@keyframes dsModalBackdropIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes dsModalPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@layer components {
+  .ds-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    background-color: rgba(15, 23, 42, 0.48);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    overscroll-behavior: contain;
+    animation: dsModalBackdropIn 160ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .ds-modal-panel {
+    width: 100%;
+    max-height: 90vh;
+    max-height: 90dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    /* Dialogen är solid även när övriga ytor har glaseffekt. */
+    background-color: var(--ds-surface-solid, var(--ds-modal-bg));
+    color: var(--ds-ink);
+    border: 1px solid var(--ds-border);
+    border-radius: calc(var(--ds-radius) + 2px);
+    box-shadow: 0 24px 60px -12px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(255, 255, 255, 0.08) inset;
+    animation: dsModalPanelIn 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  /* Äldre dialoger som använder ds-card ska också vara solida. */
+  .ds-modal-backdrop > .ds-card {
+    background-color: var(--ds-surface-solid, var(--ds-modal-bg));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .ds-modal-panel.overflow-y-auto,
+  .ds-modal-panel.overflow-auto {
+    display: block;
+  }
+
+  .ds-modal-panel > .overflow-y-auto,
+  .ds-modal-panel > .overflow-auto {
+    min-height: 0;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+html:has(.ds-modal-backdrop, [role="dialog"][aria-modal="true"]),
+body:has(.ds-modal-backdrop, [role="dialog"][aria-modal="true"]) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+@layer components {
+  .ds-input {
+    width: 100%;
+    min-height: var(--ds-ctl-h);
+    padding: 8px 14px;
+    border-radius: var(--ds-btn-r);
+    border: 1px solid var(--ds-input-border);
+    background-color: var(--ds-input-bg);
+    color: var(--ds-ink);
+    font-size: 14px;
+    transition: border-color 140ms ease, box-shadow 140ms ease, background-color 140ms ease;
+  }
+
+  .ds-input:focus {
+    outline: none;
+    border-color: var(--ds-accent);
+    box-shadow: 0 0 0 3px var(--ds-accent-soft);
+  }
+
+  .ds-input:focus-visible {
+    outline: 2px solid var(--ds-accent);
+    outline-offset: 1px;
+  }
+}
+
+.ds-workspace-panel {
+  background-color: var(--ds-surface);
+  color: var(--ds-ink);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  box-shadow: var(--ds-shadow);
+  backdrop-filter: var(--ds-blur);
+  -webkit-backdrop-filter: var(--ds-blur);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ds-workspace-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--ds-border-soft);
+}
+
+.ds-workspace-header h2,
+.ds-workspace-header h3 {
+  color: var(--ds-ink-strong);
+}
+
+.ds-overview-card--small > .ds-workspace-panel > .ds-overview-card-body {
+  max-height: 13rem;
+  overflow-y: auto;
+}
+
+.ds-overview-card--tall > .ds-workspace-panel {
+  min-height: 18rem;
+}
+
+.ds-overview-card--tall > .ds-workspace-panel > .ds-overview-card-body {
+  max-height: 38rem;
+  overflow-y: auto;
+}
+
+.ds-overview-card--medium > .ds-workspace-panel > .ds-workspace-list.ds-overview-card-body {
+  max-height: 24rem;
+  overflow-y: auto;
+}
+
+.ds-workspace-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.ds-workspace-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 13px 20px;
+  background-color: var(--ds-row-surface);
+  border-bottom: 1px solid var(--ds-row-border);
+  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+}
+
+.ds-workspace-row:last-child {
+  border-bottom: 0;
+}
+
+.ds-workspace-row:hover {
+  background-color: var(--ds-row-surface-hover);
+}
+
+.ds-workspace-row[data-selected="true"],
+.ds-workspace-row[aria-selected="true"] {
+  background-color: var(--ds-accent-soft);
+  box-shadow: inset 3px 0 0 var(--ds-accent);
+}
+
+/* Ljusare frostade innerkort i macOS Glas-läge (inspirerat av akryl-widgetar) */
+html[data-glass="1"]:not([data-theme="excel"]) .ds-workspace-list {
+  padding: 10px 12px 12px;
+  gap: 8px;
+}
+
+html[data-glass="1"]:not([data-theme="excel"]) .ds-workspace-list .ds-workspace-row {
+  border: 1px solid var(--ds-row-border);
+  border-radius: calc(var(--ds-radius) - 5px);
+  padding: 12px 14px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+html[data-glass="1"]:not([data-theme="excel"]) .ds-workspace-list .ds-workspace-row:hover {
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.1);
+}
+
+/* Ren inmatningsrad för Att göra (adaptiv för både solid, mörk och frostad glas) */
+.ds-todo-add-wrap {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--ds-border-soft);
+}
+
+html[data-glass="1"]:not([data-theme="excel"]) .ds-todo-add-wrap {
+  padding: 12px 12px 4px;
+  border-bottom: 0;
+}
+
+.ds-todo-add-bar {
+  background-color: var(--ds-surface-2);
+  border: 1px solid var(--ds-border-soft);
+  border-radius: calc(var(--ds-radius) - 4px);
+  padding: 10px 12px;
+  transition: border-color 140ms ease, background-color 140ms ease, box-shadow 140ms ease;
+}
+
+.ds-todo-add-bar:focus-within {
+  border-color: var(--ds-accent);
+  box-shadow: 0 0 0 3px var(--ds-accent-soft);
+}
+
+.ds-todo-add-bar input,
+.ds-todo-add-bar select {
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.ds-todo-add-bar select option {
+  background-color: var(--ds-modal-bg);
+  color: var(--ds-ink);
+}
+
+html[data-glass="1"]:not([data-theme="excel"]) .ds-todo-add-bar {
+  background-color: var(--ds-row-surface);
+  border-color: var(--ds-row-border);
+  border-radius: calc(var(--ds-radius) - 5px);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.ds-todo-check {
+  width: 21px;
+  height: 21px;
+  border-radius: 9999px;
+  border: 1.75px solid var(--ds-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: transparent;
+  background-color: transparent;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.ds-todo-check:hover {
+  border-color: var(--ds-accent);
+  color: var(--ds-accent);
+}
+
+.ds-todo-check[data-checked="true"] {
+  border-color: var(--ds-accent);
+  background-color: var(--ds-accent);
+  color: var(--ds-accent-ink);
+}
+
+/* Luftig pill-segmentering inspirerad av ren modern flikdesign (4px i Excel Rutnät) */
+.ds-segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: var(--ds-seg-r);
+  background-color: var(--ds-surface);
+  border: 1px solid var(--ds-border);
+}
+
+html[data-mode="dark"] .ds-segmented {
+  background-color: var(--ds-surface-2);
+}
+
+.ds-segmented-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 13px;
+  border: 1px solid transparent;
+  border-radius: var(--ds-seg-r);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ds-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.ds-segmented-btn:hover {
+  color: var(--ds-ink-strong);
+  background-color: var(--ds-surface-hover);
+}
+
+.ds-segmented-btn[data-active="true"],
+.ds-segmented-btn[aria-selected="true"] {
+  background-color: var(--ds-seg-active-bg, var(--ds-accent-soft));
+  color: var(--ds-seg-active-ink, var(--ds-ink-strong));
+  border-color: var(--ds-seg-active-border, var(--ds-accent-border));
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
+  font-weight: 600;
+}
+
+html[data-glass="1"]:not([data-theme="excel"]) .ds-segmented {
+  background-color: rgba(255, 255, 255, 0.44);
+  border-color: rgba(255, 255, 255, 0.65);
+}
+
+html[data-glass="1"][data-mode="dark"]:not([data-theme="excel"]) .ds-segmented {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+html[data-glass="1"]:not([data-theme="excel"]) .ds-segmented-btn[data-active="true"],
+html[data-glass="1"]:not([data-theme="excel"]) .ds-segmented-btn[aria-selected="true"] {
+  background-color: var(--ds-seg-active-bg, var(--ds-row-surface-hover));
+  border-color: var(--ds-seg-active-border, var(--ds-accent-border));
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+}
+
+/* Fast detaljyta: behåll ramen medan endast innehållet skrollar. */
+.ds-detail-dialog.ds-modal-panel {
+  height: calc(100vh - 32px);
+  height: calc(100dvh - 32px);
+  max-height: 56rem;
+  min-width: 0;
+}
+
+.ds-detail-dialog-header {
+  flex: 0 0 auto;
+  border-bottom: 1px solid var(--ds-border);
+  background: var(--ds-surface-solid, var(--ds-modal-bg));
+}
+
+.ds-detail-dialog-body {
+  flex: 1 1 0;
+  min-height: 0;
+  min-width: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.ds-detail-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 12px;
+}
+
+.ds-detail-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--ds-border);
+  border-radius: 10px 10px 4px 4px;
+  background: var(--ds-surface-2);
+  color: var(--ds-muted);
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, box-shadow 140ms ease;
+}
+
+.ds-detail-tab:hover {
+  color: var(--ds-ink-strong);
+  background: var(--ds-surface-hover);
+  border-color: var(--ds-accent-border);
+}
+.ds-detail-tab[aria-selected="true"] {
+  background: var(--ds-accent-soft);
+  color: var(--ds-ink-strong);
+  border-color: var(--ds-accent);
+  box-shadow: inset 0 -2.5px 0 var(--ds-accent);
+}
+.ds-detail-tab:focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 2px; }
+.ds-detail-tab-count {
+  min-width: 18px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--ds-surface-solid, var(--ds-modal-bg));
+  border: 1px solid var(--ds-border-soft);
+  color: var(--ds-ink-strong);
+  text-align: center;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 639px) {
+  .ds-detail-tab { min-height: 36px; padding-inline: 8px; font-size: 12px; }
+}
+@media (max-height: 520px) {
+  .ds-detail-dialog-header { max-height: 54%; overflow-y: auto; }
+}
+
+/* Samma visuella detaljflikar i nya vyer och i befintliga semantiska flikrader. */
+.ds-segmented[role="tablist"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent !important;
+}
+.ds-segmented[role="tablist"] > .ds-segmented-btn {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--ds-border);
+  border-radius: 10px 10px 4px 4px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ds-muted);
+  background: var(--ds-surface-2);
+}
+.ds-segmented[role="tablist"] > .ds-segmented-btn:hover {
+  color: var(--ds-ink-strong);
+  background: var(--ds-surface-hover);
+  border-color: var(--ds-accent-border);
+}
+.ds-segmented[role="tablist"] > .ds-segmented-btn:is([aria-selected="true"], [data-active="true"]) {
+  background: var(--ds-accent-soft) !important;
+  border-color: var(--ds-accent);
+  color: var(--ds-ink-strong);
+  box-shadow: inset 0 -2.5px 0 var(--ds-accent);
+}
+.ds-segmented[role="tablist"] > .ds-segmented-btn:focus-visible {
+  outline: 2px solid var(--ds-accent);
+  outline-offset: 2px;
+}
+.ds-detail-tab:is([aria-pressed="true"], [data-active="true"]) {
+  background: var(--ds-accent-soft);
+  color: var(--ds-ink-strong);
+  border-color: var(--ds-accent);
+  box-shadow: inset 0 -2.5px 0 var(--ds-accent);
+}
+/* Dialogytor ska förbli solida även om appens övriga kort använder glas. */
+.ds-modal-backdrop > :is(.ds-modal-panel, .ds-card, .bg-white, .ds-form-dialog) {
+  background-color: var(--ds-surface-solid, #fff) !important;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+.ds-modal-backdrop > :is(.ds-card, .bg-white):not(.ds-modal-panel) {
+  border-color: var(--ds-border);
+  border-radius: calc(var(--ds-radius) + 2px);
+  box-shadow: 0 24px 60px -12px rgba(15, 23, 42, .28);
+  color: var(--ds-ink);
+}
+.ds-form-dialog :is(.ds-form-heading, .ds-form-footer) {
+  background-color: var(--ds-surface-solid, #fff);
+  color: var(--ds-ink-strong);
+  border-color: var(--ds-border-soft);
+}
+.ds-form-dialog .ds-form-heading { min-height: 54px; }
+.ds-form-dialog .ds-form-heading :is(h2,h3,h4) { font-size: 1rem; font-weight: 650; color: var(--ds-ink-strong); }
+.ds-form-dialog .ds-form-heading button[aria-label^="Stäng"] { margin-inline-start: auto; }
+.ds-form-dialog :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), select, textarea).ds-input {
+  background-color: var(--ds-surface-solid, #fff);
+}
+
+.ds-segmented-wrap {
+  flex-wrap: wrap;
+  max-width: 100%;
+}
+
+@media (max-width: 639px) {
+  .ds-segmented-wrap {
+    border-radius: var(--ds-radius);
+    row-gap: 3px;
+  }
+
+  .ds-segmented-wrap .ds-segmented-btn {
+    padding: 4px 10px;
+    font-size: 12px;
+    gap: 4px;
+  }
+}
+
+/* ==========================================================================
+   DELADE KOMPONENTKLASSER FÖR ENHETLIGA SIDHUVUDEN, FILTER, TABELLER & TOMLÄGEN
+   ========================================================================== */
+.ds-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-block: 2px;
+}
+
+.ds-filter-bar {
+  background-color: var(--ds-surface);
+  color: var(--ds-ink);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  box-shadow: var(--ds-shadow);
+  backdrop-filter: var(--ds-blur);
+  -webkit-backdrop-filter: var(--ds-blur);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ds-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ds-filter-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ds-filter-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ds-muted);
+}
+
+.ds-segmented-icon {
+  padding: 0;
+  width: calc(var(--ds-ctl-h) - 6px);
+  height: calc(var(--ds-ctl-h) - 6px);
+  justify-content: center;
+}
+
+.ds-table-wrap {
+  background-color: var(--ds-surface);
+  color: var(--ds-ink);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  box-shadow: var(--ds-shadow);
+  overflow: hidden;
+}
+
+.ds-empty-state {
+  background-color: var(--ds-surface);
+  color: var(--ds-ink);
+  border: 1px solid var(--ds-border);
+  border-radius: var(--ds-radius);
+  box-shadow: var(--ds-shadow);
+  padding: 40px 24px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.ds-empty-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 9999px;
+  background-color: var(--ds-accent-soft);
+  color: var(--ds-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
