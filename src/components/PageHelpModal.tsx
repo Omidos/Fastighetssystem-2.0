@@ -17,7 +17,7 @@ export const PAGE_HELP: Record<string, PageHelpEntry> = {
       'Hantera uppgifter med deluppgifter, återkommande intervall och schemalagda påminnelser i Att göra.',
       'Växla mellan Mina och Alla öppna i Mina ärenden och Mina projekt för snabb överblick.',
       'Välj Anpassa översikten för att flytta, dölja eller återställa dina rutor. Spara när du är nöjd.',
-      'Använd + Ny i toppraden för att direkt skapa ärende, projekt, lokal, beställning eller användare.',
+      'Använd + i toppraden för att direkt skapa ärende, projekt, lokal, beställning eller användare. Håll pekaren över en ikon för att se vad den gör.',
     ],
   },
   workorders: {
@@ -151,7 +151,7 @@ export const PAGE_HELP: Record<string, PageHelpEntry> = {
     how: [
       'Välj flik överst: Tema & CSS, Moduler, Användare & Todo, Office 365 eller Import & Export.',
       'Under Tema & CSS byter du bl.a. till Glasdesign, Nordisk, Ljusblå, Mörkt läge eller Fältläge (48 px).',
-      'Avaktiverade moduler döljs i sidomenyn, översikten, snabbsökningen och + Ny-menyn men all data sparas tryggt kvar.',
+      'Avaktiverade moduler döljs i sidomenyn, översikten, snabbsökningen + -menyn men all data sparas tryggt kvar.',
     ],
   },
 };
@@ -183,7 +183,7 @@ export const PageHelpModal: React.FC<PageHelpModalProps> = ({ isOpen, pageKey, o
       className="ds-modal-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label={`Hjälp – ${entry.title}`}
+      aria-label={`Hustomten hjälper dig — ${entry.title}`}
       onClick={onClose}
     >
       <div
@@ -209,7 +209,7 @@ export const PageHelpModal: React.FC<PageHelpModalProps> = ({ isOpen, pageKey, o
               className="text-base font-bold truncate"
               style={{ color: 'var(--ds-ink-strong)' }}
             >
-              Hjälp – {entry.title}
+              Hustomten hjälper dig — {entry.title}
             </h3>
           </div>
           <button
@@ -227,6 +227,12 @@ export const PageHelpModal: React.FC<PageHelpModalProps> = ({ isOpen, pageKey, o
           <p className="font-medium leading-relaxed" style={{ color: 'var(--ds-ink)' }}>
             {entry.what}
           </p>
+
+          {entry.how[0] && (
+            <p className="text-xs leading-relaxed border rounded-lg px-3 py-2" style={{ borderColor: 'var(--ds-border-soft)', backgroundColor: 'var(--ds-surface-2)', color: 'var(--ds-ink)' }}>
+              <strong>Nästa steg:</strong> {entry.how[0]}
+            </p>
+          )}
 
           <div className="space-y-2">
             <p

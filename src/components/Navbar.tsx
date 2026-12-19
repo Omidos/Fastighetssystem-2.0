@@ -1231,7 +1231,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           title="Öppna meny" aria-label="Öppna meny"
           data-tooltip="Meny"
           data-tooltip-align="left"
-          className="lg:hidden ds-topbar-btn w-10 h-10 flex items-center justify-center shrink-0 cursor-pointer"
+          className="lg:hidden ds-topbar-btn relative z-10 w-10 h-10 flex items-center justify-center shrink-0 cursor-pointer"
         >
           <Menu className="w-5 h-5" />
         </button>
@@ -1260,15 +1260,14 @@ export const Navbar: React.FC<NavbarProps> = ({
         {authMode === 'demo' && (
           <span
             title="Demoläge i RAM-minnet – ändringar sparas inte"
-            className="inline-flex items-center px-2 py-1 rounded-md text-[11px] font-semibold border whitespace-nowrap shrink-0"
+            className="pointer-events-none hidden sm:inline-flex items-center px-2 py-1 rounded-md text-[11px] font-semibold border whitespace-nowrap shrink-0"
             style={{
               backgroundColor: 'color-mix(in srgb, var(--ds-warn) 14%, var(--ds-surface))',
               borderColor: 'color-mix(in srgb, var(--ds-warn) 35%, transparent)',
               color: 'var(--ds-ink-strong)',
             }}
           >
-            <span className="sm:hidden">Demo</span>
-            <span className="hidden sm:inline">Demo – sparas inte</span>
+            <span>Demo – sparas inte</span>
           </span>
         )}
 
@@ -1307,7 +1306,6 @@ export const Navbar: React.FC<NavbarProps> = ({
           className="ds-topbar-btn inline-flex items-center gap-2 px-2.5 py-1.5 text-xs whitespace-nowrap cursor-pointer"
         >
           <Search className="w-4 h-4 opacity-80 shrink-0" />
-          <span className="hidden md:inline opacity-80">Sök...</span>
           <kbd className="hidden lg:inline font-mono text-[10px] px-1 py-0.5 rounded opacity-65 border border-current/20">
             ⌘K
           </kbd>
@@ -1344,12 +1342,11 @@ export const Navbar: React.FC<NavbarProps> = ({
                 type="button"
                 onClick={() => setCreateMenuOpen((v) => !v)}
                 aria-expanded={createMenuOpen}
-                title="Skapa nytt ärende, projekt, lokal, användare m.m."
+                title="Skapa nytt (ärende, projekt, lokal …)" aria-label="Skapa nytt"
                 className="ds-btn-primary inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Ny</span>
-                <ChevronDown className="w-3.5 h-3.5 opacity-80" />
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                <ChevronDown className="w-3.5 h-3.5 opacity-80" aria-hidden="true" />
               </button>
 
               {createMenuOpen && (
@@ -1396,13 +1393,11 @@ export const Navbar: React.FC<NavbarProps> = ({
           contextAction && (
             <button
               type="button"
-              title={`Skapa ${contextAction.label.toLowerCase()}`}
+              title={`Skapa ${contextAction.label.toLowerCase()}`} aria-label={`Skapa ${contextAction.label.toLowerCase()}`}
               onClick={() => onCreateAction(contextAction.key)}
               className="ds-btn-primary inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">{contextAction.label}</span>
-              <span className="sm:hidden">Ny</span>
+              <Plus className="w-4 h-4" aria-hidden="true" />
             </button>
           )
         )}

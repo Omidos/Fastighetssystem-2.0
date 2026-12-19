@@ -606,7 +606,6 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         )}
       </header>
 
-      <DemoIntro />
       <HustomtenInsightsPanel workorders={workorders} properties={properties} />
       {layoutError && draft && <p role="alert" className="text-sm" style={{ color: 'var(--ds-danger)' }}>{layoutError}</p>}
       <span className="sr-only" role="status">{layoutStatus}</span>
@@ -695,6 +694,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           ) : null;
         })}
       </div>
+      <DemoIntro />
     </div>
   );
 };

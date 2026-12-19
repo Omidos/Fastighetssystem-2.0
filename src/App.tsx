@@ -113,6 +113,7 @@ import {
   resolveBackFallback,
 } from './utils/appHistory.ts';
 import { PageHelpModal } from './components/PageHelpModal.tsx';
+import { HelpHintChip } from './components/HelpHintChip.tsx';
 import {
   applyAppearance,
   customThemeEquals,
@@ -3136,6 +3137,7 @@ export default function App() {
       />
 
 
+      <HelpHintChip onOpenHelp={() => setIsHelpOpen(true)} />
       <PageHelpModal
         isOpen={isHelpOpen}
         pageKey={
