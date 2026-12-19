@@ -12,8 +12,20 @@
     <meta name="theme-color" content="#0f766e" />
     <link rel="apple-touch-icon" href="./icon.svg" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <script>
+      // GitHub Pages kan vara inställd på repo-roten i stället för /docs.
+      // Då serveras den här utvecklingssidan (som pekar på /src/main.tsx)
+      // och demon i docs/ nås aldrig. Skicka besökaren vidare till demon,
+      // men bara på github.io och bara om docs/ verkligen finns där —
+      // serveras sidan redan från /docs saknas docs/docs/ och inget händer.
+      if (location.hostname.endsWith('.github.io')) {
+        fetch('./docs/index.html', { method: 'HEAD' })
+          .then(function (r) { if (r.ok) location.replace('./docs/'); })
+          .catch(function () {});
+      }
+    </script>
     <script>window.__OMNI_STANDALONE__=true;window.__FASTIGHET_DEMO__=true;</script>
-    <script type="module" crossorigin src="./demo-assets/index-e9Ikq-PJ.js"></script>
+    <script type="module" crossorigin src="./demo-assets/index-B-8274X1.js"></script>
     <link rel="modulepreload" crossorigin href="./demo-assets/rolldown-runtime-CRPlNszT.js">
     <link rel="modulepreload" crossorigin href="./demo-assets/comp-ad-BcO9tQNG.js">
     <link rel="modulepreload" crossorigin href="./demo-assets/comp-an-DMqoAzKI.js">
@@ -24,77 +36,40 @@
     <link rel="modulepreload" crossorigin href="./demo-assets/comp-cu-FEZ4IsTf.js">
     <link rel="modulepreload" crossorigin href="./demo-assets/comp-ar-Dvago7FW.js">
     <link rel="modulepreload" crossorigin href="./demo-assets/comp-bo-B1IImH9F.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-da-C63EhzCi.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-da-DcROjXCq.js">
     <link rel="modulepreload" crossorigin href="./demo-assets/comp-id-vTu64JLa.js">
     <link rel="modulepreload" crossorigin href="./demo-assets/comp-do-Bfah5duD.js">
     <link rel="modulepreload" crossorigin href="./demo-assets/comp-ec-CCBbCawd.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-dr-CoL9hxhf.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-dr-D0kLCJXh.js">
     <link rel="modulepreload" crossorigin href="./demo-assets/comp-ke-QBwGL-Gz.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-en-BJ2naf0P.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-en-BRfvSAyP.js">
     <link rel="modulepreload" crossorigin href="./demo-assets/comp-fa-W4y1W8T8.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-lo-QYh3ZAKL.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-im-B55FMRPy.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-gu-CHOyhVMp.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-lo-BSQbTiOc.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-im-CX09XdAk.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-gu-nratT_e0.js">
     <link rel="modulepreload" crossorigin href="./demo-assets/comp-gl-CnywQz8x.js">
     <link rel="modulepreload" crossorigin href="./demo-assets/comp-li-BzSX3FDc.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-mo-D8rV_K8V.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-mo-ASv7q-Bn.js">
     <link rel="modulepreload" crossorigin href="./demo-assets/comp-ma-o-EZ-1Rk.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-me-B9WBrITs.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-me-CPbeKbm0.js">
     <link rel="modulepreload" crossorigin href="./demo-assets/comp-pe-C8EUrnr6.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-pr-D3Mg0nXo.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-pr-BXy7ZG8m.js">
     <link rel="modulepreload" crossorigin href="./demo-assets/comp-di-BGmVhQKn.js">
     <link rel="modulepreload" crossorigin href="./demo-assets/comp-ta-sqeXpvvq.js">
     <link rel="modulepreload" crossorigin href="./demo-assets/comp-cr-C5OgtZdw.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-su-DJMub2AJ.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-wo-QqRk3cHT.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-te-COpw-nxA.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-pa-DeAwPMtw.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/utils-u-BrVXhuQ4.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-db-BLOJZoFC.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-su-CL-_PtgD.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-wo-CSdHqf05.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-te-Cj-fKRsN.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-pa-CeeA3HjL.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/utils-u-Cr0IEk-I.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-db-uT3x7V-l.js">
     <link rel="modulepreload" crossorigin href="./demo-assets/utils-a-CA_qqDWN.js">
     <link rel="stylesheet" crossorigin href="./demo-assets/comp-co-DCIP5ouv.css">
     <link rel="stylesheet" crossorigin href="./demo-assets/comp-lo-c_1sG1-7.css">
-    <link rel="stylesheet" crossorigin href="./demo-assets/index-CiK8Kal-.css">
+    <link rel="stylesheet" crossorigin href="./demo-assets/index-CwMZcIUt.css">
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased">
     <div id="root"></div>
-    <footer lang="sv" style="max-width:56rem;margin:0 auto;padding:2rem 1.25rem 3rem;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#0f172a;line-height:1.6">
-      <h1 style="font-size:1.5rem;margin:0 0 .5rem">Fastighetssystem — demo</h1>
-      <p>Fastighetssystem är ett local-first verksamhetsstöd för
-      fastighetsförvaltning: register, felanmälan med intern prioritering,
-      komponentregister och underhållsplan, dokument- och mappimport samt
-      Hustomten, en lokal AI-kärna som tolkar svensk text, föreslår
-      kategori och åtgärd och lär sig av personalens rättelser — helt utan
-      molntjänst. Systemet passar förvaltare och lokalsamordnare som vill
-      äga sin data och kunna migrera den fritt.</p>
-      <p>Det här är en demo med <strong>påhittade exempeldata</strong> som
-      du kan testa direkt i webbläsaren ovan. Källkoden finns på
-      <a href="https://github.com/Omidos/Fastighetssystem-2.0">GitHub</a>.</p>
-      <ol style="list-style:none;padding:0;margin:1.5rem 0;display:grid;gap:.75rem">
-        <li style="background:#0b1f3a;color:#fff;border-radius:.75rem;padding:1rem 1.25rem">
-          <strong>1 · LÄS</strong> — Läs kort om systemet och Hustomten här
-          nedan, så vet du vad du testar.</li>
-        <li style="background:#0b1f3a;color:#fff;border-radius:.75rem;padding:1rem 1.25rem">
-          <strong>2 · TESTA</strong> — Skriv en felanmälan med egna ord,
-          prioritera internt i triage-kön, granska komponenternas
-          underhållsplan och sortera påhittade avtal och ritningar.</li>
-        <li style="background:#0b1f3a;color:#fff;border-radius:.75rem;padding:1rem 1.25rem">
-          <strong>3 · BYGG VIDARE</strong> — Hämta koden på GitHub, kör den
-          lokalt med en startfil för Windows eller Linux och hjälp till
-          att förbättra systemet.</li>
-      </ol>
-      <h2 style="font-size:1.1rem;margin:1.5rem 0 .5rem">Integritet i demon</h2>
-      <p>Demon sätter <strong>inga cookies</strong>, använder ingen
-      spårning eller analys och laddar inga externa skript eller typsnitt.
-      Ingenting du skriver skickas till eller sparas på någon server —
-      allt lever bara i din webbläsares minne och försvinner när du
-      stänger fliken. Öppnar du kartvyn hämtas kartbilder från
-      OpenStreetMap/ArcGIS först då. Lägg aldrig in riktiga
-      personuppgifter i demon. Läs mer i
-      <a href="https://github.com/Omidos/Fastighetssystem-2.0/blob/main/docs/GDPR.md">GDPR-dokumentationen</a>.</p>
-      <p>Tack till Jesper för inspiration till projektkartan:
-      <a href="https://youtu.be/jlyuf_F2pZk" rel="noopener noreferrer">youtu.be/jlyuf_F2pZk</a></p>
-    </footer>
     <noscript><p style="text-align:center;font-family:system-ui,sans-serif">Demon kräver JavaScript. Källkoden finns på GitHub: Omidos/Fastighetssystem-2.0.</p></noscript>
   </body>
 </html>
