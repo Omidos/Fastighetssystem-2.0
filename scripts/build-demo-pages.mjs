@@ -37,6 +37,19 @@ const presentation = `
       <p>Det här är en demo med <strong>påhittade exempeldata</strong> som
       du kan testa direkt i webbläsaren ovan. Källkoden finns på
       <a href="https://github.com/Omidos/Fastighetssystem-2.0">GitHub</a>.</p>
+      <ol style="list-style:none;padding:0;margin:1.5rem 0;display:grid;gap:.75rem">
+        <li style="background:#0b1f3a;color:#fff;border-radius:.75rem;padding:1rem 1.25rem">
+          <strong>1 · LÄS</strong> — Läs kort om systemet och Hustomten här
+          nedan, så vet du vad du testar.</li>
+        <li style="background:#0b1f3a;color:#fff;border-radius:.75rem;padding:1rem 1.25rem">
+          <strong>2 · TESTA</strong> — Skriv en felanmälan med egna ord,
+          prioritera internt i triage-kön, granska komponenternas
+          underhållsplan och sortera påhittade avtal och ritningar.</li>
+        <li style="background:#0b1f3a;color:#fff;border-radius:.75rem;padding:1rem 1.25rem">
+          <strong>3 · BYGG VIDARE</strong> — Hämta koden på GitHub, kör den
+          lokalt med en startfil för Windows eller Linux och hjälp till
+          att förbättra systemet.</li>
+      </ol>
       <h2 style="font-size:1.1rem;margin:1.5rem 0 .5rem">Integritet i demon</h2>
       <p>Demon sätter <strong>inga cookies</strong>, använder ingen
       spårning eller analys och laddar inga externa skript eller typsnitt.
