@@ -1,0 +1,282 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { Brain, Check, FolderOpen, Sparkles, Undo2, X } from 'lucide-react';
+import type { Property, PropertyComponent, WorkOrder } from '../types/index.ts';
+import { Hustomten, casesFromWorkOrders } from '../utils/aiMotor.ts';
+import type { AiLearnedState } from '../utils/aiMotor.ts';
+import { FilingLog, buildInsights, planFolderImport } from '../utils/aiCore.ts';
+import type { ImportFile, ImportPlanItem } from '../utils/aiCore.ts';
+import { api } from '../services/api.ts';
+
+const box: React.CSSProperties = {
+  backgroundColor: 'var(--ds-surface)',
+  border: '1px solid var(--ds-border)',
+  borderRadius: 'var(--ds-radius)',
+  boxShadow: 'var(--ds-shadow)',
+};
+
+/** Hustomtens förslag i ärendedetaljen. Personalen bekräftar/rättar — det tränar motorn. */
+export function HustomtenSuggestionPanel(props: {
+  workorder: WorkOrder;
+  workorders: WorkOrder[];
+  learnedState?: AiLearnedState | null;
+  canEdit?: boolean;
+  onApply: (updates: Partial<WorkOrder>, learned: AiLearnedState) => Promise<void>;
+  onResetLearned?: () => Promise<void>;
+}) {
+  const { workorder: wo, workorders, learnedState, canEdit, onApply, onResetLearned } = props;
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState('');
+  const engine = useMemo(
+    () => new Hustomten(casesFromWorkOrders(workorders.filter((w) => w.id !== wo.id)), learnedState),
+    [workorders, wo.id, learnedState]
+  );
+  const suggestion = useMemo(
+    () => engine.suggest({
+      text: `${wo.title}. ${wo.description}`,
+      propertyId: wo.propertyId,
+      excludeCaseId: wo.id,
+    }),
+    [engine, wo]
+  );
+  const apply = async (category: string, priority: 1 | 2 | 3) => {
+    setBusy(true);
+    try {
+      const learned = engine.learn({
+        text: `${wo.title}. ${wo.description}`,
+        suggestedCategory: suggestion.category,
+        suggestedPriority: suggestion.priority,
+        finalCategory: category,
+        finalPriority: priority,
+      });
+      await onApply(
+        { faultCategory: category, priority, internallyPrioritized: true },
+        learned
+      );
+      setDone(category === suggestion.category && priority === suggestion.priority
+        ? 'Förslaget accepterat — Hustomten lärde sig att den hade rätt.'
+        : 'Rättelsen sparad — Hustomten lärde sig av den.');
+    } finally { setBusy(false); }
+  };
+  return (
+    <section aria-label="Hustomtens förslag" className="p-3.5 space-y-2" style={box}>
+      <h3 className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5" style={{ color: 'var(--ds-muted)' }}>
+        <Brain size={14} aria-hidden="true" /> Hustomten föreslår (lokalt, lär sig av rättelser)
+      </h3>
+      <p className="text-sm" style={{ color: 'var(--ds-ink)' }}>
+        Kategori <strong>{suggestion.category}</strong> ({Math.round(suggestion.categoryConfidence * 100)}%)
+        {' · '}Intern prioritet <strong>P{suggestion.priority}</strong> ({Math.round(suggestion.priorityConfidence * 100)}%)
+        {suggestion.componentKind ? <> · Komponent: <strong>{suggestion.componentKind}</strong></> : null}
+        {suggestion.uncertain ? ' · Osäkert förslag — granska extra' : ''}
+      </p>
+      {(suggestion.explanation.rules.length > 0 || suggestion.explanation.cases.length > 0) && (
+        <p className="text-xs" style={{ color: 'var(--ds-muted)' }}>
+          Varför: {[
+            ...suggestion.explanation.rules,
+            ...suggestion.explanation.cases.map((c) => `liknande ärende ${Math.round(c.similarity * 100)}% (${c.category})`),
+          ].join('; ')}
+        </p>
+      )}
+      {suggestion.duplicates.length > 0 && (
+        <p className="text-xs" style={{ color: 'var(--ds-danger, #b91c1c)' }}>
+          Möjlig dubblett: {suggestion.duplicates.map((d) => `${d.text.slice(0, 60)} (${Math.round(d.similarity * 100)}%)`).join('; ')}
+        </p>
+      )}
+      {canEdit && !done && (
+        <div className="flex flex-wrap gap-2">
+          <button type="button" disabled={busy} className="ds-btn-primary px-3 py-1.5 text-xs"
+            onClick={() => void apply(suggestion.category, suggestion.priority)}>
+            <Check size={13} aria-hidden="true" /> Acceptera förslaget
+          </button>
+          <button type="button" disabled={busy} className="ds-btn-secondary px-3 py-1.5 text-xs"
+            onClick={() => void apply(wo.faultCategory, wo.priority)}>
+            Behåll nuvarande (lär motorn)
+          </button>
+        </div>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <button type="button" className="ds-btn-secondary px-2 py-1 text-xs" onClick={() => {
+          const blob = new Blob([JSON.stringify(engine.exportState(), null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'hustomten-inlard-state.json';
+          a.click();
+          URL.revokeObjectURL(a.href);
+        }}>Exportera inlärd state (JSON)</button>
+        {canEdit && onResetLearned && (
+          <button type="button" className="ds-btn-secondary px-2 py-1 text-xs" onClick={() => {
+            if (window.confirm('Nollställa Hustomtens inlärda vikter? Ärendedata påverkas inte.')) void onResetLearned();
+          }}>Nollställ inlärning</button>
+        )}
+        <span className="text-xs" style={{ color: 'var(--ds-muted)' }}>
+          {learnedState?.corrections ?? 0} rättelser inlärda · sparas i samma databas
+        </span>
+      </div>
+      {done && <p className="text-xs" role="status" style={{ color: 'var(--ds-muted)' }}>{done}</p>}
+    </section>
+  );
+}
+
+/** Proaktiva insikter från kärnan till dashboarden. */
+export function HustomtenInsightsPanel(props: {
+  workorders: WorkOrder[];
+  properties: Property[];
+}) {
+  const [components, setComponents] = useState<PropertyComponent[]>([]);
+  useEffect(() => {
+    let alive = true;
+    api.getRegister('components')
+      .then((rows) => { if (alive) setComponents(rows as PropertyComponent[]); })
+      .catch(() => { if (alive) setComponents([]); });
+    return () => { alive = false; };
+  }, []);
+  const insights = useMemo(
+    () => buildInsights({ workorders: props.workorders, components, properties: props.properties }).slice(0, 5),
+    [props.workorders, components, props.properties]
+  );
+  if (!insights.length) return null;
+  return (
+    <section aria-label="Hustomtens insikter" className="p-4 space-y-2" style={box}>
+      <h2 className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5" style={{ color: 'var(--ds-muted)' }}>
+        <Sparkles size={14} aria-hidden="true" /> Hustomtens insikter
+      </h2>
+      <ul className="space-y-1.5">
+        {insights.map((i) => (
+          <li key={i.id} className="text-sm" style={{ color: 'var(--ds-ink)' }}>
+            <strong>{i.title}</strong>
+            <span className="block text-xs" style={{ color: 'var(--ds-muted)' }}>{i.module} · {i.detail}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+const MAX_FILE_BYTES = 25 * 1024 * 1024;
+const TEXT_EXT = /\.(txt|md|csv|json)$/i;
+
+async function hashFile(file: File): Promise<string> {
+  // En fil i taget i RAM; bufferten släpps direkt efter hash.
+  const buf = await file.arrayBuffer();
+  const digest = await crypto.subtle.digest('SHA-256', buf);
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/**
+ * Mappimport med autosortering. ALL bearbetning sker i RAM:
+ * inga cache-, temp-, index- eller miniatyrfiler skrivs någonstans.
+ * Källmappen rörs aldrig; personalen bekräftar varje placering.
+ */
+export function HustomtenFolderImportPanel(props: { properties: Property[] }) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const [plan, setPlan] = useState<ImportPlanItem[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [log] = useState(() => new FilingLog());
+  const [filed, setFiled] = useState<string[]>([]);
+  const [status, setStatus] = useState('');
+
+  const onFiles = async (list: FileList | null) => {
+    if (!list?.length) return;
+    setBusy(true);
+    setStatus(`Läser ${list.length} filer i minnet (inga filer skrivs)…`);
+    const files: ImportFile[] = [];
+    // Fil för fil med baktryck: aldrig hela mappen i RAM samtidigt.
+    for (const file of [...list]) {
+      const path = (file as File & { webkitRelativePath?: string }).webkitRelativePath || file.name;
+      let text: string | undefined;
+      let hash: string | undefined;
+      if (file.size <= MAX_FILE_BYTES) {
+        hash = await hashFile(file).catch(() => undefined);
+        if (TEXT_EXT.test(file.name) && file.size <= 1024 * 1024) {
+          text = await file.text().catch(() => undefined);
+        }
+      }
+      files.push({ path, sizeBytes: file.size, hash, text, mimeType: file.type });
+    }
+    const planned = planFolderImport(files, props.properties);
+    setPlan(planned);
+    setFiled([]);
+    setStatus(
+      `${planned.length} filer inventerade i RAM: ` +
+      `${planned.filter((p) => p.status === 'redo').length} redo, ` +
+      `${planned.filter((p) => p.status === 'granska').length} att granska, ` +
+      `${planned.filter((p) => p.status === 'dubblett').length} dubbletter, ` +
+      `${planned.filter((p) => p.status === 'ostödd').length} ostödda. Källmappen är orörd.`
+    );
+    setBusy(false);
+  };
+
+  const confirm = (item: ImportPlanItem) => {
+    if (!item.suggestion) return;
+    const rec = log.file({ filePath: item.file.path, destination: item.suggestion.destination, by: 'personal' });
+    setFiled((f) => [...f, rec.id]);
+  };
+  const undo = (id: string) => {
+    log.undo(id);
+    setFiled((f) => f.filter((x) => x !== id));
+  };
+
+  return (
+    <section aria-label="Hustomten: importera mapp" className="p-4 space-y-3" style={box}>
+      <h2 className="text-sm font-semibold flex items-center gap-2" style={{ color: 'var(--ds-ink-strong)' }}>
+        <FolderOpen size={16} aria-hidden="true" /> Hustomten sorterar mapp (avtal, ritningar, dokument)
+      </h2>
+      <p className="text-xs" style={{ color: 'var(--ds-muted)' }}>
+        Välj en mapp (t.ex. OneDrive-synkad). All tolkning sker i RAM — inga cache- eller
+        tempfiler skrivs, källmappen ändras aldrig. Hustomten föreslår placering per fastighet
+        och kategori; du bekräftar, och varje placering kan ångras.
+      </p>
+      <input
+        ref={inputRef}
+        type="file"
+        className="hidden"
+        multiple
+        webkitdirectory=""
+        onChange={(e) => void onFiles(e.target.files)}
+      />
+      <button type="button" disabled={busy} className="ds-btn-primary px-3 py-1.5 text-xs"
+        onClick={() => inputRef.current?.click()}>
+        {busy ? 'Bearbetar i minnet…' : 'Välj mapp att tolka'}
+      </button>
+      {status && <p className="text-xs" role="status" style={{ color: 'var(--ds-muted)' }}>{status}</p>}
+      {plan.length > 0 && (
+        <ul className="space-y-1.5 max-h-80 overflow-auto">
+          {plan.map((item) => {
+            const rec = log.active().find((r) => r.filePath === item.file.path);
+            return (
+              <li key={item.file.path} className="text-xs flex flex-wrap items-center gap-2" style={{ color: 'var(--ds-ink)' }}>
+                <span className="font-medium break-all">{item.file.path}</span>
+                {item.suggestion ? (
+                  <span style={{ color: 'var(--ds-muted)' }}>
+                    → {item.suggestion.destination} ({Math.round(item.suggestion.confidence * 100)}%)
+                    {item.status === 'granska' ? ' · granska' : ''}
+                  </span>
+                ) : (
+                  <span style={{ color: 'var(--ds-muted)' }}>{item.status}: {item.reason}</span>
+                )}
+                {item.suggestion && !rec && (
+                  <button type="button" className="ds-btn-secondary px-2 py-0.5 text-xs" onClick={() => confirm(item)}>
+                    Bekräfta placering
+                  </button>
+                )}
+                {rec && (
+                  <>
+                    <span role="status">Placerad ✓</span>
+                    <button type="button" className="ds-btn-secondary px-2 py-0.5 text-xs" onClick={() => undo(rec.id)}>
+                      <Undo2 size={12} aria-hidden="true" /> Ångra
+                    </button>
+                  </>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {filed.length > 0 && (
+        <p className="text-xs" style={{ color: 'var(--ds-muted)' }}>
+          {filed.length} placeringar bekräftade i revisionsloggen (kan ångras ovan).
+          <X size={12} aria-hidden="true" className="hidden" />
+        </p>
+      )}
+    </section>
+  );
+}

@@ -1,4 +1,5 @@
 import { PurgeOnly } from './PurgeAccess.tsx';
+import { HustomtenFolderImportPanel } from './HustomtenPanels.tsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -833,6 +834,7 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
 
   return (
     <div className="space-y-5">
+      <HustomtenFolderImportPanel properties={properties} />
       {/* Låst tvåsidig växling: Sida 1 (Import) / Sida 2 (Export) */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="ds-btn-group" role="tablist" aria-label="Import och Export">

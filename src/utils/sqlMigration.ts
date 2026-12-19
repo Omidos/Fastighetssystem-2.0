@@ -328,6 +328,17 @@ export const RELATIONAL_TABLES: TableDef[] = [
     indexes: [['category']],
   },
   {
+    name: 'ai_learned_state',
+    label: 'Hustomtens inlärda vikter',
+    columns: [
+      { name: 'id', type: 'pk' },
+      { name: 'version', type: 'int' },
+      { name: 'corrections', type: 'int' },
+      { name: 'state_json', type: 'json' },
+      { name: 'updated_at', type: 'str', nullable: true },
+    ],
+  },
+  {
     name: 'news',
     label: 'Nyheter',
     columns: [
@@ -711,6 +722,13 @@ export function buildNormalizedRelationalJson(bundle: BackupBundle): Record<stri
       attachments_json: g.attachments || [],
       updated_at: g.updatedAt ?? null,
     })),
+    ai_learned_state: d.moduleConfig?.aiState ? [{
+      id: 'hustomten',
+      version: d.moduleConfig.aiState.version,
+      corrections: d.moduleConfig.aiState.corrections,
+      state_json: d.moduleConfig.aiState,
+      updated_at: d.moduleConfig.aiState.updatedAt ?? null,
+    }] : [],
     news: (d.news || []).map((n) => ({
       id: n.id,
       title: n.title,

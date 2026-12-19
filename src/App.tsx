@@ -2637,6 +2637,10 @@ export default function App() {
                     onCloneWorkOrder={handleCloneWorkOrder}
                     onUnlockWorkOrder={activeUser.role === 'admin' ? handleUnlockWorkOrder : undefined}
                     onRefreshData={() => loadAllData(undefined, { silent: true })}
+                    onAiLearnedState={async (aiState) => {
+                      const saved = await api.updateModuleConfig({ aiState });
+                      setModuleConfig(saved);
+                    }}
                   /></div>
                 )}
 

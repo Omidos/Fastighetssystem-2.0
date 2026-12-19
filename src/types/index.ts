@@ -1373,6 +1373,8 @@ export interface ModuleConfig {
   customLists?: CustomListsConfig;
   guides?: GuideItem[];
   guidesSeedVersion?: string;
+  /** Hustomtens inlärda vikter (liten JSON, inga personuppgifter). */
+  aiState?: import('../utils/aiMotor.ts').AiLearnedState;
   updatedAt?: string;
 }
 

@@ -1,5 +1,6 @@
 import { approvedContractOccupancy } from '../utils/approvedContract.ts';
 import { sanitizePresentationConfig } from '../types/index.ts';
+import { sanitizeAiState } from '../utils/aiMotor.ts';
 import {
   AbsenceRecord,
   AnnualBudget,
@@ -2875,6 +2876,7 @@ class MemoryBundleDriver {
         : {}),
       ...(updates.guides !== undefined ? { guides: updates.guides } : {}),
       ...(updates.presentation !== undefined ? { presentation: sanitizePresentationConfig(updates.presentation) } : {}),
+      ...(updates.aiState !== undefined ? { aiState: sanitizeAiState(updates.aiState) } : {}),
       updatedAt: new Date().toISOString(),
     };
     return this.getModuleConfig();

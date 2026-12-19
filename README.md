@@ -32,6 +32,14 @@ påhittade exempeldata.
   CSV per samling och SQL-migrering till SQLite/PostgreSQL/MySQL finns i
   appen, via API och CLI (`scripts/migrate-db.mjs`) — se
   [docs/DATABAS.md](docs/DATABAS.md)
+- **Hustomten** — systemets lokala AI-kärna (ingen moln-AI, ingen LLM):
+  tolkar svenska felanmälningar och föreslår kategori och intern
+  prioritet med förklaring, varnar för dubbletter, poängsätter
+  komponentrisk, hittar kostnadsavvikelser, tolkar och sorterar
+  mappar med avtal och ritningar, och lär sig av personalens
+  rättelser. All bearbetning sker i RAM — inga cachefiler i
+  OneDrive — och inlärda vikter sparas i samma databas som resten
+  av systemet. Se [docs/AI-MOTOR.md](docs/AI-MOTOR.md)
 - Rollbaserad behörighet och GDPR-verktyg för maskning av personuppgifter
 - Offline-stöd och synk mellan flera datorer via delad mapp — samtidiga
   ändringar av samma post loggas som konflikter med båda värdena bevarade
@@ -96,6 +104,7 @@ eller hemligheter i Git.
 
 ## Dokumentation
 
+- [Hustomten — lokal AI-kärna](docs/AI-MOTOR.md)
 - [Databas, integration och migrering](docs/DATABAS.md)
 - [Arkitektur- och utvecklarguide](docs/ARKITEKTUR_OCH_UTVECKLARGUIDE.md)
 - [Kvalitetskontroll](docs/KVALITETSKONTROLL.md)

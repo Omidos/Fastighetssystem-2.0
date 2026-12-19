@@ -2,6 +2,7 @@ import { sourceForScannedBoundary } from '../src/utils/scannedBoundaries.ts';
 import type { ReviewedBoundary } from '../src/utils/scannedBoundaries.ts';
 import { approvedContractOccupancy } from '../src/utils/approvedContract.ts';
 import { sanitizePresentationConfig } from '../src/types/index.ts';
+import { sanitizeAiState } from '../src/utils/aiMotor.ts';
 import crypto from 'node:crypto';
 import {
   AbsenceRecord,
@@ -3559,6 +3560,7 @@ class FastighetStorageRepository {
       ...(nextCustomLists !== undefined ? { customLists: nextCustomLists } : {}),
       ...(updates.guides !== undefined ? { guides: updates.guides } : {}),
       ...(updates.presentation !== undefined ? { presentation: sanitizePresentationConfig(updates.presentation) } : {}),
+      ...(updates.aiState !== undefined ? { aiState: sanitizeAiState(updates.aiState) } : {}),
       updatedAt: new Date().toISOString(),
     };
     if (this.users.some((u) => u.id === 'usr-fastigheter-public')) {

@@ -55,6 +55,8 @@ import {
   TeamsBrandIcon,
 } from '../utils/sideWindowShare.tsx';
 import { isAwaitingInternalPriority } from '../utils/workOrderFlow.ts';
+import { HustomtenSuggestionPanel } from './HustomtenPanels.tsx';
+import type { AiLearnedState } from '../utils/aiMotor.ts';
 import {
   AlertTriangle,
   BarChart3,
@@ -137,6 +139,7 @@ interface WorkorderManagerProps {
   onCloneWorkOrder?: (id: string) => Promise<WorkOrder>;
   onUnlockWorkOrder?: (id: string, reason: string) => Promise<void>;
   onRefreshData?: () => Promise<void>;
+  onAiLearnedState?: (state: AiLearnedState) => Promise<void>;
 }
 
 const STATUSES: WorkOrderStatus[] = [
@@ -188,6 +191,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
   onCloneWorkOrder,
   onUnlockWorkOrder,
   onRefreshData,
+  onAiLearnedState,
 }) => {
   const [localSubTab, setLocalSubTab] = useState<WorkorderSubTab>('assignments');
   const activeSubTab: WorkorderSubTab = subTab ?? localSubTab;
@@ -1682,6 +1686,21 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                 onFileEvent={(txt) =>
                   onAddLog(selectedWo.id, activeUserName || 'Lokalsamordnare', txt)
                 }
+              />
+
+              <HustomtenSuggestionPanel
+                workorder={selectedWo}
+                workorders={workorders}
+                learnedState={moduleConfig?.aiState ?? null}
+                canEdit={canEdit}
+                onApply={async (updates, learned) => {
+                  await onUpdateWorkOrder(selectedWo.id, updates);
+                  await onAiLearnedState?.(learned);
+                }}
+                onResetLearned={async () => {
+                  const { emptyAiState } = await import('../utils/aiMotor.ts');
+                  await onAiLearnedState?.(emptyAiState());
+                }}
               />
 
               {/* Stamdata & Metadata Form Card */}
