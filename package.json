@@ -15,7 +15,8 @@
     "lint": "tsc --noEmit",
     "test": "vitest run",
     "build:demo": "node scripts/build-standalone.mjs --demo",
-    "ai:sim": "tsx scripts/ai-simulator.ts"
+    "ai:sim": "tsx scripts/ai-simulator.ts",
+    "build:demo:pages": "node scripts/build-demo-pages.mjs"
   },
   "dependencies": {
     "@breezystack/lamejs": "1.2.7",

@@ -22,7 +22,9 @@ const outDir = path.resolve(root, outIdx >= 0 ? args[outIdx + 1] : demo ? 'dist-
 const tmpDir = path.join(root, 'dist-standalone-tmp');
 
 const viteBin = path.join(root, 'node_modules', 'vite', 'bin', 'vite.js');
-execFileSync(process.execPath, [viteBin, 'build', '--config', 'vite.standalone.config.ts'], {
+// Demo-bygget använder en slimmad konfiguration utan OCR-motorn
+// (Tesseract + träningsdata) så sidan blir lätt nog för GitHub Pages.
+execFileSync(process.execPath, [viteBin, 'build', '--config', demo ? 'vite.demo.config.ts' : 'vite.standalone.config.ts'], {
   cwd: root,
   stdio: 'inherit',
 });

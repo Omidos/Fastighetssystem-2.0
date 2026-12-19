@@ -76,11 +76,18 @@ npm run build:demo        # publik demo (påhittade data) till dist-demo/
 
 ## Demo
 
-Demo-sidan byggs av GitHub Actions (`.github/workflows/demo-pages.yml`) och
-publiceras på GitHub Pages vid push till `main` — aktivera en gång under
-**Settings → Pages → Source: GitHub Actions**. Demot startar direkt med
-påhittade exempeldata, utan inloggning eller server, och sparar ingenting:
-allt lever bara i webbläsarens minne. Lägg aldrig in riktiga data i demot.
+**Testa live: https://omidos.github.io/Fastighetssystem-2.0/**
+
+Demo-sidan ligger färdigbyggd i `docs/` (`index.html` + `demo-assets/`,
+byggd med `npm run build:demo:pages`) och publiceras med GitHub Pages
+från branchen `main`,
+mappen `/docs` — aktivera en gång under **Settings → Pages → Build and
+deployment → Source: Deploy from a branch → Branch: main, folder: /docs**.
+Demot startar direkt med påhittade exempeldata, utan inloggning eller
+server, och sparar ingenting: allt lever bara i webbläsarens minne.
+OCR av skannade dokument är avstängt i demon för att hålla sidan lätt;
+i den riktiga installationen körs OCR helt lokalt. Lägg aldrig in
+riktiga data i demot.
 
 ## Exempeldata
 
@@ -88,6 +95,16 @@ All data i repot är påhittad. Demoläget i appen och testerna använder fiktiv
 fastigheter, verksamheter och personer (e-postadresser på `example.invalid`).
 Lägg aldrig in riktiga verksamhetsdata, personuppgifter, databaser, backuper
 eller hemligheter i Git.
+
+## GDPR och dataskydd
+
+Systemet följer GDPR strikt enligt EU:s regler och i linje med Malmö
+stads regler: local-first drift, bearbetning bara i RAM utan cachefiler
+i OneDrive, ingen telemetri och inga underbiträden som standard.
+Repot och demon innehåller endast påhittade data — inga riktiga data
+eller filer har någonsin lagts här och ska aldrig läggas här. Läs
+[docs/GDPR.md](docs/GDPR.md) för roller, rättigheter, lagring och
+säkerhet.
 
 ## Driftlägen
 
