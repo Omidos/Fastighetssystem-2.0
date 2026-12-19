@@ -66,6 +66,7 @@ import {
   isUserStartView,
 } from '../types/index.ts';
 import { isOptionalModuleEnabled } from '../utils/moduleDefaults.ts';
+import { isModuleVisibleForRole } from '../utils/setupConfig.ts';
 import { canAccess, canPurge, ROLE_BY_KEY } from '../utils/permissions.ts';
 import { resolveOrgShortName } from '../utils/fastighetDomain.ts';
 
@@ -185,6 +186,17 @@ export function requiredPermissionForView(view: AppView): PermissionModuleKey {
 }
 
 export function canAccessView(user: AppUser, view: AppView, config: ModuleConfig): boolean {
+  // Admin ser alltid alla moduler; lokalsamordnare bara de admin öppnat;
+  // avstängda moduler döljs för övriga (data ligger kvar).
+  const navItem = NAV_ITEMS.find((n) => n.id === view);
+  if (
+    navItem &&
+    config.setup &&
+    !isModuleVisibleForRole(navItem.moduleKey, config, user.role) &&
+    !(view === 'economy' && isModuleVisibleForRole('annual', config, user.role))
+  ) {
+    return false;
+  }
   if (!isViewEnabled(view, config, user.role)) return false;
   if (view === 'jsonGraph') return canPurge(user);
   if (view === 'economy') {

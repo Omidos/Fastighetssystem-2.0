@@ -1,5 +1,7 @@
 # Fastighetssystem
 
+[English](README.en.md) · [Release v2026.12.20](RELEASE.md) · Svenska är standardspråk — systemet känner av språket automatiskt (Sverige → svenska, alla andra → engelska tillsvidare) och varje användare kan byta själv.
+
 ![Fastighetssystem – syntetisk översikt](docs/assets/fastighet-overview-synthetic.svg)
 
 Ett local-first verksamhetsstöd för fastighets- och lokalsamordning: fastigheter
@@ -51,6 +53,23 @@ påhittade exempeldata.
 - Offline-stöd och synk mellan flera datorer via delad mapp — samtidiga
   ändringar av samma post loggas som konflikter med båda värdena bevarade
   för granskning under Databas & Synk
+
+## Kom igång (release)
+
+Alla filer som behövs finns i repot. Krav: Node.js 20 eller senare
+(startfilen kan installera portabel Node).
+
+- **Windows:** dubbelklicka `Starta-Fastighetssystem.bat`
+- **Linux:** kör `./Starta-Fastighetssystem.sh`
+
+Öppna sedan http://localhost:3000. Första gången visas en guide i tre
+steg: **Admin-lösenord** → **förvaltning, stad, kontakt och
+standardspråk** → **aktiva moduler, moduler synliga för lokalsamordnare,
+avstängda moduler och om lokalsamordnare får logga in utan lösenord**.
+Exempelstart: lokalsamordnaren börjar med bara sökning på fastigheter och
+verksamheter. Admin ser alltid alla moduler och öppnar fler efter hand
+under Inställningar → Moduler. Lösenordsfri inloggning är bara för
+betrott lokalt nätverk. Se [RELEASE.md](RELEASE.md).
 
 ## Kom igång (utveckling)
 

@@ -1,0 +1,119 @@
+# Fastighetssystem v2026.12.20 — release
+
+Local-first verksamhetsstöd för fastighets- och lokalsamordning.
+Svenska som standard, engelska för alla andra tillsvidare (autodetektering).
+Endast generisk kod och påhittade exempeldata — inga riktiga data någonsin.
+
+**Demo live:** https://omidos.github.io/Fastighetssystem-2.0/
+**English:** [README.en.md](README.en.md) · [docs/en/](docs/en/)
+
+## Starta systemet (alla filer som behövs finns i repot)
+
+Krav: Node.js 20 eller senare (startfilen kan installera portabel Node).
+
+- **Windows:** dubbelklicka `Starta-Fastighetssystem.bat`
+- **Linux:** kör `./Starta-Fastighetssystem.sh`
+
+Det finns exakt en startfil per operativsystem. Den väljer automatiskt
+rätt läge (team, SQLite, OneDrive, lokal källkod eller fristående
+release); kör med `--help` för alla lägen. Servern lyssnar som standard
+bara på den egna datorn (`127.0.0.1`) — öppna http://localhost:3000.
+
+Alternativ för utveckling:
+
+```bash
+npm install
+npm run build
+npm start
+```
+
+## Första gången — guiden
+
+När inget Admin-konto finns visas en guide i tre steg:
+
+1. **Admin** — välj Admin-lösenord (minst 8 tecken, användarnamn `admin`).
+   Lösenordet hashas med scrypt och sparas aldrig i klartext.
+2. **Förvaltning** — förvaltning/organisation, stad/kommun, kontaktperson
+   och kontakt-e-post, samt standardspråk (svenska/engelska).
+3. **Moduler & inloggning** — välj vilka moduler som är aktiva från början,
+   vilka som är synliga för lokalsamordnare, vilka som stängs av helt, och
+   om lokalsamordnare får logga in utan lösenord.
+
+Exempelstart: lokalsamordnaren börjar med bara sökning på fastigheter och
+verksamheter (ändra, arkivera, lägga till) och kan logga in utan lösenord.
+**Admin ser alltid alla moduler** och öppnar nya moduler efter hand under
+**Inställningar → Moduler**, när allt är på plats. Avstängda moduler döljs
+för alla utom admin; underliggande data ligger kvar.
+
+> **Säkerhet:** Lösenordsfri lokalsamordnare är bara för betrott lokalt
+> nätverk. Exponera aldrig servern (`HOST=0.0.0.0`, internet) med det
+> påslaget. Modulspärren gäller även på servern, inte bara i menyn.
+
+Valen sparas i databasen (`moduleConfig.setup`) och följer med synk,
+export och migrering till andra databaser.
+
+## Språk / Language
+
+- Svenska är standardspråk. Engelska finns för alla utanför Sverige.
+- Systemet känner av språket automatiskt: `sv*` → svenska, alla andra →
+  engelska tillsvidare. Manuellt val i gränssnittet sparas per webbläsare
+  och vinner över autodetektering; organisationens standardspråk väljs i
+  första-gången-guiden.
+- Språkregistret (`src/i18n/`) är byggt för fler språk: lägg till en fil
+  per språk och registrera den. Saknade texter faller tillbaka på engelska
+  och sedan svenska. Översättningen täcker navigation, översikt,
+  fastigheter/verksamheter, ärenden/checklistor, projektmodul,
+  första-gången-guiden, modulinställningar och demo-introt; övriga texter
+  visas på svenska tills de översatts.
+- English documentation: [README.en.md](README.en.md),
+  [docs/en/GDPR.md](docs/en/GDPR.md), [docs/en/DATABASE.md](docs/en/DATABASE.md),
+  [docs/en/AI-CORE.md](docs/en/AI-CORE.md), [docs/en/RELEASE.md](docs/en/RELEASE.md).
+
+## Nytt i den här releasen
+
+- **Första-gången-guide** med Admin-lösenord, förvaltning/stad/kontakt,
+  aktiva och synliga moduler per roll, lösenordsval för lokalsamordnare
+  och standardspråk. Admin ser alltid alla moduler; moduler öppnas efter
+  hand och kan stängas av helt.
+- **Flytt- och startchecklista med beroenden:** Behovsanalys →
+  Beslut/godkännande → Projektering → Bygg/ombyggnad → El → IT/nätverk →
+  Passage → Larm → Porttelefon → Inredning/utrustning → Besiktning →
+  Inflyttning/start → Uppföljning. IT, passage, larm och porttelefon kan
+  inte påbörjas förrän bygget är klart (”Väntar på: Bygg/ombyggnad
+  klart”); override kräver loggad anledning i ändringsloggen. Varje steg
+  har ansvarig roll och täta avstämningar är inlagda.
+- **Guidad behovsanalys** (dörrar med passage, ingång tagg/porttelefon,
+  larmsektioner, behörigheter, tider, säkerhet, IT) som verksamheten
+  godkänner — ändringar efter godkännande hamnar i ändringsloggen.
+- **Ändringslogg** med beslut, kostnads- och tidskonsekvens, påverkade
+  faser och summering; Hustomten varnar vid sena ändringar.
+- **Projektmodul** med färdig projektchecklista, kostnad för att inte
+  åtgärda, etappförslag, garantibevakning och leverantörsuppföljning.
+- **Första-linjen-checklistor** i felanmälan och progressiv visning
+  (viktigaste först) på fastighetssidorna; demo-text bara på översikten.
+- **Hustomten**, lokal AI-kärna utan moln: tolkar svensk text, föreslår
+  kategori och intern prioritet med förklaring, lär sig av rättelser,
+  bearbetar bara i RAM och sparar inlärda vikter i samma databas.
+- Intern prioritet (kunden väljer aldrig), mjuka riktvärden i stället
+  för hård SLA, triage-kö, komponentregister och underhållsplan.
+- Databasportabilitet: JSON/CSV/SQL-export och migrering till
+  SQLite/PostgreSQL/MySQL.
+- Strikt GDPR enligt EU och Malmö stads regler; inga cookies eller
+  spårning i demon; inga riktiga data i repo eller demo.
+
+## Verifiering
+
+- Testsviten grön (400+ tester), `tsc --noEmit` OK.
+- Demo byggd och verifierad under `/Fastighetssystem-2.0/`.
+- Exakt en Windows- och en Linux-startfil; ingen LICENSE (valet väntar
+  på projektägaren); hänvisningar i [NOTICE.md](NOTICE.md).
+
+## Skapa GitHub-releasen (repoägaren)
+
+1. Öppna https://github.com/Omidos/Fastighetssystem-2.0/releases
+2. **Draft a new release** → **Choose a tag** → skriv `v2026.12.20` →
+   **Create new tag: v2026.12.20 on publish**
+3. Titel: `Fastighetssystem v2026.12.20`
+4. Klistra in innehållet i den här filen som release notes.
+5. Valfritt: bifoga en zip av repot (Code → Download ZIP) som asset.
+6. **Publish release**.

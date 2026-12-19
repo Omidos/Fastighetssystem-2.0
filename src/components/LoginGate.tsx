@@ -42,6 +42,15 @@ import {
 import { isDemoRuntime, isStandaloneHtmlRuntime, readEmbeddedDb } from '../utils/standaloneMode.ts';
 import { deriveUsername, parseAnyDatabaseJson } from '../utils/vault.ts';
 import { useAutoReconnect } from '../hooks/useAutoReconnect.ts';
+import {
+  COORDINATOR_START_PRESET,
+  MODULE_REGISTRY,
+  applyFirstRunSetup,
+  type FirstRunSetupInput,
+} from '../utils/setupConfig.ts';
+import type { ModuleKey } from '../types/index.ts';
+import { LanguageSwitcher } from './LanguageSwitcher.tsx';
+import { detectBrowserLanguage } from '../i18n/index.ts';
 import { FastigheterPilot } from './FastigheterPilot.tsx';
 
 const STANDALONE_SESSION_KEY = 'omni_standalone_session';
@@ -161,6 +170,16 @@ export const LoginGate: React.FC<LoginGateProps> = ({
   const [showSetupForm, setShowSetupForm] = useState(false);
   const [setupPassword, setSetupPassword] = useState('');
   const [setupPasswordConfirm, setSetupPasswordConfirm] = useState('');
+  const [setupStep, setSetupStep] = useState(1);
+  const [setupOrgName, setSetupOrgName] = useState('');
+  const [setupOrgCity, setSetupOrgCity] = useState('');
+  const [setupContactName, setSetupContactName] = useState('');
+  const [setupContactEmail, setSetupContactEmail] = useState('');
+  const [setupPasswordless, setSetupPasswordless] = useState(false);
+  const [setupVisibleModules, setSetupVisibleModules] = useState<ModuleKey[]>([...COORDINATOR_START_PRESET]);
+  const [setupDisabledModules, setSetupDisabledModules] = useState<ModuleKey[]>([]);
+  const [coordinatorPasswordless, setCoordinatorPasswordless] = useState(false);
+  const [setupLanguage, setSetupLanguage] = useState<string>(() => detectBrowserLanguage());
   const [pendingBundle, setPendingBundle] = useState<BackupBundle | null>(null);
   const [pendingFileName, setPendingFileName] = useState<string | null>(null);
   const [pendingHandle, setPendingHandle] = useState<FileSystemFileHandleLike | null>(null);
@@ -240,6 +259,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({
       setServerFileExists(Boolean(status.serverFileExists));
       setExpressInitialized(Boolean(status.expressInitialized));
       setEnvAdminConfigured(Boolean(status.envAdminConfigured));
+      setCoordinatorPasswordless(Boolean(status.coordinatorPasswordless));
       setDbFooterInfo({
         connected: Boolean(status.dbConnected && !status.dbDetached),
         detached: Boolean(status.dbDetached),
@@ -445,6 +465,17 @@ export const LoginGate: React.FC<LoginGateProps> = ({
       return;
     }
 
+    const setupInput: FirstRunSetupInput = {
+      orgName: setupOrgName,
+      orgCity: setupOrgCity,
+      contactName: setupContactName,
+      contactEmail: setupContactEmail,
+      coordinatorPasswordless: setupPasswordless,
+      coordinatorVisibleModules: setupVisibleModules,
+      disabledModules: setupDisabledModules,
+      enabledModules: MODULE_REGISTRY.filter((m) => !setupDisabledModules.includes(m.key)).map((m) => m.key),
+      language: setupLanguage,
+    };
     setSubmitting(true);
     try {
       if (expressReachable && !isStandaloneHtmlRuntime()) {
@@ -452,6 +483,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({
           password: setupPassword,
           includeBaseData: false,
           migrateBundle: pendingBundle,
+          setup: setupInput,
         });
         if (!res?.user?.id) {
           throw new Error('Ogiltigt svar från servern vid aktivering. Ladda om sidan och försök igen.');
@@ -475,6 +507,8 @@ export const LoginGate: React.FC<LoginGateProps> = ({
         buildInitialBundle({ includeBaseData: false });
       startStandaloneApiSession(initialBundle);
       const user = await bootstrapStandaloneAdmin(setupPassword);
+      const currentConfig = await api.getModuleConfig().catch(() => ({ modules: {}, labels: {} }));
+      await api.updateModuleConfig(applyFirstRunSetup(currentConfig, setupInput)).catch(() => undefined);
       if (!user?.id) {
         throw new Error('Kunde inte skapa administratörskontot. Försök igen.');
       }
@@ -598,7 +632,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({
       />
 
       <main className="flex-1 flex items-center justify-center p-4">
-        <div className="w-full max-w-sm space-y-3">
+        <div className={`w-full space-y-3 ${showSetupForm ? 'max-w-2xl' : 'max-w-sm'}`}>
           {missingWarning && (
             <div
               role="alert"
@@ -623,7 +657,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                 <div className="flex items-center gap-2.5 min-w-0">
                   <UserPlus className="w-4 h-4 text-[var(--ds-accent)] shrink-0" />
                   <h1 className="text-base font-semibold text-[var(--ds-ink-strong)] truncate">
-                    Aktivera Admin-konto
+                    Första gången — sätt upp Fastighetssystem
                   </h1>
                 </div>
                 <button
@@ -644,9 +678,20 @@ export const LoginGate: React.FC<LoginGateProps> = ({
 
               <p className="text-xs text-[var(--ds-muted)]">
                 {pendingFileName
-                  ? `Filen ${pendingFileName} saknar sparat Admin-lösenord. Välj ett lösenord för att läsa in filen och aktivera kontot.`
-                  : 'Välj ett lösenord för administratörskontot (användarnamn: admin).'}
+                  ? `Filen ${pendingFileName} saknar sparat Admin-lösenord. Guiden aktiverar kontot och sparar dina val i databasen.`
+                  : 'Tre steg: Admin-lösenord, förvaltning och stad, sedan vilka moduler som ska vara aktiva och synliga för lokalsamordnare. Admin ser alltid alla moduler och kan öppna fler efter hand.'}
               </p>
+              <ol className="flex flex-wrap gap-2 text-xs" aria-label="Uppsättningens steg">
+                {['1 · Admin', '2 · Förvaltning', '3 · Moduler & inloggning'].map((label, idx) => (
+                  <li
+                    key={label}
+                    aria-current={setupStep === idx + 1 ? 'step' : undefined}
+                    className={`px-2 py-1 rounded-full border ${setupStep === idx + 1 ? 'font-bold' : 'opacity-70'}`}
+                  >
+                    {label}
+                  </li>
+                ))}
+              </ol>
 
               {errorMsg && (
                 <div
@@ -670,10 +715,11 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                 </div>
               )}
 
+              {setupStep === 1 && (
               <div className="space-y-3">
                 <div>
                   <label htmlFor="setup-admin-password" className="block text-xs font-medium mb-1">
-                    Nytt Admin-lösenord (minst 8 tecken)
+                    Nytt Admin-lösenord (minst 8 tecken, användarnamn: admin)
                   </label>
                   <input
                     id="setup-admin-password"
@@ -705,26 +751,125 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                   />
                 </div>
               </div>
+              )}
 
-              <div className="flex flex-col gap-2">
-                <button type="submit" disabled={submitting} className="ds-btn-primary w-full">
-                  {submitting ? (
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <KeyRound className="w-4 h-4" />
-                  )}
-                  <span>Aktivera och logga in</span>
-                </button>
+              {setupStep === 2 && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <label className="block text-xs font-medium">Förvaltning / organisation
+                    <input value={setupOrgName} onChange={(e) => setSetupOrgName(e.target.value)} placeholder="T.ex. Fastighetsförvaltningen" className="ds-input w-full mt-1" />
+                  </label>
+                  <label className="block text-xs font-medium">Stad / kommun
+                    <input value={setupOrgCity} onChange={(e) => setSetupOrgCity(e.target.value)} placeholder="T.ex. Exempelstad" className="ds-input w-full mt-1" />
+                  </label>
+                  <label className="block text-xs font-medium">Kontaktperson
+                    <input value={setupContactName} onChange={(e) => setSetupContactName(e.target.value)} className="ds-input w-full mt-1" />
+                  </label>
+                  <label className="block text-xs font-medium">Kontakt-e-post
+                    <input type="email" value={setupContactEmail} onChange={(e) => setSetupContactEmail(e.target.value)} placeholder="namn@exempel.se" className="ds-input w-full mt-1" />
+                  </label>
+                  <label className="block text-xs font-medium">Standardspråk / Default language
+                    <select value={setupLanguage} onChange={(e) => setSetupLanguage(e.target.value)} className="ds-input w-full mt-1">
+                      <option value="sv">Svenska (standard i Sverige)</option>
+                      <option value="en">English</option>
+                    </select>
+                    <span className="block text-[11px] text-[var(--ds-muted)] mt-1">
+                      Systemet känner av språket automatiskt: svenska i Sverige, engelska för alla andra tillsvidare. Varje användare kan byta själv.
+                    </span>
+                  </label>
+                  <p className="text-xs text-[var(--ds-muted)] sm:col-span-2">
+                    Uppgifterna sparas i databasen och följer med synk, export och migrering. Inga riktiga personuppgifter behövs för att testa.
+                  </p>
+                </div>
+              )}
+
+              {setupStep === 3 && (
+                <div className="space-y-3">
+                  <label className="flex items-start gap-2 text-sm">
+                    <input type="checkbox" checked={setupPasswordless} onChange={(e) => setSetupPasswordless(e.target.checked)} className="mt-1" />
+                    <span>
+                      <strong>Lokalsamordnare loggar in utan lösenord</strong>
+                      <span className="block text-xs text-[var(--ds-muted)]">
+                        Bekvämt vid start, men bara på betrott lokalt nätverk. Exponera aldrig servern
+                        (HOST=0.0.0.0 eller internet) med detta påslaget — då kan vem som når sidan
+                        agera lokalsamordnare i de öppnade modulerna.
+                      </span>
+                    </span>
+                  </label>
+                  <p className="text-xs text-[var(--ds-muted)]">
+                    Välj vilka moduler lokalsamordnaren ser från början. Exempelstarten är bara
+                    sökning på fastigheter och verksamheter — där kan lokalsamordnaren ändra,
+                    arkivera och lägga till. Admin ser alltid alla moduler och öppnar fler efter
+                    hand under Inställningar → Moduler. Stäng av moduler ni inte behöver alls.
+                  </p>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-80 overflow-y-auto pr-1">
+                    {MODULE_REGISTRY.filter((m) => m.key !== 'settings').map((mod) => {
+                      const visible = setupVisibleModules.includes(mod.key);
+                      const disabled = setupDisabledModules.includes(mod.key);
+                      return (
+                        <div key={mod.key} className="border rounded-lg p-2 space-y-1">
+                          <p className="text-xs font-bold">{mod.label}</p>
+                          <p className="text-[11px] text-[var(--ds-muted)]">{mod.description}</p>
+                          <label className="flex items-center gap-2 text-xs">
+                            <input
+                              type="checkbox"
+                              checked={visible}
+                              disabled={disabled}
+                              onChange={(e) => setSetupVisibleModules((prev) => e.target.checked ? [...new Set([...prev, mod.key])] : prev.filter((k) => k !== mod.key))}
+                            />
+                            Synlig för lokalsamordnare
+                          </label>
+                          <label className="flex items-center gap-2 text-xs">
+                            <input
+                              type="checkbox"
+                              checked={disabled}
+                              onChange={(e) => {
+                                setSetupDisabledModules((prev) => e.target.checked ? [...new Set([...prev, mod.key])] : prev.filter((k) => k !== mod.key));
+                                if (e.target.checked) setSetupVisibleModules((prev) => prev.filter((k) => k !== mod.key));
+                              }}
+                            />
+                            Stäng av modulen helt
+                          </label>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              <div className="flex flex-col sm:flex-row gap-2">
+                {setupStep > 1 && (
+                  <button type="button" disabled={submitting} onClick={() => setSetupStep((s) => s - 1)} className="ds-btn-secondary flex-1">
+                    Föregående
+                  </button>
+                )}
+                {setupStep < 3 ? (
+                  <button
+                    type="button"
+                    className="ds-btn-primary flex-1"
+                    onClick={() => {
+                      if (setupStep === 1 && (setupPassword.length < 8 || setupPassword !== setupPasswordConfirm)) {
+                        setErrorMsg('Lösenordet måste vara minst 8 tecken och stämma överens.');
+                        return;
+                      }
+                      setErrorMsg(null);
+                      setSetupStep((s) => s + 1);
+                    }}
+                  >
+                    Nästa
+                  </button>
+                ) : (
+                  <button type="submit" disabled={submitting} className="ds-btn-primary flex-1">
+                    {submitting ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />}
+                    <span>Aktivera och logga in som Admin</span>
+                  </button>
+                )}
                 <button
                   type="button"
                   disabled={submitting}
-                  onClick={() => {
-                    setShowSetupForm(false);
-                    setErrorMsg(null);
-                  }}
-                  className="ds-btn-secondary w-full"
+                  onClick={() => { setShowSetupForm(false); setSetupStep(1); setErrorMsg(null); }}
+                  className="ds-btn-secondary flex-1"
                 >
-                  Tillbaka
+                  Avbryt
                 </button>
               </div>
             </form>
@@ -923,6 +1068,32 @@ export const LoginGate: React.FC<LoginGateProps> = ({
                 <span>Logga in</span>
               </button>
 
+              {coordinatorPasswordless && expressReachable && (
+                <button
+                  type="button"
+                  disabled={submitting}
+                  className="ds-btn-secondary w-full"
+                  onClick={async () => {
+                    setSubmitting(true);
+                    setErrorMsg(null);
+                    try {
+                      const res = await api.coordinatorLoginExpress();
+                      await onAuthenticated({
+                        mode: 'express',
+                        user: res.user,
+                        token: res.token,
+                        mustChangePassword: false,
+                        fileName: null,
+                      });
+                    } catch (err) {
+                      setErrorMsg(err instanceof Error ? err.message : 'Kunde inte logga in som lokalsamordnare.');
+                    } finally { setSubmitting(false); }
+                  }}
+                >
+                  Logga in som Lokalsamordnare (utan lösenord)
+                </button>
+              )}
+
               {canConnectAtLogin && (
                 <div
                   className="pt-3 border-t flex flex-col gap-2"
@@ -951,6 +1122,8 @@ export const LoginGate: React.FC<LoginGateProps> = ({
       <footer className="border-t border-[var(--ds-border)] bg-[var(--ds-surface-solid)] px-3 py-2 text-xs text-[var(--ds-muted)] sm:px-6">
         <div className="ds-main-container mx-auto flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 min-w-0">
+            <LanguageSwitcher />
+            <span aria-hidden="true">·</span>
             <span className="tabular-nums font-medium text-[var(--ds-ink)]">
               Version {typeof __FASTIGHET_BUILD__ !== 'undefined' ? __FASTIGHET_BUILD__.version : 'okänd'}
               {typeof __FASTIGHET_BUILD__ !== 'undefined' && __FASTIGHET_BUILD__.revision ? ` · ${__FASTIGHET_BUILD__.revision}` : ''}

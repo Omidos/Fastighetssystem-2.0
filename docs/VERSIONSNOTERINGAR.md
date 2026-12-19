@@ -1,5 +1,12 @@
 # Versionsnoteringar
 
+## v2026.12.20
+
+Release med första-gången-guide (Admin, förvaltning/stad, moduler per roll,
+lösenordsval, standardspråk sv/en med autodetektering), flytt- och
+startchecklista med beroenden och ändringslogg, projektmodul,
+första-linjen-checklistor och engelsk dokumentation. Se RELEASE.md.
+
 ## v2026.12.19-1900
 
 Första publika versionen av Fastighetssystem: generisk kodbas med

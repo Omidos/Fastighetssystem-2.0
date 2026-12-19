@@ -444,6 +444,10 @@ export const api = {
     envAdminConfigured?: boolean;
     localSetupAllowed?: boolean;
     serverFileExists?: boolean;
+    setupCompleted?: boolean;
+    coordinatorPasswordless?: boolean;
+    orgName?: string;
+    orgCity?: string;
     dbEngine?: 'sqlite' | 'json';
     dbConnected?: boolean;
     dbDetached?: boolean;
@@ -535,6 +539,7 @@ export const api = {
     password: string;
     includeBaseData: boolean;
     migrateBundle?: BackupBundle | null;
+    setup?: import('../utils/setupConfig.ts').FirstRunSetupInput;
   }): Promise<{ user: AppUser; token?: string }> {
     const res = await fetch(`${API_BASE}/auth/bootstrap`, {
       method: 'POST',
@@ -1059,6 +1064,24 @@ export const api = {
     if (!data?.user?.id) {
       throw new Error(data?.error || 'Ogiltigt inloggningssvar från servern. Ladda om sidan och försök igen.');
     }
+    if (data.token) {
+      setApiAuthToken(data.token);
+      rememberLegacyDraftIdentity(data.user.id, data.token);
+    }
+    return data;
+  },
+
+  /** Lösenordsfri lokalsamordnare (bara om admin aktiverat det). */
+  async coordinatorLoginExpress(): Promise<{ user: AppUser; token?: string }> {
+    const res = await fetch(`${API_BASE}/auth/coordinator-login`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'OmniFASTIGHET' },
+      body: JSON.stringify({}),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Lösenordsfri inloggning är inte aktiverad.');
+    if (!data?.user?.id) throw new Error('Ogiltigt inloggningssvar från servern.');
     if (data.token) {
       setApiAuthToken(data.token);
       rememberLegacyDraftIdentity(data.user.id, data.token);

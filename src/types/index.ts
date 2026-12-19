@@ -1441,6 +1441,21 @@ export function sanitizePresentationConfig(raw: unknown): NonNullable<ModuleConf
   return { audiences, cover, coverImage: photo, coverCredit: typeof src.coverCredit === 'string' ? src.coverCredit.trim().slice(0, 140) : '' };
 }
 
+/** Första-gången-inställningar (lagras i databasen, följer synk/export/migrering). */
+export interface SetupConfig {
+  completedAt?: string;
+  contactName?: string;
+  contactEmail?: string;
+  /** Lokalsamordnare får logga in utan lösenord (endast betrott lokalt nätverk). */
+  coordinatorPasswordless?: boolean;
+  /** Moduler synliga för lokalsamordnare. Saknas = äldre installation, allt synligt. */
+  coordinatorVisibleModules?: ModuleKey[];
+  /** Helt avstängda moduler (admin ser och kan öppna dem alltid). */
+  disabledModules?: ModuleKey[];
+  /** Organisationens standardspråk ('sv' | 'en' | framtida koder). */
+  language?: string;
+}
+
 export interface ModuleConfig {
   /** Presentation settings contain only chosen slide IDs and approved presentation media. */
   presentation?: { audiences?: Record<string, string[]>; cover?: 'skyline' | 'house' | 'photo'; coverImage?: string; coverCredit?: string };
@@ -1456,6 +1471,7 @@ export interface ModuleConfig {
   guidesSeedVersion?: string;
   /** Hustomtens inlärda vikter (liten JSON, inga personuppgifter). */
   aiState?: import('../utils/aiMotor.ts').AiLearnedState;
+  setup?: SetupConfig;
   updatedAt?: string;
 }
 

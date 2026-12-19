@@ -38,6 +38,8 @@ import {
 } from '../utils/fastighetDomain.ts';
 
 import { isOptionalModuleEnabled } from '../utils/moduleDefaults.ts';
+import { COORDINATOR_START_PRESET, MODULE_REGISTRY } from '../utils/setupConfig.ts';
+import { LanguageSwitcher } from './LanguageSwitcher.tsx';
 import { DEFAULT_APPEARANCE, THEME_OPTIONS } from '../utils/themeTokens.ts';
 import { VaultSnapshotState } from '../utils/vault.ts';
 import { SettingsSubTab } from './Navbar.tsx';
@@ -398,6 +400,92 @@ export const ModuleManager: React.FC<ModuleManagerProps> = ({
                 />
               </div>
             </div>
+          </div>
+
+          {/* Lokalsamordnare: synliga moduler, lösenordsval, språk */}
+          <div className="ds-card p-5 space-y-3">
+            <div>
+              <h2 className="text-sm font-bold">Lokalsamordnare &amp; språk</h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Admin ser alltid alla moduler. Öppna nya moduler för lokalsamordnare efter hand,
+                när allt är på plats. Avstängda moduler nedan döljs för alla utom admin — data ligger kvar.
+              </p>
+            </div>
+            <label className="flex items-start gap-2 text-sm">
+              <input
+                type="checkbox"
+                className="mt-1"
+                checked={draftConfig.setup?.coordinatorPasswordless === true}
+                onChange={(e) => {
+                  setDraftConfig((prev) => ({
+                    ...prev,
+                    setup: { ...(prev.setup || {}), coordinatorPasswordless: e.target.checked },
+                  }));
+                  setSavedNotice(false);
+                }}
+              />
+              <span>
+                <strong>Lokalsamordnare loggar in utan lösenord</strong>
+                <span className="block text-xs text-slate-500">
+                  Endast på betrott lokalt nätverk. Exponera aldrig servern mot internet med detta påslaget.
+                </span>
+              </span>
+            </label>
+            <div className="flex flex-wrap items-center gap-4">
+              <label className="flex items-center gap-2 text-xs">
+                Organisationens standardspråk
+                <select
+                  value={draftConfig.setup?.language || 'sv'}
+                  onChange={(e) => {
+                    setDraftConfig((prev) => ({
+                      ...prev,
+                      setup: { ...(prev.setup || {}), language: e.target.value },
+                    }));
+                    setSavedNotice(false);
+                  }}
+                  className="ds-input"
+                >
+                  <option value="sv">Svenska</option>
+                  <option value="en">English</option>
+                </select>
+              </label>
+              <LanguageSwitcher orgDefault={draftConfig.setup?.language} />
+              <span className="text-xs text-slate-500">
+                Autodetektering: svenska i Sverige, engelska för alla andra tillsvidare.
+              </span>
+            </div>
+            <fieldset>
+              <legend className="text-xs font-bold">Moduler synliga för lokalsamordnare</legend>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 mt-2">
+                {MODULE_REGISTRY.filter((m) => m.key !== 'settings').map((mod) => {
+                  const visible = (draftConfig.setup?.coordinatorVisibleModules || COORDINATOR_START_PRESET).includes(mod.key);
+                  return (
+                    <label key={mod.key} className="flex items-center gap-2 text-xs border rounded-lg px-2 py-1.5">
+                      <input
+                        type="checkbox"
+                        checked={visible}
+                        onChange={(e) => {
+                          setDraftConfig((prev) => {
+                            const current = prev.setup?.coordinatorVisibleModules || [...COORDINATOR_START_PRESET];
+                            return {
+                              ...prev,
+                              setup: {
+                                ...(prev.setup || {}),
+                                coordinatorVisibleModules: e.target.checked
+                                  ? [...new Set([...current, mod.key])]
+                                  : current.filter((k) => k !== mod.key),
+                              },
+                            };
+                          });
+                          setSavedNotice(false);
+                        }}
+                      />
+                      {mod.label}
+                    </label>
+                  );
+                })}
+              </div>
+            </fieldset>
           </div>
 
           {/* Core locked modules */}

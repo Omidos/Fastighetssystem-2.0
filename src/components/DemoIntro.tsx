@@ -1,5 +1,7 @@
 import React from 'react';
 import { isDemoRuntime } from '../utils/standaloneMode.ts';
+import { loadStoredLanguage, resolveLanguage, translate } from '../i18n/index.ts';
+import { LanguageSwitcher } from './LanguageSwitcher.tsx';
 
 /**
  * Presentation av den publika demon. Visas endast på översiktssidan —
@@ -7,6 +9,7 @@ import { isDemoRuntime } from '../utils/standaloneMode.ts';
  * så texten inte upprepas överallt.
  */
 export const DemoIntro: React.FC = () => {
+  const language = resolveLanguage({ stored: loadStoredLanguage() });
   if (!isDemoRuntime()) return null;
   return (
     <section
@@ -16,7 +19,7 @@ export const DemoIntro: React.FC = () => {
     >
       <div>
         <h2 className="text-lg font-bold" style={{ color: 'var(--ds-ink-strong)' }}>
-          Fastighetssystem — demo
+          {translate(language, 'app.name')} — demo
         </h2>
         <p className="text-sm mt-1" style={{ color: 'var(--ds-muted)' }}>
           Local-first verksamhetsstöd för fastighetsförvaltning: register,
@@ -39,20 +42,21 @@ export const DemoIntro: React.FC = () => {
       </div>
       <ol className="list-none p-0 m-0 grid gap-3 sm:grid-cols-3">
         <li className="rounded-xl p-4 text-white" style={{ backgroundColor: '#0b1f3a' }}>
-          <strong>1 · LÄS</strong> — Läs kort om systemet och Hustomten här,
+          <strong>{translate(language, 'demo.read')}</strong> — Läs kort om systemet och Hustomten här,
           så vet du vad du testar.
         </li>
         <li className="rounded-xl p-4 text-white" style={{ backgroundColor: '#0b1f3a' }}>
-          <strong>2 · TESTA</strong> — Skriv en felanmälan med egna ord,
+          <strong>{translate(language, 'demo.test')}</strong> — Skriv en felanmälan med egna ord,
           prioritera internt i triage-kön, granska komponenternas
           underhållsplan och sortera påhittade avtal och ritningar.
         </li>
         <li className="rounded-xl p-4 text-white" style={{ backgroundColor: '#0b1f3a' }}>
-          <strong>3 · BYGG VIDARE</strong> — Hämta koden på GitHub, kör den
+          <strong>{translate(language, 'demo.build')}</strong> — Hämta koden på GitHub, kör den
           lokalt med en startfil för Windows eller Linux och hjälp till att
           förbättra systemet.
         </li>
       </ol>
+      <LanguageSwitcher />
       <details>
         <summary className="text-sm font-semibold cursor-pointer" style={{ color: 'var(--ds-ink-strong)' }}>
           Integritet i demon
