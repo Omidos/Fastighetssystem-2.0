@@ -1,0 +1,106 @@
+# Fastighetssystem
+
+![Fastighetssystem – syntetisk översikt](docs/assets/fastighet-overview-synthetic.svg)
+
+Ett local-first verksamhetsstöd för fastighets- och lokalsamordning: fastigheter
+och lokaler, verksamheter, ärenden, projekt, avtal, nycklar, installationer,
+dokument, ekonomi och uppföljning — i en och samma webbapp.
+
+Systemet levereras som ett tomt appskal utan verksamhetsdata. All data lagras
+lokalt (JSON eller SQLite) hos den som kör systemet, med valbar synk via en
+delad mapp, till exempel OneDrive. Repot innehåller endast generisk kod och
+påhittade exempeldata.
+
+## Funktioner i korthet
+
+- Fastighets- och lokalregister med karta, ritningar och dokument
+- Komponentregister och underhållsplan: byggdelar (tak, fasad, fönster, hiss,
+  ventilation med mera) med installationsår, förväntad livslängd, skick 1–5
+  och schablonkostnad genererar en automatisk 10-årsprognos per fastighet
+  eller för hela beståndet, med förfallna åtgärder först; utbyte/renovering
+  uppdaterar planen och kan bli ett ärende för planerat underhåll
+- Ärendehantering med felanmälan, uppföljning och leverantörsportal
+- Projekt, checklistor, möten och protokoll
+- Avtal, nycklar, passage- och larminventering
+- Ekonomi: budget, inköp och uppföljning
+- Import/export (Excel, PDF, JSON) och lokal dokumenttolkning med OCR
+- Rollbaserad behörighet och GDPR-verktyg för maskning av personuppgifter
+- Offline-stöd och synk mellan flera datorer via delad mapp — samtidiga
+  ändringar av samma post loggas som konflikter med båda värdena bevarade
+  för granskning under Databas & Synk
+
+## Kom igång (utveckling)
+
+Krav: Node.js 20 eller senare.
+
+```bash
+npm install
+ADMIN_PASSWORD='valj-ett-langt-losenord' npm run dev
+```
+
+Öppna sedan http://localhost:3000 och logga in som `admin` med lösenordet du
+satte. Utan `ADMIN_PASSWORD` skapas standardkontona utan lösenord, vilket bara
+ska användas lokalt vid utveckling.
+
+Servern lyssnar som standard bara på den egna datorn (`HOST=127.0.0.1`).
+Sätt `HOST=0.0.0.0` endast medvetet för LAN-åtkomst, helst bakom en betrodd
+reverse proxy med TLS — sätt då även `TRUST_PROXY=true`, annars ignoreras
+`x-forwarded-*`-headers (skydd mot spoofing av cookies/CSRF/rate-limit).
+
+Andra kommandon:
+
+```bash
+npm test          # kör testsviten (vitest)
+npm run lint      # typkontroll (tsc --noEmit)
+npm run build     # bygg webbgränssnittet till dist/
+npm start         # starta servern
+npm run build:standalone  # en enda HTML-fil till dist-standalone/
+npm run build:demo        # publik demo (påhittade data) till dist-demo/
+```
+
+## Demo
+
+Demo-sidan byggs av GitHub Actions (`.github/workflows/demo-pages.yml`) och
+publiceras på GitHub Pages vid push till `main` — aktivera en gång under
+**Settings → Pages → Source: GitHub Actions**. Demot startar direkt med
+påhittade exempeldata, utan inloggning eller server, och sparar ingenting:
+allt lever bara i webbläsarens minne. Lägg aldrig in riktiga data i demot.
+
+## Exempeldata
+
+All data i repot är påhittad. Demoläget i appen och testerna använder fiktiva
+fastigheter, verksamheter och personer (e-postadresser på `example.invalid`).
+Lägg aldrig in riktiga verksamhetsdata, personuppgifter, databaser, backuper
+eller hemligheter i Git.
+
+## Driftlägen
+
+- **Lokal JSON** – en databasfil som appen läser och skriver lokalt.
+- **Lokal SQLite** – portabel drift med dagliga backuper och skrivlås.
+  Se [docs/SQLITE-MIGRERING.md](docs/SQLITE-MIGRERING.md).
+- **Team via delad mapp** – flera datorer synkar via en delad mapp
+  (till exempel OneDrive). Se [distribution/team/README.md](distribution/team/README.md).
+- **Startfil** – det finns exakt en startfil per operativsystem i repots rot:
+  `Starta-Fastighetssystem.bat` (Windows) och `Starta-Fastighetssystem.sh`
+  (Linux). Den väljer automatiskt rätt läge (team, SQLite, OneDrive, lokal
+  källkod eller fristående release) efter filerna bredvid den; kör den med
+  `--help` för alla lägen. Se [distribution/](distribution/README.md).
+
+## Dokumentation
+
+- [Arkitektur- och utvecklarguide](docs/ARKITEKTUR_OCH_UTVECKLARGUIDE.md)
+- [Kvalitetskontroll](docs/KVALITETSKONTROLL.md)
+- [Säkerhet, klassificering och GDPR](docs/SAKERHET_KLASSIFICERING_GDPR.md)
+- [Lathundar](docs/LATHUNDAR.md)
+
+## Bidra
+
+Alla bidrag välkomnas — se [CONTRIBUTING.md](CONTRIBUTING.md). Öppna gärna en
+issue innan större förändringar så att vi kan diskutera upplägget.
+
+## Licens
+
+Ingen licens är vald ännu. Tills vidare gäller upphovsrätten fullt ut; kontakta
+repoägaren om du vill använda koden i egna projekt.
+
+Se [NOTICE.md](NOTICE.md) för tack och inspiration.

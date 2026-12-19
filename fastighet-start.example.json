@@ -1,0 +1,5 @@
+{
+  "dataFile": "./shared-data/fastighet-databas.json",
+  "port": 3000,
+  "openBrowser": true
+}
