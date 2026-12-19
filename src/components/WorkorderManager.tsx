@@ -55,6 +55,11 @@ import {
   TeamsBrandIcon,
 } from '../utils/sideWindowShare.tsx';
 import { isAwaitingInternalPriority } from '../utils/workOrderFlow.ts';
+import {
+  bundlingCandidates,
+  checklistSummaryLines,
+  firstLineStatus,
+} from '../utils/firstLineChecklists.ts';
 import { HustomtenSuggestionPanel } from './HustomtenPanels.tsx';
 import type { AiLearnedState } from '../utils/aiMotor.ts';
 import {
@@ -1145,6 +1150,21 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                   Jobbar nu: {lock.lockedBy}
                 </span>
               )}
+              {firstLineStatus(w.firstLineChecklist) === 'ej-genomford' && (
+                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold border shrink-0 whitespace-nowrap bg-amber-50 border-amber-300 text-amber-800">
+                  Första linjen ej genomförd
+                </span>
+              )}
+              {firstLineStatus(w.firstLineChecklist) === 'akut' && (
+                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold border shrink-0 whitespace-nowrap bg-red-50 border-red-300 text-red-800">
+                  Akut fara — checklista ofullständig
+                </span>
+              )}
+              {firstLineStatus(w.firstLineChecklist) === 'genomford' && (
+                <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold border shrink-0 whitespace-nowrap bg-emerald-50 border-emerald-300 text-emerald-800">
+                  Första linjen genomförd
+                </span>
+              )}
             </div>
             <p className="sm:hidden text-[11px] text-slate-600 truncate">
               {prop?.name || 'Okänd lokal'} · {w.caseNo}
@@ -1687,6 +1707,55 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                   onAddLog(selectedWo.id, activeUserName || 'Lokalsamordnare', txt)
                 }
               />
+
+              {selectedWo.firstLineChecklist && (
+                <div
+                  className="p-4 sm:p-5 space-y-2"
+                  style={{
+                    backgroundColor: 'var(--ds-surface)',
+                    border: '1px solid var(--ds-border)',
+                    borderRadius: 'var(--ds-radius)',
+                    boxShadow: 'var(--ds-shadow)',
+                  }}
+                >
+                  <h2
+                    className="text-xs font-semibold uppercase tracking-wider"
+                    style={{ color: 'var(--ds-muted)' }}
+                  >
+                    Första linjen-checklista
+                  </h2>
+                  <ul className="text-xs space-y-1" style={{ color: 'var(--ds-ink)' }}>
+                    {checklistSummaryLines(selectedWo.firstLineChecklist).map((line, i) => (
+                      <li key={i} className={i === 0 ? 'font-semibold' : ''}>
+                        {line}
+                      </li>
+                    ))}
+                  </ul>
+                  {firstLineStatus(selectedWo.firstLineChecklist) === 'genomford' && (
+                    <p className="text-xs font-medium text-emerald-700">
+                      Första linjen genomförd och felet kvarstår — redo för intern
+                      tilldelning eller leverantör.
+                    </p>
+                  )}
+                  {firstLineStatus(selectedWo.firstLineChecklist) === 'ej-genomford' && (
+                    <p className="text-xs font-medium text-amber-700">
+                      Första linjen ej genomförd — be verksamheten/vaktmästaren göra
+                      grundkontrollerna innan leverantör beställs.
+                    </p>
+                  )}
+                  {(() => {
+                    const bundle = bundlingCandidates(workorders, selectedWo);
+                    return bundle.length > 0 ? (
+                      <p className="text-xs" style={{ color: 'var(--ds-muted)' }}>
+                        Bundling: {bundle.length} öppet ärende
+                        {bundle.length === 1 ? '' : 'n'} till på samma fastighet och
+                        kategori ({bundle.map((b) => b.caseNo).join(', ')}) — ta dem vid
+                        samma leverantörsbesök, en inställelse i stället för flera.
+                      </p>
+                    ) : null;
+                  })()}
+                </div>
+              )}
 
               <HustomtenSuggestionPanel
                 workorder={selectedWo}
@@ -2686,6 +2755,16 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                           {wo.priority === 1 && (
                             <span className="font-semibold" style={{ color: 'var(--ds-danger)' }}>
                               · Akut P1
+                            </span>
+                          )}
+                          {firstLineStatus(wo.firstLineChecklist) === 'ej-genomford' && (
+                            <span className="font-semibold text-amber-700">
+                              · Första linjen ej genomförd
+                            </span>
+                          )}
+                          {firstLineStatus(wo.firstLineChecklist) === 'akut' && (
+                            <span className="font-semibold" style={{ color: 'var(--ds-danger)' }}>
+                              · Akut fara
                             </span>
                           )}
                           {overdueDays > 0 && (

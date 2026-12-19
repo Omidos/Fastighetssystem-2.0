@@ -412,6 +412,7 @@ class FastighetStorageRepository {
       type: data.type || 'Felanmälan',
       ...(data.intakeMode ? { intakeMode: data.intakeMode } : {}),
       ...(data.triageAnswers ? { triageAnswers: data.triageAnswers } : {}),
+      ...(data.firstLineChecklist ? { firstLineChecklist: data.firstLineChecklist } : {}),
       ...(data.orderSpec ? { orderSpec: data.orderSpec } : {}),
       status: autoTo && (!data.status || data.status === 'Ny') ? 'Tilldelad' : data.status || 'Ny',
       ...(autoTo || data.autoAssigned ? { autoAssigned: true } : {}),

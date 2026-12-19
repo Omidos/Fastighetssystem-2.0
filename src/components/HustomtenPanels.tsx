@@ -35,6 +35,7 @@ export function HustomtenSuggestionPanel(props: {
       text: `${wo.title}. ${wo.description}`,
       propertyId: wo.propertyId,
       excludeCaseId: wo.id,
+      firstLineChecklist: wo.firstLineChecklist ?? null,
     }),
     [engine, wo]
   );

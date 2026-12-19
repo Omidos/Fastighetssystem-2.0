@@ -56,6 +56,8 @@ export const GuidedFaultReportView: React.FC<GuidedFaultReportViewProps> = ({
       reporterName: payload.values.namn.trim(),
       reporterContact: payload.reporterContact,
       source: 'Beställa, felanmäla',
+      firstLineChecklist: payload.firstLineChecklist,
+      internallyPrioritized: false,
       orderSpec: firstImage
         ? { photoDataUrl: firstImage.dataUrl, photoName: firstImage.fileName }
         : undefined,

@@ -23,6 +23,10 @@
  */
 import { FAULT_CATEGORIES } from './fastighetDomain.ts';
 import type { PropertyComponent, PropertyComponentKind } from '../types/index.ts';
+import {
+  checklistSignals,
+  type FirstLineChecklistRecord,
+} from './firstLineChecklists.ts';
 
 export const AI_MOTOR_NAME = 'Hustomten';
 export const AI_STATE_VERSION = 1;
@@ -341,6 +345,8 @@ export class Hustomten {
     propertyId?: string;
     components?: PropertyComponent[];
     excludeCaseId?: string;
+    /** Första-linjen-checklista från felanmälan — fakta före gissning. */
+    firstLineChecklist?: FirstLineChecklistRecord | null;
   }): AiSuggestion {
     const tokens = tokenizeSwedish(input.text);
     const categories = [...FAULT_CATEGORIES] as string[];
@@ -412,6 +418,10 @@ export class Hustomten {
         rules.push(`Brådskesignal: ${u.label}`);
       }
     }
+    // Första-linjen-checklista: svaren väger tyngre än fritextgissningar.
+    const flSignals = checklistSignals(input.firstLineChecklist);
+    if (flSignals.urgency > 0) urgency = Math.max(urgency, flSignals.urgency);
+    rules.push(...flSignals.rules);
     const componentKind = lexComponent ?? CATEGORY_COMPONENT[category] ?? null;
     let componentBoost = 0;
     if (componentKind && input.components?.length) {

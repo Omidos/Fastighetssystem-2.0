@@ -1377,6 +1377,7 @@ class MemoryBundleDriver {
       type: data.type || 'Felanmälan',
       intakeMode: data.intakeMode || 'felanmalan',
       triageAnswers: data.triageAnswers,
+      firstLineChecklist: data.firstLineChecklist,
       orderSpec: data.orderSpec,
       status: autoTo && (!data.status || data.status === 'Ny') ? 'Tilldelad' : data.status || 'Ny',
       ...(autoTo || data.autoAssigned ? { autoAssigned: true } : {}),

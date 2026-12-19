@@ -26,6 +26,15 @@ import type { Occupancy, Property, WorkOrder } from '../types/index.ts';
 import { occupancyCostCenters, propertyCostCenters } from '../utils/lokalModel.ts';
 import { compressImageForUpload } from '../utils/imageCompress.ts';
 import { SYSTEM_TODAY } from '../utils/formatters.ts';
+import {
+  buildChecklistRecord,
+  checklistSummaryLines,
+  isChecklistComplete,
+  resolveChecklistTemplate,
+  templatesForCategory,
+  type FirstLineAnswer,
+  type FirstLineChecklistRecord,
+} from '../utils/firstLineChecklists.ts';
 
 /**
  * Exempelkommunens officiella logotyp i högupplöst SVG
@@ -230,6 +239,7 @@ export interface ExempelFaultSubmissionPayload {
   description: string;
   reporterContact: string;
   attachments: ExempelFaultAttachment[];
+  firstLineChecklist?: FirstLineChecklistRecord;
 }
 
 export interface FaultReportFormProps {
@@ -418,6 +428,11 @@ export const FaultReportForm: React.FC<FaultReportFormProps> = ({
   const [createdWorkOrder, setCreatedWorkOrder] = useState<WorkOrder | null>(null);
   const [referenceNumber, setReferenceNumber] = useState('');
   const [attachedFiles, setAttachedFiles] = useState<AttachedFileItem[]>([]);
+  const [checklistAnswers, setChecklistAnswers] = useState<
+    Record<string, FirstLineAnswer | undefined>
+  >({});
+  const [checklistTemplateId, setChecklistTemplateId] = useState<string>('');
+  const [acuteDanger, setAcuteDanger] = useState(false);
   const [isAdressFocused, setIsAdressFocused] = useState(false);
 
   const activeOccupancies = useMemo(
@@ -567,6 +582,19 @@ export const FaultReportForm: React.FC<FaultReportFormProps> = ({
     return { property, occupancy };
   }, [formData.adress, formData.verksamhet, combinedRecords, properties, activeOccupancies]);
 
+  // Första-linjen-checklista utifrån felkategori + beskrivning
+  const checklistCandidates = useMemo(
+    () => templatesForCategory(formData.felkategori),
+    [formData.felkategori]
+  );
+  const checklistTemplate = useMemo(() => {
+    const override = checklistCandidates.find((t) => t.id === checklistTemplateId);
+    return override ?? resolveChecklistTemplate(formData.felkategori, formData.beskrivning);
+  }, [checklistCandidates, checklistTemplateId, formData.felkategori, formData.beskrivning]);
+  const checklistComplete = checklistTemplate
+    ? isChecklistComplete(checklistTemplate, checklistAnswers)
+    : true;
+
   // Bygg kostnadsställelista: riktiga KSTL från vald lokal/verksamhet + Exempelkommunens standardalternativ + eget
   const kostnadsstalleOptions = useMemo(() => {
     const out: Array<{ value: string; label: string }> = [{ value: '-', label: '-' }];
@@ -710,6 +738,10 @@ export const FaultReportForm: React.FC<FaultReportFormProps> = ({
     e.preventDefault();
     setSubmitError(null);
     const validationErrors = validateExempelFaultForm(formData);
+    if (checklistTemplate && !acuteDanger && !checklistComplete) {
+      validationErrors.checklist =
+        'Besvara checklistan för första linjen — eller välj ”Akut fara — skicka direkt” om det är fara för person eller egendom.';
+    }
     setErrors(validationErrors);
 
     if (Object.keys(validationErrors).length > 0) {
@@ -752,7 +784,17 @@ export const FaultReportForm: React.FC<FaultReportFormProps> = ({
         : '',
     ].filter(Boolean);
 
-    const fullDescription = `${formData.beskrivning.trim()}\n\n---\n${metaLines.join('\n')}`;
+    const firstLineChecklist = checklistTemplate
+      ? buildChecklistRecord(
+          checklistTemplate,
+          Object.fromEntries(
+            Object.entries(checklistAnswers).filter(([, v]) => Boolean(v))
+          ) as Record<string, FirstLineAnswer>,
+          acuteDanger
+        )
+      : undefined;
+    const checklistLines = firstLineChecklist ? checklistSummaryLines(firstLineChecklist) : [];
+    const fullDescription = `${formData.beskrivning.trim()}\n\n---\n${[...metaLines, ...checklistLines].join('\n')}`;
     const reporterContact = [formData.epost.trim(), formData.telefonnr.trim()]
       .filter(Boolean)
       .join(' · ');
@@ -768,6 +810,7 @@ export const FaultReportForm: React.FC<FaultReportFormProps> = ({
         title,
         description: fullDescription,
         reporterContact,
+        firstLineChecklist,
         attachments: attachedFiles.map((f) => ({
           fileName: f.fileName,
           mimeType: f.mimeType,
@@ -1921,6 +1964,119 @@ export const FaultReportForm: React.FC<FaultReportFormProps> = ({
                     )}
                   </div>
                 </div>
+
+
+                {/* Första-linjen-checklista */}
+                {checklistTemplate && (
+                  <div
+                    id="checklist"
+                    className="rounded-xl border border-[#CBE5D6] bg-[#F5FAF7] p-4 sm:p-5 space-y-4"
+                  >
+                    <div>
+                      <h3 className="text-sm font-bold text-[#1E4631]">
+                        Första linjen — {checklistTemplate.title}
+                      </h3>
+                      <p className="mt-1 text-xs text-[#475569]">
+                        Svara på de säkra grundkontrollerna innan du skickar. Det hjälper
+                        personalen att tilldela rätt direkt och undvika onödiga
+                        leverantörsbesök. Prioritet sätts alltid internt av personal.
+                      </p>
+                      <p className="mt-1 text-xs font-medium text-[#92400E]">
+                        {checklistTemplate.safetyNote}
+                      </p>
+                    </div>
+
+                    {checklistCandidates.length > 1 && (
+                      <div className="flex flex-wrap gap-2" role="group" aria-label="Välj checklista">
+                        {checklistCandidates.map((t) => (
+                          <button
+                            key={t.id}
+                            type="button"
+                            aria-pressed={checklistTemplate.id === t.id}
+                            onClick={() => setChecklistTemplateId(t.id)}
+                            className={`px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                              checklistTemplate.id === t.id
+                                ? 'bg-[#00703C] text-white border-[#00703C]'
+                                : 'bg-white text-[#334155] border-[#CBD5E1] hover:border-[#00703C]/50'
+                            }`}
+                          >
+                            {t.title}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    <ol className="space-y-3">
+                      {checklistTemplate.questions.map((q, idx) => (
+                        <li key={q.id} className="bg-white rounded-lg border border-[#E2E8F0] p-3">
+                          <p className="text-sm font-medium text-[#334155]">
+                            {idx + 1}. {q.text}{' '}
+                            <span className="text-[#D3222A] font-bold" aria-hidden="true">*</span>
+                          </p>
+                          {q.hint && <p className="mt-0.5 text-xs text-[#64748B]">{q.hint}</p>}
+                          <div
+                            className="mt-2 flex flex-wrap gap-2"
+                            role="radiogroup"
+                            aria-label={q.text}
+                          >
+                            {(
+                              [
+                                ['ja', 'Ja'],
+                                ['nej', 'Nej'],
+                                ['ej-aktuellt', 'Ej aktuellt'],
+                              ] as Array<[FirstLineAnswer, string]>
+                            ).map(([value, label]) => (
+                              <button
+                                key={value}
+                                type="button"
+                                role="radio"
+                                aria-checked={checklistAnswers[q.id] === value}
+                                onClick={() =>
+                                  setChecklistAnswers((prev) => ({ ...prev, [q.id]: value }))
+                                }
+                                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-colors cursor-pointer ${
+                                  checklistAnswers[q.id] === value
+                                    ? 'bg-[#00703C] text-white border-[#00703C]'
+                                    : 'bg-[#F5F7F6] text-[#334155] border-[#CBD5E1] hover:border-[#00703C]/50'
+                                }`}
+                              >
+                                {label}
+                              </button>
+                            ))}
+                          </div>
+                        </li>
+                      ))}
+                    </ol>
+
+                    <label className="flex items-start gap-2.5 bg-[#FEF2F2] border border-[#FECACA] rounded-lg p-3 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={acuteDanger}
+                        onChange={(e) => setAcuteDanger(e.target.checked)}
+                        className="mt-0.5 h-4 w-4 accent-[#D3222A]"
+                      />
+                      <span className="text-sm font-semibold text-[#991B1B]">
+                        Akut fara — skicka direkt
+                        <span className="block text-xs font-normal text-[#7F1D1D]">
+                          Vid fara för person eller egendom: hoppa över checklistan.
+                          Ärendet flaggas som akut för intern prioritering. Ring 112 vid
+                          omedelbar fara.
+                        </span>
+                      </span>
+                    </label>
+
+                    {errors.checklist && (
+                      <p className="text-xs font-medium text-[#D3222A]" role="alert">
+                        {errors.checklist}
+                      </p>
+                    )}
+                    {!acuteDanger && checklistComplete && (
+                      <p className="text-xs font-medium text-[#00703C]">
+                        Checklistan är genomförd — ärendet kan tilldelas direkt.
+                      </p>
+                    )}
+                  </div>
+                )}
 
                 {/* Ta bild eller bifoga dokument */}
                 <div className="pt-2 border-t border-[#E2E8F0]">

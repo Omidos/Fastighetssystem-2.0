@@ -24,6 +24,13 @@ påhittade exempeldata.
   kundärenden hamnar i en triage-kö tills de prioriterats. Statusflödet är
   enkelt (Mottagen → Tilldelad → Pågår → Klart) med mjuka riktvärden för
   handläggningstid, inte strikt SLA
+- **Första-linjen-checklistor** i felanmälan: guidade grundkontroller per
+  kategori (dörr/passage, larm, hiss, ventilation/värme, vatten/läckage,
+  el) med ja/nej/ej-aktuellt, tydlig säkerhetsgräns och ”akut fara —
+  skicka direkt”. Svaren följer ärendet till triage (badge för genomförd/
+  ej genomförd), matar Hustomtens interna prioriteringsförslag och ger
+  bundlingstips för samma fastighet och kategori — så onödiga
+  leverantörsbesök undviks
 - Projekt, checklistor, möten och protokoll
 - Avtal, nycklar, passage- och larminventering
 - Ekonomi: budget, inköp och uppföljning

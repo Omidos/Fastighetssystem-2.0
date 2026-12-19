@@ -1,4 +1,7 @@
-export type ProjectStatus = 
+import type { FirstLineChecklistRecord } from '../utils/firstLineChecklists.ts';
+export type { FirstLineChecklistRecord };
+
+export type ProjectStatus =
   | 'Planering' 
   | 'Projektering' 
   | 'Upphandling' 
@@ -603,6 +606,8 @@ export interface WorkOrder {
   type: WorkOrderType;
   intakeMode?: WorkOrderIntakeMode;
   triageAnswers?: Record<string, string>;
+  /** Första-linjen-checklista från felanmälan (svar ja/nej/ej-aktuellt). */
+  firstLineChecklist?: FirstLineChecklistRecord;
   orderSpec?: Record<string, unknown>;
   status: WorkOrderStatus;
   costResponsibility: CostResponsibility;

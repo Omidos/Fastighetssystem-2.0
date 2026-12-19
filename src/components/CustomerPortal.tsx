@@ -109,6 +109,7 @@ export const CustomerPortal: React.FC<CustomerPortalProps> = ({
       floor: payload.values.vaningsplan,
       room: payload.values.lokalRumsnr.trim(),
       intakeMode: 'felanmalan',
+      firstLineChecklist: payload.firstLineChecklist,
       kstl: payload.resolvedKostnadsstalle || undefined,
       occupancyId: payload.occupancyId,
       reporterName: payload.values.namn.trim(),

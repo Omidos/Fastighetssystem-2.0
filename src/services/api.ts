@@ -1962,6 +1962,7 @@ export const api = {
     // Prioritet ingår medvetet inte: den sätts internt av personal.
     intakeMode?: WorkOrder['intakeMode'];
     triageAnswers?: Record<string, 'yes' | 'no'>;
+    firstLineChecklist?: WorkOrder['firstLineChecklist'];
     orderSpec?: WorkOrder['orderSpec'];
     kstl?: string;
     occupancyId?: string;

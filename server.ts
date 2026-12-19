@@ -3296,6 +3296,7 @@ async function startServer() {
       floor,
       intakeMode,
       triageAnswers,
+      firstLineChecklist,
       orderSpec,
       kstl,
       customKstlReason,
@@ -3351,6 +3352,10 @@ async function startServer() {
       type: intakeMode === 'bestallning' ? 'Anpassning' : 'Felanmälan',
       intakeMode: intakeMode || 'felanmalan',
       triageAnswers: triageAnswers && typeof triageAnswers === 'object' ? triageAnswers : undefined,
+      firstLineChecklist:
+        firstLineChecklist && typeof firstLineChecklist === 'object' && typeof firstLineChecklist.templateId === 'string'
+          ? firstLineChecklist
+          : undefined,
       orderSpec: orderSpec && typeof orderSpec === 'object' ? orderSpec : undefined,
       costResponsibility,
       costSek: Number(costSek) || 0,
