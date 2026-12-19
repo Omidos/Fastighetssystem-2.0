@@ -1,4 +1,4 @@
-import { buildProjectChecklist } from './projectModule.ts';
+import { buildProjectChecklist, buildRelocationChecklist } from './projectModule.ts';
 import {
   AppNotification,
   BoundaryParty,
@@ -1817,6 +1817,93 @@ export function buildDemoBundle(): import('../types/index.ts').BackupBundle {
     progressPercent: 10,
     milestones: [],
     checklists: [buildProjectChecklist()],
+    createdAt: now,
+    updatedAt: now,
+  });
+
+  const flyttChecklist = buildRelocationChecklist('flytt');
+  // Demo: behov, beslut, projektering och bygg klara — IT/passage får komma in.
+  flyttChecklist.items.forEach((item) => {
+    if (['Behovsanalys', 'Beslut/godkännande', 'Projektering', 'Bygg/ombyggnad', 'El'].includes(item.phase || '')) {
+      item.done = true;
+      item.status = 'klar';
+      item.doneBy = 'Lokalsamordnare';
+      item.doneAt = now;
+    }
+    if (item.phase === 'Passage') item.supplierName = 'Exempel Passage AB';
+    if (item.phase === 'Larm') item.supplierName = 'Demo El & Larm AB';
+    if (item.phase === 'IT/nätverk') item.supplierName = 'Exempel IT AB';
+  });
+  projects.push({
+    id: 'demo-prj-5',
+    propertyId: 'demo-prop-2',
+    projectNumber: 'PRJ-2026-05',
+    name: 'Flytt av verksamhet till nya lokaler (demo)',
+    description: 'Påhittat exempel: verksamhet flyttar, många roller och leverantörer. IT och passage först när bygget är klart. Sena ändringar syns i ändringsloggen.',
+    needsAnalysis: 'Passage på ingång och dörrar i avdelningen, larm och porttelefon enligt godkänd behovsanalys.',
+    verksamhetspaverkan: 'Verksamheten pågår dygnet runt; flytt planeras med täta avstämningar.',
+    needsAnalysisDetail: {
+      passageDoors: 5,
+      entranceSolution: 'porttelefon',
+      alarmZones: '2 sektioner, detektorer i korridor och entré (exempel)',
+      accessRights: 'Personal tagg till avdelning, besökare via porttelefon (exempel)',
+      operatingHours: 'Dygnet runt',
+      securityRequirements: 'Dörr får aldrig stå öppen; larmcentral ansluten',
+      itNeeds: 'Wi-Fi i hela lokalen, 12 nätverksuttag (exempel)',
+      approvedByName: 'Exempel Enhetschef',
+      approvedByRole: 'Enhetschef (påhittad)',
+      approvedAt: addDaysIso(today, -30),
+    },
+    changeLog: [
+      {
+        id: 'chg-demo-1',
+        description: 'Passage utökas: först ingång + 2 dörrar i avdelningen, nu 5 dörrar totalt (exempel).',
+        decidedBy: 'Exempel Enhetschef',
+        date: addDaysIso(today, -18),
+        costSek: 48000,
+        delayDays: 5,
+        affectedPhases: ['Passage', 'Projektering'],
+        status: 'godkänd',
+        afterNeedsApproval: true,
+      },
+      {
+        id: 'chg-demo-2',
+        description: 'Larm tillkommer halvvägs i projektet — sektioner och detektorer läggs till (exempel).',
+        decidedBy: 'Chef (exempel)',
+        date: addDaysIso(today, -9),
+        costSek: 65000,
+        delayDays: 7,
+        affectedPhases: ['Larm', 'El'],
+        status: 'godkänd',
+        afterNeedsApproval: true,
+      },
+      {
+        id: 'chg-demo-3',
+        description: 'Porttelefon vid ingången i stället för bara tagg, beslutat när det mesta var klart (exempel).',
+        decidedBy: 'Exempel Enhetschef',
+        date: addDaysIso(today, -2),
+        costSek: 32000,
+        delayDays: 4,
+        affectedPhases: ['Porttelefon', 'Passage'],
+        status: 'godkänd',
+        afterNeedsApproval: true,
+      },
+    ],
+    supplierBids: [
+      { id: 'bid-3', supplierName: 'Exempel Passage AB', amountSek: 210000, priceListRef: 'Prislista 2026 (exempel)', agreementRef: 'Ramavtal exempel', chosen: true },
+      { id: 'bid-4', supplierName: 'Demo El & Larm AB', amountSek: 145000, priceListRef: 'Prislista 2026 (exempel)', chosen: true },
+    ],
+    projectLeader: 'Lokalsamordnare',
+    projectLeaderEmail: 'samordnare@example.invalid',
+    projectType: 'Flytt av verksamhet',
+    status: 'Genomförande',
+    budgetTotalSek: 850000,
+    spentTotalSek: 520000,
+    startDate: addDaysIso(today, -45),
+    endDate: addDaysIso(today, 30),
+    progressPercent: 55,
+    milestones: [],
+    checklists: [flyttChecklist],
     createdAt: now,
     updatedAt: now,
   });

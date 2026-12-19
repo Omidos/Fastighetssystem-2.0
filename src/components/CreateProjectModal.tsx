@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Property, Project, ProjectType, ProjectTemplate } from '../types/index.ts';
 import { Plus, X } from 'lucide-react';
 import { clearFormDraft, loadFormDraft, saveFormDraft } from '../utils/formDrafts.ts';
-import { buildProjectChecklist } from '../utils/projectModule.ts';
+import { buildChecklistForProjectType, isRelocationType } from '../utils/projectModule.ts';
 
 const PROJECT_DRAFT_SCOPE = 'project-create';
 const PROJECT_DRAFT_ID = 'new';
@@ -221,7 +221,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
         supplierBids: supplierName.trim()
           ? [{ id: crypto.randomUUID(), supplierName: supplierName.trim() }]
           : undefined,
-        checklists: withChecklist ? [buildProjectChecklist()] : undefined,
+        checklists: withChecklist ? [buildChecklistForProjectType(projectType)] : undefined,
       });
       clearFormDraft(PROJECT_DRAFT_SCOPE, PROJECT_DRAFT_ID);
       onClose();
@@ -339,7 +339,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
               </div>}
               <label className="block">Projekttyp
                 <select value={projectType} onChange={(e) => setProjectType(e.target.value as ProjectType)} className="ds-input mt-1">
-                  {['Lokalanpassning', 'Underhåll & OVK', 'Nybyggnation', 'SBA & Brandskydd', 'Energieffektivisering', 'Tillgänglighet & Vårdmiljö', 'Passage & Larm', 'Dörrautomatik', 'Komponentbyte'].map(t => <option key={t}>{t}</option>)}
+                  {['Lokalanpassning', 'Underhåll & OVK', 'Nybyggnation', 'SBA & Brandskydd', 'Energieffektivisering', 'Tillgänglighet & Vårdmiljö', 'Passage & Larm', 'Dörrautomatik', 'Komponentbyte', 'Flytt av verksamhet', 'Ny verksamhet/fastighet (start)'].map(t => <option key={t}>{t}</option>)}
                 </select>
               </label>
               <label className="block">Projektnummer<input value={projectNumber} onChange={(e) => setProjectNumber(e.target.value)} placeholder="Skapas automatiskt" className="ds-input mt-1" /></label>
@@ -364,7 +364,9 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
               <label className="block sm:col-span-2">Leverantör (valfritt)<input value={supplierName} onChange={(e) => setSupplierName(e.target.value)} placeholder="Kan läggas till senare med anbud och avtal" className="ds-input mt-1" /></label>
               <label className="flex items-center gap-2 sm:col-span-2">
                 <input type="checkbox" checked={withChecklist} onChange={(e) => setWithChecklist(e.target.checked)} />
-                Skapa färdig projektchecklista (behov till uppföljning)
+                {isRelocationType(projectType)
+                  ? 'Skapa flytt-/startchecklista med beroenden (IT och passage först när bygget är klart)'
+                  : 'Skapa färdig projektchecklista (behov till uppföljning)'}
               </label>
             </div>
           </details>

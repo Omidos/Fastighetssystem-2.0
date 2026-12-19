@@ -13,7 +13,7 @@
 import { Hustomten, mulberry32, simulateCases, tokenizeSwedish } from './aiMotor.ts';
 import type { AiCase, AiLearnedState, AiSuggestion } from './aiMotor.ts';
 import type { Project, Property, PropertyComponent, WorkOrder } from '../types/index.ts';
-import { warrantyStatus } from './projectModule.ts';
+import { changeLogSummary, warrantyStatus } from './projectModule.ts';
 
 // ---------------------------------------------------------------------------
 // Händelsebuss: modulerna matar kärnan
@@ -613,6 +613,15 @@ export function buildInsights(input: {
         title: `Garanti: ${project.name}`,
         detail: `${w.label}. Kontrollera fel inom garanti innan nya ärenden betalas.`,
         severity: w.state === 'utgången' ? 'info' : 'varning', score: 75,
+      });
+    }
+    const changes = changeLogSummary(project);
+    if (changes.lateChanges) {
+      out.push({
+        id: `late-changes-${project.id}`, module: 'Projekt',
+        title: `Sena ändringar: ${project.name}`,
+        detail: `${changes.afterNeedsApproval} godkända ändringar efter godkänd behovsanalys, totalt ${changes.totalCostSek.toLocaleString('sv-SE')} kr och ${changes.totalDelayDays} dagars försening. Täta avstämningar och beslut i ändringsloggen håller ordningen.`,
+        severity: 'varning', score: 70,
       });
     }
   }

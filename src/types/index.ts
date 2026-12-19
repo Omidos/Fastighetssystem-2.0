@@ -18,7 +18,9 @@ export type ProjectType =
   | 'Tillgänglighet & Vårdmiljö'
   | 'Passage & Larm'
   | 'Dörrautomatik'
-  | 'Komponentbyte';
+  | 'Komponentbyte'
+  | 'Flytt av verksamhet'
+  | 'Ny verksamhet/fastighet (start)';
 
 export type TaskStatus = 'Att göra' | 'Pågående' | 'Granskning' | 'Klart';
 export type TaskPriority = 'Låg' | 'Medium' | 'Hög' | 'Kritisk';
@@ -905,6 +907,12 @@ export interface ProjectChecklistItem {
   phase?: string;
   responsible?: string;
   dueDate?: string;
+  /** Status utöver done: ej påbörjad, pågår eller klar. */
+  status?: 'ej påbörjad' | 'pågår' | 'klar';
+  /** Fas som måste vara klar innan punkten får påbörjas/markeras klar. */
+  dependsOnPhase?: string;
+  /** Loggad anledning om beroendet kördes över (finns även i ändringsloggen). */
+  overrideReason?: string;
 }
 
 export interface ProjectChecklist {
@@ -953,6 +961,36 @@ export interface ProjectSupplierNote {
   note?: string;
 }
 
+/** Guidad behovsanalys inför flytt/start — godkänns av verksamheten. */
+export interface ProjectNeedsAnalysis {
+  passageDoors?: number;
+  entranceSolution?: 'tagg' | 'porttelefon' | 'båda' | '';
+  alarmZones?: string;
+  accessRights?: string;
+  operatingHours?: string;
+  securityRequirements?: string;
+  itNeeds?: string;
+  approvedByName?: string;
+  approvedByRole?: string;
+  approvedAt?: string;
+}
+
+/** Ändringslogg: sena ändringar blir synliga, beslutade och kostnadssatta. */
+export interface ProjectChangeEntry {
+  id: string;
+  description: string;
+  decidedBy: string;
+  date: string;
+  costSek?: number;
+  delayDays?: number;
+  affectedPhases?: string[];
+  status: 'förslag' | 'godkänd' | 'avslagen';
+  /** True om ändringen kom efter godkänd behovsanalys. */
+  afterNeedsApproval?: boolean;
+  /** True om posten skapades av ett beroende-override. */
+  dependencyOverride?: boolean;
+}
+
 export interface Project {
   id: string;
   propertyId: string;
@@ -967,6 +1005,8 @@ export interface Project {
   warrantyEndDate?: string;
   serviceAgreementRef?: string;
   followUp?: { supplierNotes?: ProjectSupplierNote[]; realityNote?: string };
+  needsAnalysisDetail?: ProjectNeedsAnalysis;
+  changeLog?: ProjectChangeEntry[];
   projectNumber: string; // t.ex. "PRJ-2026-04"
   diaryNumber?: string; // t.ex. "HVO-2026-7895"
   name: string;

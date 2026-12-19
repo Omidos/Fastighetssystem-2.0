@@ -6,6 +6,7 @@ import {
   ProjectTemplate,
 } from '../types/index.ts';
 import { instantiateTemplateChecklists } from '../utils/projectTemplates.ts';
+import { blockedItems, evaluateItemAction } from '../utils/projectModule.ts';
 import {
   CheckCircle2,
   Circle,
@@ -44,6 +45,8 @@ export const ProjectChecklistsTab: React.FC<ProjectChecklistsTabProps> = ({
   const [customLines, setCustomLines] = useState('');
   const [newItemDrafts, setNewItemDrafts] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+  const [overrideDraft, setOverrideDraft] = useState<{ checklistId: string; itemId: string; action: 'start' | 'done'; reason: string } | null>(null);
+  const [blockMessage, setBlockMessage] = useState('');
 
   const persistChecklists = async (next: ProjectChecklist[]) => {
     setSaving(true);
@@ -93,27 +96,76 @@ export const ProjectChecklistsTab: React.FC<ProjectChecklistsTabProps> = ({
     setShowCustomForm(false);
   };
 
+  const applyItemAction = async (
+    checklistId: string,
+    itemId: string,
+    action: 'start' | 'done',
+    overrideReason?: string
+  ) => {
+    const cl = checklists.find((c) => c.id === checklistId);
+    if (!cl) return;
+    const result = evaluateItemAction(cl.items, itemId, action, {
+      overrideReason,
+      decidedBy: activeUserName,
+    });
+    if (!result.ok || !result.items) {
+      setBlockMessage(result.reason || 'Punkten är blockerad av ett beroende.');
+      setOverrideDraft({ checklistId, itemId, action, reason: '' });
+      return;
+    }
+    setBlockMessage('');
+    setOverrideDraft(null);
+    const now = new Date().toISOString();
+    const next = checklists.map((c) =>
+      c.id !== checklistId
+        ? c
+        : {
+            ...c,
+            updatedAt: now,
+            items: result.items!.map((it) =>
+              it.id === itemId && action === 'done'
+                ? { ...it, doneAt: now, doneBy: activeUserName }
+                : it
+            ),
+          }
+    );
+    setSaving(true);
+    try {
+      await onUpdateProject(
+        result.changeEntry
+          ? { checklists: next, changeLog: [...(project.changeLog || []), result.changeEntry] }
+          : { checklists: next }
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleToggleItem = async (checklistId: string, itemId: string) => {
     if (!canEdit) return;
-    const now = new Date().toISOString();
-    const next = checklists.map((cl) => {
-      if (cl.id !== checklistId) return cl;
-      return {
-        ...cl,
-        updatedAt: now,
-        items: cl.items.map((it) => {
-          if (it.id !== itemId) return it;
-          const nextDone = !it.done;
-          return {
-            ...it,
-            done: nextDone,
-            doneAt: nextDone ? now : null,
-            doneBy: nextDone ? activeUserName : null,
-          };
-        }),
-      };
-    });
-    await persistChecklists(next);
+    const item = checklists.find((c) => c.id === checklistId)?.items.find((i) => i.id === itemId);
+    if (!item) return;
+    if (item.done) {
+      // Ångra klarmarkering är alltid tillåtet.
+      const now = new Date().toISOString();
+      await persistChecklists(
+        checklists.map((cl) =>
+          cl.id !== checklistId
+            ? cl
+            : {
+                ...cl,
+                updatedAt: now,
+                items: cl.items.map((it) =>
+                  it.id === itemId
+                    ? { ...it, done: false, status: 'ej påbörjad' as const, doneAt: null, doneBy: null }
+                    : it
+                ),
+              }
+        )
+      );
+      return;
+    }
+    await applyItemAction(checklistId, itemId, 'done');
   };
 
   const handleAddItem = async (checklistId: string) => {
@@ -274,6 +326,7 @@ export const ProjectChecklistsTab: React.FC<ProjectChecklistsTabProps> = ({
             const total = cl.items.length;
             const doneCount = cl.items.filter((i) => i.done).length;
             const pct = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+            const blockedById = new Map(blockedItems(cl.items).map((b) => [b.item.id, b]));
             return (
               <div key={cl.id} className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-2xs">
                 <div className="px-4 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/60">
@@ -339,8 +392,36 @@ export const ProjectChecklistsTab: React.FC<ProjectChecklistsTabProps> = ({
                               {item.doneAt ? ` · ${item.doneAt.slice(0, 10)}` : ''}
                             </p>
                           )}
+                          {(item.phase || item.responsible || item.supplierName || item.dueDate || item.status === 'pågår') && (
+                            <p className="text-[11px] text-slate-500 mt-0.5">
+                              {[item.phase, item.responsible ? `Ansvarig: ${item.responsible}` : '', item.supplierName ? `Leverantör: ${item.supplierName}` : '', item.dueDate ? `Planerat: ${item.dueDate}` : '', item.status === 'pågår' && !item.done ? 'Pågår' : '']
+                                .filter(Boolean)
+                                .join(' · ')}
+                            </p>
+                          )}
+                          {blockedById.has(item.id) && (
+                            <p className="text-[11px] font-semibold text-amber-700 mt-0.5" role="status">
+                              {blockedById.get(item.id)?.reason}
+                            </p>
+                          )}
+                          {item.overrideReason && (
+                            <p className="text-[11px] text-amber-700 mt-0.5">
+                              Beroende överkört: {item.overrideReason} (loggat i ändringsloggen)
+                            </p>
+                          )}
                         </div>
                       </button>
+
+                      {canEdit && !item.done && item.status !== 'pågår' && item.dependsOnPhase && (
+                        <button
+                          type="button"
+                          disabled={saving}
+                          onClick={() => applyItemAction(cl.id, item.id, 'start')}
+                          className="px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer shrink-0 disabled:opacity-50"
+                        >
+                          Påbörja
+                        </button>
+                      )}
 
                       {canEdit && (
                         <PurgeOnly><button
@@ -356,6 +437,38 @@ export const ProjectChecklistsTab: React.FC<ProjectChecklistsTabProps> = ({
                     </div>
                   ))}
                 </div>
+
+                {overrideDraft && overrideDraft.checklistId === cl.id && (
+                  <form
+                    className="px-4 py-3 bg-amber-50 border-t border-amber-200 space-y-2"
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      if (!overrideDraft.reason.trim()) return;
+                      void applyItemAction(cl.id, overrideDraft.itemId, overrideDraft.action, overrideDraft.reason);
+                    }}
+                  >
+                    <p className="text-xs font-semibold text-amber-900" role="alert">{blockMessage}</p>
+                    <label className="block text-xs font-medium text-amber-900">
+                      Anledning till att köra över beroendet (loggas i ändringsloggen)
+                      <input
+                        type="text"
+                        required
+                        value={overrideDraft.reason}
+                        onChange={(e) => setOverrideDraft({ ...overrideDraft, reason: e.target.value })}
+                        placeholder="T.ex. Bygget klart i praktiken, avstämt med byggledaren"
+                        className="mt-1 w-full px-3 py-1.5 bg-white border border-amber-300 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                      />
+                    </label>
+                    <div className="flex gap-2">
+                      <button type="submit" disabled={saving || !overrideDraft.reason.trim()} className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-700 hover:bg-amber-800 text-white cursor-pointer disabled:opacity-50">
+                        Kör över och logga
+                      </button>
+                      <button type="button" onClick={() => { setOverrideDraft(null); setBlockMessage(''); }} className="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white cursor-pointer">
+                        Avbryt
+                      </button>
+                    </div>
+                  </form>
+                )}
 
                 {canEdit && (
                   <div className="px-4 py-2.5 bg-slate-50/60 border-t border-slate-100 flex items-center gap-2">

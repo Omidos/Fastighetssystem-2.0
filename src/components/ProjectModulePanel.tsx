@@ -1,10 +1,16 @@
 import React, { useMemo, useState } from 'react';
-import type { Project, Property, WorkOrder } from '../types/index.ts';
+import type { Project, ProjectChangeEntry, ProjectNeedsAnalysis, Property, WorkOrder } from '../types/index.ts';
 import { formatSEK } from '../utils/formatters.ts';
 import {
-  buildProjectChecklist,
+  blockedItems,
+  buildChecklistForProjectType,
+  changeLogSummary,
   checklistProgress,
   costOfDoingNothing,
+  isRelocationType,
+  needsAnalysisApproved,
+  needsAnalysisComplete,
+  needsChangeRequiresLog,
   rankProjectProperties,
   suggestEtapp,
   supplierFollowUpSummary,
@@ -26,6 +32,9 @@ export const ProjectModulePanel: React.FC<{
 }> = ({ project, properties = [], workorders = [], canEdit = true, onUpdateProject, onSwitchTab }) => {
   const [showDetails, setShowDetails] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [needsDraft, setNeedsDraft] = useState<ProjectNeedsAnalysis>(project.needsAnalysisDetail || {});
+  const [changeDraft, setChangeDraft] = useState({ description: '', decidedBy: '', costSek: '', delayDays: '', affectedPhases: '', status: 'godkänd' as ProjectChangeEntry['status'] });
+  const [panelMessage, setPanelMessage] = useState('');
   const propertyIds = useMemo(
     () => [...new Set([project.propertyId, ...(project.propertyIds || [])].filter(Boolean))],
     [project.propertyId, project.propertyIds]
@@ -50,12 +59,79 @@ export const ProjectModulePanel: React.FC<{
   const suppliers = supplierFollowUpSummary(project);
   const nameOf = (id: string) => properties.find((p) => p.id === id)?.name || id;
   const hasChecklist = progress.total > 0;
+  const relocation = isRelocationType(project.projectType);
+  const allItems = (project.checklists || []).flatMap((c) => c.items || []);
+  const blocked = blockedItems(allItems);
+  const changes = changeLogSummary(project);
+  const needsApproved = needsAnalysisApproved(project.needsAnalysisDetail);
 
   const addChecklist = async () => {
     if (!canEdit || busy) return;
     setBusy(true);
     try {
-      await onUpdateProject({ checklists: [...(project.checklists || []), buildProjectChecklist()] });
+      await onUpdateProject({ checklists: [...(project.checklists || []), buildChecklistForProjectType(project.projectType)] });
+    } finally { setBusy(false); }
+  };
+
+  const saveNeeds = async (approve: boolean) => {
+    if (!canEdit || busy) return;
+    const next: ProjectNeedsAnalysis = approve
+      ? { ...needsDraft, approvedAt: new Date().toISOString().slice(0, 10) }
+      : needsDraft;
+    if (approve && (!next.approvedByName?.trim() || !needsAnalysisComplete(next))) {
+      setPanelMessage('Behovsanalysen måste vara komplett och godkännare (namn) ifylld innan verksamheten kan godkänna.');
+      return;
+    }
+    const requiresLog = needsChangeRequiresLog(project.needsAnalysisDetail, next);
+    setBusy(true);
+    try {
+      await onUpdateProject(
+        requiresLog
+          ? {
+              needsAnalysisDetail: next,
+              changeLog: [
+                ...(project.changeLog || []),
+                {
+                  id: `chg-${Date.now()}`,
+                  description: 'Behovsanalysen ändrad efter verksamhetsgodkännande — se nya svar i behovsanalysen.',
+                  decidedBy: next.approvedByName || 'Verksamhet',
+                  date: new Date().toISOString().slice(0, 10),
+                  affectedPhases: ['Behovsanalys'],
+                  status: 'godkänd' as const,
+                  afterNeedsApproval: true,
+                },
+              ],
+            }
+          : { needsAnalysisDetail: next }
+      );
+      setPanelMessage(
+        requiresLog
+          ? 'Sparat. Ändringen efter godkänd behovsanalys har lagts i ändringsloggen.'
+          : approve
+            ? 'Behovsanalysen är godkänd av verksamheten. Senare ändringar kräver ändringslogg.'
+            : 'Behovsanalysen sparad.'
+      );
+    } finally { setBusy(false); }
+  };
+
+  const addChange = async () => {
+    if (!canEdit || busy || !changeDraft.description.trim() || !changeDraft.decidedBy.trim()) return;
+    const entry: ProjectChangeEntry = {
+      id: `chg-${Date.now()}`,
+      description: changeDraft.description.trim(),
+      decidedBy: changeDraft.decidedBy.trim(),
+      date: new Date().toISOString().slice(0, 10),
+      costSek: Number(changeDraft.costSek) || undefined,
+      delayDays: Number(changeDraft.delayDays) || undefined,
+      affectedPhases: changeDraft.affectedPhases.split(',').map((s) => s.trim()).filter(Boolean),
+      status: changeDraft.status,
+      afterNeedsApproval: needsApproved,
+    };
+    setBusy(true);
+    try {
+      await onUpdateProject({ changeLog: [...(project.changeLog || []), entry] });
+      setChangeDraft({ description: '', decidedBy: '', costSek: '', delayDays: '', affectedPhases: '', status: 'godkänd' });
+      setPanelMessage('Ändringen är registrerad i ändringsloggen.');
     } finally { setBusy(false); }
   };
 
@@ -120,18 +196,154 @@ export const ProjectModulePanel: React.FC<{
         </div>
       )}
 
+      {(relocation || changes.total > 0) && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+          <div>
+            <div className="text-xs uppercase tracking-wide opacity-70">Fas</div>
+            <div className="font-semibold">{progress.currentPhase || 'Alla steg klara'}</div>
+          </div>
+          <div>
+            <div className="text-xs uppercase tracking-wide opacity-70">Blockerade steg</div>
+            <div className="font-semibold">
+              {blocked.length === 0
+                ? 'Inga — rätt ordning hålls'
+                : `${blocked.length} väntar (${[...new Set(blocked.map((b) => b.waitingFor))].join(', ')})`}
+            </div>
+          </div>
+          <div>
+            <div className="text-xs uppercase tracking-wide opacity-70">Ändringar totalt</div>
+            <div className="font-semibold">
+              {changes.approved} godkända · {formatSEK(changes.totalCostSek)} · {changes.totalDelayDays} dagars försening
+            </div>
+            {changes.afterNeedsApproval > 0 && (
+              <div>{changes.afterNeedsApproval} efter godkänd behovsanalys</div>
+            )}
+          </div>
+        </div>
+      )}
+
       <button
         type="button"
         className="ds-btn-secondary text-xs"
         aria-expanded={showDetails}
         onClick={() => setShowDetails((v) => !v)}
       >
-        {showDetails ? 'Dölj detaljer' : 'Mer information: behov, anbud, etapper och uppföljning'}
+        {showDetails ? 'Dölj detaljer' : 'Mer information: behovsanalys, ändringslogg, anbud och uppföljning'}
       </button>
+      {panelMessage && <p className="text-sm" role="status">{panelMessage}</p>}
 
       {showDetails && (
-        <div className="space-y-3 text-sm">
-          {project.needsAnalysis && <p><strong>Behovsanalys:</strong> {project.needsAnalysis}</p>}
+        <div className="space-y-4 text-sm">
+          {(relocation || project.needsAnalysisDetail) && (
+            <fieldset className="space-y-2">
+              <legend className="font-bold">Guidad behovsanalys</legend>
+              <p className="opacity-80">
+                Besluten tas tidigt och godkänns av verksamheten — ändringar efter godkännande
+                hamnar automatiskt i ändringsloggen.
+                {needsApproved
+                  ? ` Godkänd av ${project.needsAnalysisDetail?.approvedByName} (${project.needsAnalysisDetail?.approvedByRole || 'verksamhet'}) ${project.needsAnalysisDetail?.approvedAt}.`
+                  : ' Ännu inte godkänd av verksamheten.'}
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label className="block">Antal dörrar med passage
+                  <input type="number" min={0} disabled={!canEdit} value={needsDraft.passageDoors ?? ''} onChange={(e) => setNeedsDraft({ ...needsDraft, passageDoors: Number(e.target.value) || undefined })} className="ds-input mt-1" />
+                </label>
+                <label className="block">Ingång: tagg, porttelefon eller båda?
+                  <select disabled={!canEdit} value={needsDraft.entranceSolution || ''} onChange={(e) => setNeedsDraft({ ...needsDraft, entranceSolution: e.target.value as ProjectNeedsAnalysis['entranceSolution'] })} className="ds-input mt-1">
+                    <option value="">Välj</option>
+                    <option value="tagg">Bara tagg</option>
+                    <option value="porttelefon">Porttelefon</option>
+                    <option value="båda">Båda</option>
+                  </select>
+                </label>
+                <label className="block">Larm: sektioner och detektorer
+                  <input disabled={!canEdit} value={needsDraft.alarmZones || ''} onChange={(e) => setNeedsDraft({ ...needsDraft, alarmZones: e.target.value })} placeholder="T.ex. 2 sektioner, detektorer i korridor" className="ds-input mt-1" />
+                </label>
+                <label className="block">Behörigheter: vem ska komma in var?
+                  <input disabled={!canEdit} value={needsDraft.accessRights || ''} onChange={(e) => setNeedsDraft({ ...needsDraft, accessRights: e.target.value })} className="ds-input mt-1" />
+                </label>
+                <label className="block">Verksamhetstider
+                  <input disabled={!canEdit} value={needsDraft.operatingHours || ''} onChange={(e) => setNeedsDraft({ ...needsDraft, operatingHours: e.target.value })} placeholder="T.ex. dygnet runt" className="ds-input mt-1" />
+                </label>
+                <label className="block">Säkerhetskrav
+                  <input disabled={!canEdit} value={needsDraft.securityRequirements || ''} onChange={(e) => setNeedsDraft({ ...needsDraft, securityRequirements: e.target.value })} className="ds-input mt-1" />
+                </label>
+                <label className="block">IT-behov
+                  <input disabled={!canEdit} value={needsDraft.itNeeds || ''} onChange={(e) => setNeedsDraft({ ...needsDraft, itNeeds: e.target.value })} placeholder="T.ex. Wi-Fi, 10 nätverksuttag" className="ds-input mt-1" />
+                </label>
+                <label className="block">Godkänns av (namn, verksamhet)
+                  <input disabled={!canEdit} value={needsDraft.approvedByName || ''} onChange={(e) => setNeedsDraft({ ...needsDraft, approvedByName: e.target.value })} className="ds-input mt-1" />
+                </label>
+                <label className="block">Godkännarens roll
+                  <input disabled={!canEdit} value={needsDraft.approvedByRole || ''} onChange={(e) => setNeedsDraft({ ...needsDraft, approvedByRole: e.target.value })} placeholder="T.ex. enhetschef" className="ds-input mt-1" />
+                </label>
+              </div>
+              {canEdit && (
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" disabled={busy} onClick={() => saveNeeds(false)} className="ds-btn-secondary text-xs">Spara behovsanalys</button>
+                  <button type="button" disabled={busy} onClick={() => saveNeeds(true)} className="ds-btn-primary text-xs">Verksamheten godkänner</button>
+                </div>
+              )}
+            </fieldset>
+          )}
+
+          <div className="space-y-2">
+            <strong>Ändringslogg</strong>
+            <p className="opacity-80">
+              Sena ändringar blir synliga och beslutade: totalt {formatSEK(changes.totalCostSek)} och{' '}
+              {changes.totalDelayDays} dagars försening från godkända ändringar
+              {changes.afterNeedsApproval > 0 ? `, varav ${changes.afterNeedsApproval} efter godkänd behovsanalys` : ''}.
+            </p>
+            {(project.changeLog || []).length > 0 ? (
+              <ul className="space-y-1">
+                {(project.changeLog || []).map((c) => (
+                  <li key={c.id} className="border-l-2 border-amber-400 pl-2">
+                    <strong>{c.date}</strong> · {c.description}
+                    <span className="opacity-80">
+                      {' '}— beslutad av {c.decidedBy}, {c.status}
+                      {c.costSek ? `, ${formatSEK(c.costSek)}` : ''}
+                      {c.delayDays ? `, +${c.delayDays} dagar` : ''}
+                      {c.affectedPhases?.length ? `, påverkar: ${c.affectedPhases.join(', ')}` : ''}
+                      {c.afterNeedsApproval ? ', efter godkänd behovsanalys' : ''}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>Inga ändringar registrerade ännu.</p>
+            )}
+            {canEdit && (
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <label className="block sm:col-span-2">Ny ändring
+                  <input value={changeDraft.description} onChange={(e) => setChangeDraft({ ...changeDraft, description: e.target.value })} placeholder="T.ex. Passage utökas från 3 till 5 dörrar" className="ds-input mt-1" />
+                </label>
+                <label className="block">Beslutad av
+                  <input value={changeDraft.decidedBy} onChange={(e) => setChangeDraft({ ...changeDraft, decidedBy: e.target.value })} className="ds-input mt-1" />
+                </label>
+                <label className="block">Status
+                  <select value={changeDraft.status} onChange={(e) => setChangeDraft({ ...changeDraft, status: e.target.value as ProjectChangeEntry['status'] })} className="ds-input mt-1">
+                    <option value="förslag">Förslag</option>
+                    <option value="godkänd">Godkänd</option>
+                    <option value="avslagen">Avslagen</option>
+                  </select>
+                </label>
+                <label className="block">Kostnadskonsekvens (kr)
+                  <input type="number" min={0} value={changeDraft.costSek} onChange={(e) => setChangeDraft({ ...changeDraft, costSek: e.target.value })} className="ds-input mt-1" />
+                </label>
+                <label className="block">Tidskonsekvens (dagar)
+                  <input type="number" min={0} value={changeDraft.delayDays} onChange={(e) => setChangeDraft({ ...changeDraft, delayDays: e.target.value })} className="ds-input mt-1" />
+                </label>
+                <label className="block sm:col-span-2">Påverkade steg/faser (kommaseparerat)
+                  <input value={changeDraft.affectedPhases} onChange={(e) => setChangeDraft({ ...changeDraft, affectedPhases: e.target.value })} placeholder="T.ex. Passage, Larm" className="ds-input mt-1" />
+                </label>
+                <button type="button" disabled={busy || !changeDraft.description.trim() || !changeDraft.decidedBy.trim()} onClick={addChange} className="ds-btn-primary text-xs justify-self-start">
+                  Registrera ändring
+                </button>
+              </div>
+            )}
+          </div>
+
+          {project.needsAnalysis && <p><strong>Behovsanalys (text):</strong> {project.needsAnalysis}</p>}
           {project.verksamhetspaverkan && <p><strong>Verksamhetspåverkan:</strong> {project.verksamhetspaverkan}</p>}
           <p><strong>Fastigheter:</strong> {propertyIds.map(nameOf).join(', ')}</p>
 

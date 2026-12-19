@@ -713,6 +713,8 @@ class MemoryBundleDriver {
       warrantyEndDate: data.warrantyEndDate,
       serviceAgreementRef: data.serviceAgreementRef,
       followUp: data.followUp,
+      needsAnalysisDetail: data.needsAnalysisDetail,
+      changeLog: data.changeLog,
       checklists: data.checklists,
       createdAt: now,
       updatedAt: now,

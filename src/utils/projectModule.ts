@@ -1,4 +1,12 @@
-import type { Project, ProjectChecklist, ProjectChecklistItem, WorkOrder } from '../types/index.ts';
+import type {
+  Project,
+  ProjectChangeEntry,
+  ProjectChecklist,
+  ProjectChecklistItem,
+  ProjectNeedsAnalysis,
+  ProjectType,
+  WorkOrder,
+} from '../types/index.ts';
 
 /**
  * Projektmodul: färdig projektchecklista från behov till uppföljning.
@@ -249,4 +257,263 @@ export function supplierFollowUpSummary(project: Project): SupplierFollowUp[] {
       note: note?.note ?? '',
     };
   });
+}
+
+// ---------------------------------------------------------------------------
+// Flytt av verksamhet / ny verksamhet (start): rätt ordning med beroenden.
+// IT, passage, larm och porttelefon får inte komma in förrän bygget är klart.
+// ---------------------------------------------------------------------------
+
+export const RELOCATION_PHASES = [
+  'Behovsanalys',
+  'Beslut/godkännande',
+  'Projektering',
+  'Bygg/ombyggnad',
+  'El',
+  'IT/nätverk',
+  'Passage',
+  'Larm',
+  'Porttelefon',
+  'Inredning/utrustning',
+  'Besiktning',
+  'Inflyttning/start',
+  'Uppföljning',
+] as const;
+export type RelocationPhase = (typeof RELOCATION_PHASES)[number];
+
+export type RelocationKind = 'flytt' | 'start';
+
+interface RelocationStep {
+  title: string;
+  responsible: string;
+  dependsOnPhase?: RelocationPhase;
+}
+
+const RELOCATION_STEPS: Record<RelocationPhase, RelocationStep[]> = {
+  Behovsanalys: [
+    { title: 'Guidad behovsanalys ifylld: dörrar med passage, ingång (tagg/porttelefon), larm, behörigheter, tider, säkerhet, IT', responsible: 'Lokalsamordnare' },
+    { title: 'Verksamheten har godkänt behovsanalysen (namn, roll, datum)', responsible: 'Verksamhet' },
+    { title: 'Roller och leverantörer kartlagda — vem gör vad?', responsible: 'Lokalsamordnare' },
+  ],
+  'Beslut/godkännande': [
+    { title: 'Beslut om flytt/start, budget och tidplan fattat', responsible: 'Chef', dependsOnPhase: 'Behovsanalys' },
+    { title: 'Täta avstämningar inbokade (veckovis) med alla roller', responsible: 'Lokalsamordnare', dependsOnPhase: 'Behovsanalys' },
+  ],
+  Projektering: [
+    { title: 'Projektering: ritningar, dörrlista, passage-/larmpunkter, IT-punkter', responsible: 'Lokalsamordnare', dependsOnPhase: 'Beslut/godkännande' },
+    { title: 'Anbud och avtal klara per leverantör (bygg, el, IT, passage, larm)', responsible: 'Lokalsamordnare', dependsOnPhase: 'Beslut/godkännande' },
+  ],
+  'Bygg/ombyggnad': [
+    { title: 'Bygg/ombyggnad genomförd enligt ritning', responsible: 'Bygg', dependsOnPhase: 'Projektering' },
+    { title: 'Bygget klart och avstämt — först nu får IT och passage komma in', responsible: 'Lokalsamordnare', dependsOnPhase: 'Projektering' },
+  ],
+  El: [
+    { title: 'El installation klar och provad (uttag, belysning, matning till passage/larm)', responsible: 'El', dependsOnPhase: 'Bygg/ombyggnad' },
+  ],
+  'IT/nätverk': [
+    { title: 'IT/nätverk installerat och testat (switchar, Wi-Fi, uttag)', responsible: 'IT', dependsOnPhase: 'Bygg/ombyggnad' },
+  ],
+  Passage: [
+    { title: 'Passage installerad enligt godkänd dörrlista och testad per dörr', responsible: 'Passageleverantör', dependsOnPhase: 'Bygg/ombyggnad' },
+    { title: 'Behörigheter upplagda enligt behovsanalysen', responsible: 'Lokalsamordnare', dependsOnPhase: 'Passage' },
+  ],
+  Larm: [
+    { title: 'Larm installerat, sektioner/detektorer enligt behovsanalysen', responsible: 'Larmleverantör', dependsOnPhase: 'Bygg/ombyggnad' },
+    { title: 'Larmcentral ansluten och provlarm genomfört', responsible: 'Larmleverantör', dependsOnPhase: 'Larm' },
+  ],
+  Porttelefon: [
+    { title: 'Porttelefon installerad vid ingång enligt behovsanalysen (tagg/porttelefon/båda)', responsible: 'Passageleverantör', dependsOnPhase: 'Bygg/ombyggnad' },
+  ],
+  'Inredning/utrustning': [
+    { title: 'Inredning och utrustning på plats', responsible: 'Verksamhet', dependsOnPhase: 'Bygg/ombyggnad' },
+    { title: 'Vaktmästare har gått igenom lokalerna (dörrar, sensorer, fel)', responsible: 'Vaktmästare', dependsOnPhase: 'Bygg/ombyggnad' },
+  ],
+  Besiktning: [
+    { title: 'Besiktning genomförd med protokoll — passage, larm och porttelefon provade', responsible: 'Lokalsamordnare', dependsOnPhase: 'Passage' },
+    { title: 'Besiktningsanmärkningar åtgärdade eller tidsatta', responsible: 'Lokalsamordnare', dependsOnPhase: 'Besiktning' },
+  ],
+  'Inflyttning/start': [
+    { title: 'Inflyttning/start genomförd, verksamheten informerad och nycklar/taggar utlämnade', responsible: 'Verksamhet', dependsOnPhase: 'Besiktning' },
+  ],
+  Uppföljning: [
+    { title: 'Uppföljning efter start: problem, ändringar, garanti- och serviceavtal', responsible: 'Lokalsamordnare', dependsOnPhase: 'Inflyttning/start' },
+    { title: 'Ändringsloggen genomgången — vad lär vi oss till nästa flytt/start?', responsible: 'Lokalsamordnare', dependsOnPhase: 'Inflyttning/start' },
+  ],
+};
+
+export function buildRelocationChecklist(kind: RelocationKind, now = new Date()): ProjectChecklist {
+  const items: ProjectChecklistItem[] = RELOCATION_PHASES.flatMap((phase) =>
+    RELOCATION_STEPS[phase].map((step) => ({
+      id: uid('rci'),
+      title: step.title,
+      done: false,
+      status: 'ej påbörjad' as const,
+      phase,
+      responsible: step.responsible,
+      dependsOnPhase: step.dependsOnPhase,
+    }))
+  );
+  return {
+    id: uid('rcl'),
+    templateId: kind === 'flytt' ? 'flytt-verksamhet' : 'ny-verksamhet-start',
+    name: kind === 'flytt'
+      ? 'Flyttchecklista — rätt ordning med beroenden'
+      : 'Startchecklista — ny verksamhet/fastighet med beroenden',
+    items,
+    createdAt: now.toISOString(),
+    updatedAt: now.toISOString(),
+  };
+}
+
+export function isRelocationType(projectType?: ProjectType | string): RelocationKind | null {
+  if (projectType === 'Flytt av verksamhet') return 'flytt';
+  if (projectType === 'Ny verksamhet/fastighet (start)') return 'start';
+  return null;
+}
+
+/** Rätt färdig checklista för projekttypen. */
+export function buildChecklistForProjectType(projectType?: ProjectType | string): ProjectChecklist {
+  const kind = isRelocationType(projectType);
+  return kind ? buildRelocationChecklist(kind) : buildProjectChecklist();
+}
+
+/** Är alla punkter i en fas klara? Fas utan punkter räknas som klar. */
+export function phaseComplete(items: ProjectChecklistItem[], phase: string): boolean {
+  const inPhase = items.filter((i) => i.phase === phase);
+  return inPhase.length === 0 || inPhase.every((i) => i.done);
+}
+
+export interface BlockedItem {
+  item: ProjectChecklistItem;
+  waitingFor: string;
+  reason: string;
+}
+
+/** Punkter som väntar på en fas som inte är klar ännu. */
+export function blockedItems(items: ProjectChecklistItem[]): BlockedItem[] {
+  return items
+    .filter((i) => !i.done && i.dependsOnPhase && !phaseComplete(items, i.dependsOnPhase))
+    .map((item) => ({
+      item,
+      waitingFor: item.dependsOnPhase as string,
+      reason: `Väntar på: ${item.dependsOnPhase} klart`,
+    }));
+}
+
+export interface ItemActionResult {
+  ok: boolean;
+  reason?: string;
+  items?: ProjectChecklistItem[];
+  changeEntry?: ProjectChangeEntry;
+}
+
+/**
+ * Påbörja eller klarmarkera en punkt med beroende-spärr.
+ * Blockerad punkt kräver uttrycklig anledning — då skapas en ändringsloggpost.
+ */
+export function evaluateItemAction(
+  items: ProjectChecklistItem[],
+  itemId: string,
+  action: 'start' | 'done',
+  opts: { overrideReason?: string; decidedBy?: string; date?: string } = {}
+): ItemActionResult {
+  const item = items.find((i) => i.id === itemId);
+  if (!item) return { ok: false, reason: 'Punkten hittades inte.' };
+  const blocked = item.dependsOnPhase && !phaseComplete(items, item.dependsOnPhase);
+  const override = opts.overrideReason?.trim();
+  if (blocked && !override) {
+    return { ok: false, reason: `Väntar på: ${item.dependsOnPhase} klart. Ange en anledning för att köra över beroendet — den loggas i ändringsloggen.` };
+  }
+  const nextItems = items.map((i) =>
+    i.id !== itemId
+      ? i
+      : {
+          ...i,
+          done: action === 'done' ? true : i.done,
+          status: action === 'done' ? ('klar' as const) : ('pågår' as const),
+          overrideReason: blocked ? override : i.overrideReason,
+        }
+  );
+  const changeEntry: ProjectChangeEntry | undefined = blocked
+    ? {
+        id: uid('chg'),
+        description: `Beroende överkört: "${item.title}" (${item.phase}) ${action === 'done' ? 'klarmarkerades' : 'påbörjades'} innan ${item.dependsOnPhase} var klart. Anledning: ${override}`,
+        decidedBy: opts.decidedBy || 'Lokalsamordnare',
+        date: opts.date || new Date().toISOString().slice(0, 10),
+        affectedPhases: [item.phase || '', item.dependsOnPhase as string].filter(Boolean),
+        status: 'godkänd',
+        dependencyOverride: true,
+      }
+    : undefined;
+  return { ok: true, items: nextItems, changeEntry };
+}
+
+// --- Behovsanalys ----------------------------------------------------------
+
+export const NEEDS_QUESTIONS: { key: keyof ProjectNeedsAnalysis; label: string }[] = [
+  { key: 'passageDoors', label: 'Antal dörrar med passage' },
+  { key: 'entranceSolution', label: 'Ingång: tagg, porttelefon eller båda?' },
+  { key: 'alarmZones', label: 'Larm: sektioner och detektorer' },
+  { key: 'accessRights', label: 'Behörigheter: vem ska komma in var?' },
+  { key: 'operatingHours', label: 'Verksamhetstider' },
+  { key: 'securityRequirements', label: 'Säkerhetskrav' },
+  { key: 'itNeeds', label: 'IT-behov' },
+];
+
+export function needsAnalysisComplete(detail?: ProjectNeedsAnalysis): boolean {
+  if (!detail) return false;
+  return Boolean(
+    (detail.passageDoors ?? 0) > 0 &&
+    detail.entranceSolution &&
+    detail.alarmZones?.trim() &&
+    detail.accessRights?.trim() &&
+    detail.operatingHours?.trim() &&
+    detail.securityRequirements?.trim() &&
+    detail.itNeeds?.trim()
+  );
+}
+
+export function needsAnalysisApproved(detail?: ProjectNeedsAnalysis): boolean {
+  return Boolean(detail?.approvedByName?.trim() && detail?.approvedAt);
+}
+
+const NEEDS_KEYS: (keyof ProjectNeedsAnalysis)[] = [
+  'passageDoors', 'entranceSolution', 'alarmZones', 'accessRights',
+  'operatingHours', 'securityRequirements', 'itNeeds',
+];
+
+/** Ändring av godkänd behovsanalys kräver post i ändringsloggen. */
+export function needsChangeRequiresLog(
+  current: ProjectNeedsAnalysis | undefined,
+  next: ProjectNeedsAnalysis
+): boolean {
+  if (!needsAnalysisApproved(current)) return false;
+  return NEEDS_KEYS.some((key) => String(current?.[key] ?? '') !== String(next[key] ?? ''));
+}
+
+// --- Ändringslogg ----------------------------------------------------------
+
+export interface ChangeLogSummary {
+  total: number;
+  approved: number;
+  afterNeedsApproval: number;
+  dependencyOverrides: number;
+  totalCostSek: number;
+  totalDelayDays: number;
+  lateChanges: boolean;
+}
+
+export function changeLogSummary(project: Pick<Project, 'changeLog'>): ChangeLogSummary {
+  const log = project.changeLog || [];
+  const approved = log.filter((c) => c.status === 'godkänd');
+  const afterNeedsApproval = approved.filter((c) => c.afterNeedsApproval).length;
+  return {
+    total: log.length,
+    approved: approved.length,
+    afterNeedsApproval,
+    dependencyOverrides: log.filter((c) => c.dependencyOverride).length,
+    totalCostSek: approved.reduce((sum, c) => sum + (c.costSek || 0), 0),
+    totalDelayDays: approved.reduce((sum, c) => sum + (c.delayDays || 0), 0),
+    lateChanges: afterNeedsApproval >= 2,
+  };
 }
