@@ -954,8 +954,8 @@ html[data-dys="1"] * {
 
   .ds-nav-badge {
     position: absolute;
-    top: -5px;
-    right: -5px;
+    top: 2px;
+    right: 2px;
     min-width: 18px;
     height: 18px;
     padding: 0 4px;

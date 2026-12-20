@@ -37,8 +37,8 @@ describe('detail dialog scroll contract', () => {
     expect(panel).not.toContain('right-14');
     expect(panel).toContain('ds-detail-help-btn absolute top-4');
     expect(css).toMatch(/\.ds-detail-help-btn\s*{[^}]*right: calc\(var\(--ds-ctl-h/);
-    expect(css).toMatch(/\.ds-detail-help-btn--reserved\s*{[^}]*right: 0\.75rem/);
-    expect(css).toMatch(/\.ds-detail-dialog--help-reserve > \.ds-detail-dialog-header\s*{[^}]*padding-right: calc\(var\(--ds-ctl-h/);
+    expect(css).toMatch(/\.ds-detail-help-btn--reserved\s*{[^}]*right: calc\(var\(--ds-ctl-h, 36px\) \+ 1\.375rem\)/);
+    expect(css).toMatch(/\.ds-detail-dialog--help-reserve > \.ds-detail-dialog-header\s*{[^}]*padding-right: calc\(2 \* var\(--ds-ctl-h/);
   });
 
   it('property overview has no Avtal/Kopplade filer rows', () => {

@@ -188,15 +188,15 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
   const permittedTabs = useMemo<Array<[EconomySubTab, string]>>(() => {
     const list: Array<[EconomySubTab, string]> = [];
     if (canViewEconomy) {
-      list.push(['ledger', 'Beställningslista']);
+      list.push(['ledger', 'Beställningar']);
     }
     if (canViewAnnual) {
       list.push(['annual', `Årshjul (${plannedActions.length})`]);
     }
     if (canViewEconomy) {
-      list.push(['budget', 'Årsbudget & Prognos']);
-      list.push(['outcome', 'Utfall Excel']);
-      list.push(['investments', `Investeringsunderlag`]);
+      list.push(['budget', 'Budget']);
+      list.push(['outcome', 'Utfall']);
+      list.push(['investments', `Investering`]);
       list.push(['suppliers', `Leverantörer (${suppliers.filter((s) => !s.archived).length})`]);
     }
     return list;
@@ -437,7 +437,7 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
         label: 'Datum',
         sortValue: (r) => r.date,
         thClassName: 'hidden md:table-cell',
-        tdClassName: 'py-2 px-2.5 sm:py-2.5 sm:px-4 font-mono text-slate-600 whitespace-nowrap tabular-nums hidden md:table-cell',
+        tdClassName: 'py-1.5 px-2 font-mono text-slate-600 whitespace-nowrap tabular-nums hidden md:table-cell',
         render: (r) => r.date,
       },
       {
@@ -445,7 +445,7 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
         label: 'Nr & Beskrivning',
         fixedFirst: true,
         sortValue: (r) => r.what,
-        tdClassName: 'py-2 px-2.5 sm:py-2.5 sm:px-4',
+        tdClassName: 'py-1.5 px-2',
         render: (r) => (
           <>
             <div className="flex flex-wrap items-center gap-1.5">
@@ -477,7 +477,7 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
         label: 'Lokal / Verksamhet',
         sortValue: (r) => r.verksamhet,
         thClassName: 'hidden sm:table-cell',
-        tdClassName: 'py-2 px-2.5 sm:py-2.5 sm:px-4 text-slate-700 hidden sm:table-cell',
+        tdClassName: 'py-1.5 px-2 text-slate-700 hidden sm:table-cell max-w-[10rem]',
         render: (r) => <>
           <span>{r.verksamhet}</span>
           {r.kstl && <span className="block text-[11px]" style={{ color: 'var(--ds-muted)' }}>KST {r.kstl}</span>}
@@ -487,16 +487,16 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
         key: 'orderedBy',
         label: 'Beställare',
         sortValue: (r) => r.orderedBy || '',
-        thClassName: 'hidden lg:table-cell',
-        tdClassName: 'py-2 px-2.5 sm:py-2.5 sm:px-4 text-slate-700 whitespace-nowrap hidden lg:table-cell',
+        thClassName: 'hidden xl:table-cell',
+        tdClassName: 'py-1.5 px-2 text-slate-700 whitespace-nowrap hidden xl:table-cell',
         render: (r) => r.orderedBy || '–',
       },
       {
         key: 'supplier',
         label: 'Leverantör',
         sortValue: (r) => r.supplier || '',
-        thClassName: 'hidden lg:table-cell',
-        tdClassName: 'py-2 px-2.5 sm:py-2.5 sm:px-4 text-slate-600 hidden lg:table-cell',
+        thClassName: 'hidden xl:table-cell',
+        tdClassName: 'py-1.5 px-2 text-slate-600 hidden xl:table-cell max-w-[9rem] truncate',
         render: (r) => r.supplier || '–',
       },
     ];
@@ -522,7 +522,7 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
           align: 'right',
           sortValue: (r) => (r.category === 'drift' ? r.amountSek : 0),
           thClassName: 'hidden sm:table-cell',
-          tdClassName: 'hidden sm:table-cell py-2 px-2.5 sm:py-2.5 sm:px-4 text-right font-mono text-slate-800 tabular-nums whitespace-nowrap',
+          tdClassName: 'hidden sm:table-cell py-1.5 px-2 text-right font-mono text-slate-800 tabular-nums whitespace-nowrap',
           render: (r) => (r.category === 'drift' ? formatSEK(r.amountSek) : '–'),
         },
         {
@@ -531,7 +531,7 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
           align: 'right',
           sortValue: (r) => (r.category === 'invest' ? r.amountSek : 0),
           thClassName: 'hidden sm:table-cell',
-          tdClassName: 'hidden sm:table-cell py-2 px-2.5 sm:py-2.5 sm:px-4 text-right font-mono font-semibold text-indigo-800 tabular-nums whitespace-nowrap',
+          tdClassName: 'hidden sm:table-cell py-1.5 px-2 text-right font-mono font-semibold text-indigo-800 tabular-nums whitespace-nowrap',
           render: (r) => (r.category === 'invest' ? formatSEK(r.amountSek) : '–'),
         }
       );
@@ -541,7 +541,7 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
         label: 'Drift',
         align: 'right',
         sortValue: (r) => (r.category === 'drift' ? r.amountSek : 0),
-        tdClassName: 'py-2 px-2.5 sm:py-2.5 sm:px-4 text-right font-mono font-semibold text-slate-800 tabular-nums whitespace-nowrap',
+        tdClassName: 'py-1.5 px-2 text-right font-mono font-semibold text-slate-800 tabular-nums whitespace-nowrap',
         render: (r) => (r.category === 'drift' ? formatSEK(r.amountSek) : '–'),
       });
     } else {
@@ -550,7 +550,7 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
         label: 'Investering',
         align: 'right',
         sortValue: (r) => (r.category === 'invest' ? r.amountSek : 0),
-        tdClassName: 'py-2 px-2.5 sm:py-2.5 sm:px-4 text-right font-mono font-semibold text-indigo-800 tabular-nums whitespace-nowrap',
+        tdClassName: 'py-1.5 px-2 text-right font-mono font-semibold text-indigo-800 tabular-nums whitespace-nowrap',
         render: (r) => (r.category === 'invest' ? formatSEK(r.amountSek) : '–'),
       });
     }
@@ -805,7 +805,7 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
       </div>
 
       {/* Sub-navigation */}
-      <div className="ds-detail-tabs" role="group" aria-label="Flikar i ekonomi">
+      <div className="ds-detail-tabs ds-detail-tabs--compact" role="group" aria-label="Flikar i ekonomi">
         {permittedTabs.map(([k, label]) => (
           <button
             key={k}
@@ -813,7 +813,7 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
             type="button" aria-pressed={activeTab === k} className="ds-detail-tab"
           >
             {label === 'Investeringsunderlag'
-              ? `Investeringsunderlag (${investmentRows.length})`
+              ? `Investering (${investmentRows.length})`
               : label}
           </button>
         ))}
@@ -916,7 +916,7 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-wrap gap-x-5 gap-y-1 px-3 py-2 text-sm tabular-nums" aria-live="polite" role="status" aria-label="Summering av visade beställningar" style={{ backgroundColor: 'var(--ds-surface-2)', color: 'var(--ds-ink)' }}>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-1 mx-2 my-2 rounded-lg px-3 py-2 text-sm tabular-nums" aria-live="polite" role="status" aria-label="Summering av visade beställningar" style={{ backgroundColor: 'var(--ds-surface-2)', color: 'var(--ds-ink)', border: '1px solid #eab308', boxShadow: 'inset 0 0 0 1px color-mix(in srgb, #eab308 35%, transparent)' }}>
               <span><strong>{filteredPurchases.length.toLocaleString('sv-SE')}</strong> {filteredPurchases.length === 1 ? 'beställning' : 'beställningar'}</span>
               <span>Drift <strong>{formatSEK(ledgerSummary.drift)}</strong></span>
               <span>Investering <strong>{formatSEK(ledgerSummary.invest)}</strong></span>
@@ -1013,7 +1013,7 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
                           onDragLeave={hp.onDragLeave}
                           onDrop={hp.onDrop}
                           onDragEnd={hp.onDragEnd}
-                          className={`group py-2 px-2.5 sm:py-2.5 sm:px-4 select-none ${
+                          className={`group py-1.5 px-2 select-none ${
                             col.align === 'right' ? 'text-right' : ''
                           } ${hp.canSort ? 'cursor-pointer hover:text-slate-800' : ''} ${
                             hp.isDragOver ? 'bg-teal-50/80 ring-1 ring-inset ring-teal-400' : ''
@@ -1037,7 +1037,7 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
                   {ledgerPrefs.sortedRows.map((r) => (
                     <tr key={r.id} className="hover:bg-slate-50/80">
                       {ledgerPrefs.orderedCols.map((col) => (
-                        <td key={col.key} className={col.tdClassName || 'py-2 px-2.5 sm:py-2.5 sm:px-4'}>
+                        <td key={col.key} className={col.tdClassName || 'py-1.5 px-2'}>
                           {col.render(r)}
                         </td>
                       ))}
@@ -1245,36 +1245,36 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
             <table className="w-full text-left border-collapse">
               <thead>
                 <tr className="border-b border-slate-200 text-xs font-medium text-slate-500 bg-slate-50/40">
-                  <th className="py-2 px-2.5 sm:py-2.5 sm:px-4 hidden md:table-cell">Nr</th>
-                  <th className="py-2 px-2.5 sm:py-2.5 sm:px-4 hidden lg:table-cell">Objektnr</th>
-                  <th className="py-2 px-2.5 sm:py-2.5 sm:px-4 hidden sm:table-cell">Lokal</th>
-                  <th className="py-2 px-2.5 sm:py-2.5 sm:px-4">Kategori / Åtgärd</th>
-                  <th className="py-2 px-2.5 sm:py-2.5 sm:px-4 hidden sm:table-cell">Status</th>
-                  <th className="py-2 px-2.5 sm:py-2.5 sm:px-4 text-right">Budget</th>
-                  <th className="py-2 px-2.5 sm:py-2.5 sm:px-4 text-right hidden md:table-cell">Upparbetat</th>
-                  <th className="py-2 px-2.5 sm:py-2.5 sm:px-4 text-right hidden lg:table-cell">Slutdatum</th>
+                  <th className="py-1.5 px-2 hidden md:table-cell">Nr</th>
+                  <th className="py-1.5 px-2 hidden lg:table-cell">Objektnr</th>
+                  <th className="py-1.5 px-2 hidden sm:table-cell">Lokal</th>
+                  <th className="py-1.5 px-2">Kategori / Åtgärd</th>
+                  <th className="py-1.5 px-2 hidden sm:table-cell">Status</th>
+                  <th className="py-1.5 px-2 text-right">Budget</th>
+                  <th className="py-1.5 px-2 text-right hidden md:table-cell">Upparbetat</th>
+                  <th className="py-1.5 px-2 text-right hidden lg:table-cell">Slutdatum</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-xs">
                 {investmentRows.map((r) => (
                   <tr key={r.id} className="hover:bg-slate-50/80">
-                    <td className="py-2 px-2.5 sm:py-2.5 sm:px-4 font-mono font-medium text-slate-800 hidden md:table-cell">{r.nr}</td>
-                    <td className="py-2 px-2.5 sm:py-2.5 sm:px-4 font-mono text-slate-600 hidden lg:table-cell">{r.objectNo}</td>
-                    <td className="py-2 px-2.5 sm:py-2.5 sm:px-4 text-slate-700 max-w-xs truncate hidden sm:table-cell">{r.lokal}</td>
-                    <td className="py-2 px-2.5 sm:py-2.5 sm:px-4 font-medium text-slate-900 max-w-xs">
+                    <td className="py-1.5 px-2 font-mono font-medium text-slate-800 hidden md:table-cell">{r.nr}</td>
+                    <td className="py-1.5 px-2 font-mono text-slate-600 hidden lg:table-cell">{r.objectNo}</td>
+                    <td className="py-1.5 px-2 text-slate-700 max-w-xs truncate hidden sm:table-cell">{r.lokal}</td>
+                    <td className="py-1.5 px-2 font-medium text-slate-900 max-w-xs">
                       <p className="truncate">{r.kategori}</p>
                       <p className="sm:hidden text-[11px] font-normal text-slate-500 truncate mt-0.5">
                         {r.lokal} · {r.status}
                       </p>
                     </td>
-                    <td className="py-2 px-2.5 sm:py-2.5 sm:px-4 text-slate-700 hidden sm:table-cell">{r.status}</td>
-                    <td className="py-2 px-2.5 sm:py-2.5 sm:px-4 text-right font-mono tabular-nums text-slate-900 whitespace-nowrap">
+                    <td className="py-1.5 px-2 text-slate-700 hidden sm:table-cell">{r.status}</td>
+                    <td className="py-1.5 px-2 text-right font-mono tabular-nums text-slate-900 whitespace-nowrap">
                       {formatSEK(r.budgetSek)}
                     </td>
-                    <td className="py-2 px-2.5 sm:py-2.5 sm:px-4 text-right font-mono tabular-nums text-slate-700 hidden md:table-cell whitespace-nowrap">
+                    <td className="py-1.5 px-2 text-right font-mono tabular-nums text-slate-700 hidden md:table-cell whitespace-nowrap">
                       {formatSEK(r.workedSek)}
                     </td>
-                    <td className="py-2 px-2.5 sm:py-2.5 sm:px-4 text-right font-mono tabular-nums text-slate-600 hidden lg:table-cell whitespace-nowrap">
+                    <td className="py-1.5 px-2 text-right font-mono tabular-nums text-slate-600 hidden lg:table-cell whitespace-nowrap">
                       {formatDate(r.endDate)}
                     </td>
                   </tr>
@@ -1322,11 +1322,11 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="border-b border-slate-200 text-xs font-medium text-slate-500 bg-slate-50/40">
-                      <th className="py-2 px-2.5 sm:py-2.5 sm:px-4">Företag &amp; Avtalsområde</th>
-                      <th className="py-2 px-2.5 sm:py-2.5 sm:px-4 hidden md:table-cell">Avtal / Org.nr</th>
-                      <th className="py-2 px-2.5 sm:py-2.5 sm:px-4">Kontakt &amp; Telefon</th>
-                      <th className="py-2 px-2.5 sm:py-2.5 sm:px-4 hidden sm:table-cell">E-post</th>
-                      {canEdit && <th className="py-2 px-2.5 sm:py-2.5 sm:px-4 text-right">Åtgärd</th>}
+                      <th className="py-1.5 px-2">Företag &amp; Avtalsområde</th>
+                      <th className="py-1.5 px-2 hidden md:table-cell">Avtal / Org.nr</th>
+                      <th className="py-1.5 px-2">Kontakt &amp; Telefon</th>
+                      <th className="py-1.5 px-2 hidden sm:table-cell">E-post</th>
+                      {canEdit && <th className="py-1.5 px-2 text-right">Åtgärd</th>}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100 text-xs">
@@ -1336,22 +1336,22 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
                         title={sup.notes || undefined}
                         className={`hover:bg-slate-50/80 ${sup.archived ? 'opacity-60' : ''}`}
                       >
-                        <td className="py-2 px-2.5 sm:py-2.5 sm:px-4">
+                        <td className="py-1.5 px-2">
                           <p className="text-xs sm:text-sm font-bold text-slate-900">{sup.company}</p>
                           <p className="text-[11px] sm:text-xs font-semibold text-teal-800">{sup.scope}</p>
                         </td>
-                        <td className="py-2 px-2.5 sm:py-2.5 sm:px-4 hidden md:table-cell text-slate-600">
+                        <td className="py-1.5 px-2 hidden md:table-cell text-slate-600">
                           <div className="flex items-center gap-1.5">
                             {sup.framework && <span className="font-medium text-slate-800">Ramavtal</span>}
                             {sup.orgNo && <span className="font-mono">{sup.orgNo}</span>}
                             {sup.archived && <span className="text-amber-700 font-medium">Arkiverad</span>}
                           </div>
                         </td>
-                        <td className="py-2 px-2.5 sm:py-2.5 sm:px-4 text-slate-700">
+                        <td className="py-1.5 px-2 text-slate-700">
                           <p className="font-medium text-slate-800">{sup.contactName}</p>
                           <p className="text-[11px] text-slate-500">{sup.phone}</p>
                         </td>
-                        <td className="py-2 px-2.5 sm:py-2.5 sm:px-4 hidden sm:table-cell">
+                        <td className="py-1.5 px-2 hidden sm:table-cell">
                           <div className="flex items-center gap-1.5">
                             <a
                               href={`mailto:${sup.email}`}
@@ -1374,7 +1374,7 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
                           </div>
                         </td>
                         {canEdit && (
-                          <td className="py-2 px-2.5 sm:py-2.5 sm:px-4 text-right whitespace-nowrap">
+                          <td className="py-1.5 px-2 text-right whitespace-nowrap">
                             <div className="inline-flex items-center gap-1.5">
                               <button
                                 type="button"

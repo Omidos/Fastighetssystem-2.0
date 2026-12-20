@@ -113,11 +113,11 @@ import {
   X,
 } from 'lucide-react';
 
-const DEFAULT_HIDDEN_PROPERTY_COLUMNS = ['postalAddress', 'municipality', 'costCenters'];
+const DEFAULT_HIDDEN_PROPERTY_COLUMNS = ['postalAddress', 'municipality', 'costCenters', 'propertyDesignation', 'propertyManager'];
 const COMPACT_PROPERTY_COLUMN = 'text-[var(--ds-muted)]';
 
 function compactPropertyText(text: string | null | undefined, displayText = text) {
-  return <span className="block min-w-0 max-w-[9rem] truncate sm:max-w-[12rem] xl:max-w-[15rem]" title={text || undefined}>{displayText || '–'}</span>;
+  return <span className="block min-w-0 max-w-[8rem] truncate sm:max-w-[10rem] xl:max-w-[12rem]" title={text || undefined}>{displayText || '–'}</span>;
 }
 
 /** Sekundära åtgärder samlade bakom en enda "Mer"-knapp i stället för många synliga knappar. */
@@ -1287,7 +1287,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
             );
           }
           return (
-            <p className="max-w-[11rem] truncate text-xs sm:text-sm font-semibold text-[var(--ds-ink-strong)] group-hover:text-teal-800 xl:max-w-[15rem]" title={p.name}>
+            <p className="max-w-[13rem] break-words leading-snug text-xs sm:text-sm font-semibold text-[var(--ds-ink-strong)] group-hover:text-teal-800" title={p.name}>
               {p.name}
             </p>
           );
@@ -5062,12 +5062,12 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
             listTab !== 'boundaries' &&
             listTab !== 'drawings' &&
             listTab !== 'agreements' && (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-nowrap items-center gap-2 shrink-0">
               <select
                 value={archiveFilter}
                 onChange={(e) => setArchiveFilter(e.target.value as 'active' | 'archived' | 'all')}
-                className="ds-input text-xs cursor-pointer"
-                aria-label="Visa aktiva eller arkiverade"
+                className="ds-input text-xs cursor-pointer w-[8.5rem] shrink-0"
+                aria-label="Visa aktiva eller arkiverade" title="Aktiva / arkiverade"
               >
                 <option value="active">Aktiva</option>
                 <option value="archived">Arkiverade</option>
@@ -5490,7 +5490,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Sök fastighet, verksamhet, objektnummer eller adress…"
+              placeholder="Sök lokal, verksamhet, adress…"
               className="w-full pl-9 pr-3 py-1.5 text-sm border border-[var(--ds-border)] rounded-lg bg-[var(--ds-surface-2)] focus:outline-none focus:ring-2 focus:ring-teal-600"
             />
           </div>
@@ -5775,7 +5775,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                         onDragLeave={hp.onDragLeave}
                         onDrop={hp.onDrop}
                         onDragEnd={hp.onDragEnd}
-                        className={`py-2 px-2.5 sm:px-4 group select-none ${
+                        className={`py-2 px-2 group select-none ${
                           hp.canSort || hp.canDrag ? 'cursor-pointer hover:text-[var(--ds-ink-strong)]' : ''
                         } ${col.align === 'right' ? 'text-right' : ''} ${
                           hp.isDragOver ? 'bg-teal-50 border-l-2 border-teal-500' : ''
@@ -5839,7 +5839,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                         </td>
                       )}
                       {shownPropertyColumns.map((col) => (
-                        <td key={col.key} className={`py-2 px-2.5 sm:px-4 ${col.tdClassName || ''}`}>
+                        <td key={col.key} className={`py-2 px-2 ${col.tdClassName || ''}`}>
                           {col.render(property)}
                         </td>
                       ))}

@@ -141,14 +141,14 @@ export const ProjectList: React.FC<ProjectListProps> = ({
         key: 'name',
         label: 'Projekt',
         sortValue: (p) => p.name,
-        tdClassName: 'max-w-[14rem] sm:max-w-xs',
+        tdClassName: 'min-w-[10rem] max-w-[16rem]',
         render: (project) => {
           const property = propertyMap.get(project.propertyId);
           const lock = getRecordLockState(project);
           return (
             <>
               <div className="flex items-center gap-1.5 min-w-0">
-                <p className="font-bold text-slate-900 group-hover:text-teal-700 truncate">
+                <p className="font-bold text-slate-900 group-hover:text-teal-700 break-words leading-snug" title={project.name}>
                   {project.name}
                 </p>
                 {lock.locked && lock.lockedBy && (
@@ -179,8 +179,8 @@ export const ProjectList: React.FC<ProjectListProps> = ({
         key: 'property',
         label: 'Lokal & Typ',
         sortValue: (p) => propertyMap.get(p.propertyId)?.name || '',
-        thClassName: 'hidden sm:table-cell',
-        tdClassName: 'max-w-xs hidden sm:table-cell',
+        thClassName: 'hidden lg:table-cell',
+        tdClassName: 'max-w-[10rem] hidden lg:table-cell',
         render: (project) => {
           const property = propertyMap.get(project.propertyId);
           return (
@@ -210,11 +210,11 @@ export const ProjectList: React.FC<ProjectListProps> = ({
         key: 'progressPercent',
         label: 'Framsteg',
         sortValue: (p) => p.progressPercent || 0,
-        thClassName: 'hidden md:table-cell',
-        tdClassName: 'hidden md:table-cell',
+        thClassName: 'hidden xl:table-cell',
+        tdClassName: 'hidden xl:table-cell',
         render: (project) => (
           <div className="flex items-center gap-2">
-            <div className="w-20 bg-slate-100 rounded-full h-1.5 overflow-hidden">
+            <div className="w-12 bg-slate-100 rounded-full h-1.5 overflow-hidden">
               <div className="bg-teal-600 h-1.5 rounded-full" style={{ width: `${project.progressPercent}%` }} />
             </div>
             <span className="font-mono text-[11px] text-slate-600 tabular-nums">{project.progressPercent}%</span>
@@ -416,11 +416,11 @@ export const ProjectList: React.FC<ProjectListProps> = ({
       <div className="ds-card p-3.5">
         <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
           {/* Search Box */}
-          <div className="relative flex-1">
+          <div className="relative flex-[1_1_13rem] min-w-[11rem]">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder="Sök projekt, diarienummer eller fastighet..."
+              placeholder="Sök projekt eller lokal…"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full pl-9 pr-4 py-1.5 border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-teal-500 bg-white"
@@ -428,11 +428,11 @@ export const ProjectList: React.FC<ProjectListProps> = ({
           </div>
 
           {/* Quick Filters */}
-          <div className="flex flex-wrap sm:flex-nowrap gap-2 items-center">
+          <div className="flex flex-wrap gap-2 items-center shrink-0">
             <select
               value={selectedPropertyId}
               onChange={(e) => setSelectedPropertyId(e.target.value)}
-              className="px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white text-slate-700 cursor-pointer"
+              className="max-w-[9.5rem] truncate px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white text-slate-700 cursor-pointer"
             >
               <option value="all">Alla lokaler ({properties.length})</option>
               {properties.map(p => (
@@ -443,7 +443,7 @@ export const ProjectList: React.FC<ProjectListProps> = ({
             <select
               value={selectedType}
               onChange={(e) => setSelectedType(e.target.value)}
-              className="px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white text-slate-700 cursor-pointer"
+              className="max-w-[9.5rem] truncate px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white text-slate-700 cursor-pointer"
             >
               <option value="all">Alla typer</option>
               {typeOptions.map(t => (
@@ -454,7 +454,7 @@ export const ProjectList: React.FC<ProjectListProps> = ({
             <select
               value={selectedStatus}
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white text-slate-700 cursor-pointer"
+              className="max-w-[9.5rem] truncate px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white text-slate-700 cursor-pointer"
             >
               <option value="active">Aktiva projekt</option>
               <option value="Avslutat">Avslutade projekt</option>
@@ -488,7 +488,7 @@ export const ProjectList: React.FC<ProjectListProps> = ({
               visible={viewMode === 'list' && prjTable.isReordered}
               onReset={prjTable.resetColOrder}
             />
-            <ViewModeToggle mode={viewMode} onChange={setViewMode} />
+            <span className="shrink-0"><ViewModeToggle mode={viewMode} onChange={setViewMode} /></span>
           </div>
         </div>
       </div>
@@ -526,7 +526,7 @@ export const ProjectList: React.FC<ProjectListProps> = ({
                         onDragLeave={hp.onDragLeave}
                         onDrop={hp.onDrop}
                         onDragEnd={hp.onDragEnd}
-                        className={`py-2 px-2.5 sm:px-4 group select-none ${
+                        className={`py-2 px-2 group select-none ${
                           hp.canSort || hp.canDrag ? 'cursor-pointer hover:text-slate-800' : ''
                         } ${col.align === 'right' ? 'text-right' : ''} ${
                           hp.isDragOver ? 'bg-teal-50 border-l-2 border-teal-500' : ''
@@ -553,7 +553,7 @@ export const ProjectList: React.FC<ProjectListProps> = ({
                     className="hover:bg-slate-50/80 cursor-pointer group"
                   >
                     {prjTable.orderedCols.map((col) => (
-                      <td key={col.key} className={`py-2 px-2.5 sm:px-4 ${col.tdClassName || ''}`}>
+                      <td key={col.key} className={`py-2 px-2 ${col.tdClassName || ''}`}>
                         {col.render(project)}
                       </td>
                     ))}

@@ -38,15 +38,25 @@
    Standard: till vänster om dialogens kryss (som sitter ~1.25rem från kanten).
    Reserverad plats: ? längst till höger, huvudinnehållet slutar före den. */
 .ds-detail-help-btn {
-  right: calc(var(--ds-ctl-h, 36px) + 1.75rem);
+  right: calc(var(--ds-ctl-h, 36px) + 1.625rem);
 }
 
 .ds-detail-help-btn--reserved {
-  right: 0.75rem;
+  right: calc(var(--ds-ctl-h, 36px) + 1.375rem);
 }
 
 .ds-detail-dialog--help-reserve > .ds-detail-dialog-header {
-  padding-right: calc(var(--ds-ctl-h, 36px) + 1.5rem);
+  padding-right: calc(2 * var(--ds-ctl-h, 36px) + 1.75rem);
+}
+
+@media (min-width: 640px) {
+  .ds-detail-help-btn--reserved {
+    right: calc(var(--ds-ctl-h, 36px) + 1.625rem);
+  }
+
+  .ds-detail-dialog--help-reserve > .ds-detail-dialog-header {
+    padding-right: calc(2 * var(--ds-ctl-h, 36px) + 2rem);
+  }
 }
 
 /* Kompakta flikar: en ren rad, ingen horisontell scroll. Ikon + kort etikett,
