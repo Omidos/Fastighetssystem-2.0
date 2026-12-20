@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const net = require('node:net');
+const https = require('node:https');
 const { spawn, spawnSync } = require('node:child_process');
 const { setTimeout: sleep } = require('node:timers/promises');
 
@@ -14,7 +15,7 @@ const preferredPort = '3086';
 const reservePort = '3087';
 let port = preferredPort;
 const localUrl = () => 'http://127.0.0.1:' + port + '/';
-const tagPattern = /^v(\d{4})\.(\d{2})\.(\d{2})-(\d{4})$/;
+const tagPattern = /^v(\d{4})\.(\d{2})\.(\d{2})(?:-(\d{4}))?$/;
 const localTag = tag => tagPattern.test(tag);
 const repo = 'Omidos/Fastighetssystem-2.0';
 const app = path.join(team ? __dirname : root, 'app');
@@ -284,14 +285,45 @@ async function pruneVerifiedApps(keep) {
   }
 }
 
+
+// Publikt repo: hämta release utan användarnamn/lösenord/token.
+function downloadPublic(url, dest, redirects = 5) {
+  return new Promise((resolve, reject) => {
+    const req = https.get(url, { headers: { 'User-Agent': 'Fastighetssystem-update' }, timeout: 120000 }, res => {
+      if ([301, 302, 303, 307, 308].includes(res.statusCode) && res.headers.location && redirects > 0) {
+        res.resume();
+        resolve(downloadPublic(res.headers.location, dest, redirects - 1));
+        return;
+      }
+      if (res.statusCode !== 200) { res.resume(); reject(Error('HTTP ' + res.statusCode)); return; }
+      const out = fs.createWriteStream(dest, { flags: 'wx', mode: 0o600 });
+      res.pipe(out);
+      out.on('finish', () => out.close(() => resolve()));
+      out.on('error', reject);
+    });
+    req.on('timeout', () => req.destroy(Error('timeout')));
+    req.on('error', reject);
+  });
+}
+async function fetchReleasePublic(tag, asset, stage) {
+  const base = 'https://github.com/' + repo + '/releases/download/' + tag + '/';
+  await downloadPublic(base + asset, path.join(stage, asset));
+  await downloadPublic(base + asset + '.sha256', path.join(stage, asset + '.sha256'));
+}
+
 async function stageRelease(stage, gh, tag, onStep) {
   const platform = win ? 'windows' : 'linux';
   const ext = win ? '.zip' : '.tar.gz';
   const asset = 'fastighet-sqlite-' + platform + '-x64' + ext;
   if (onStep) onStep('downloading', 2, 'Laddar ner ' + asset + ' (' + tag + ')…');
-  const fetched = run(gh, ['release', 'download', tag, '--repo', repo, '--pattern', asset,
-    '--pattern', asset + '.sha256', '--dir', stage], { timeout: 480000 });
-  if (!fetched.ok) throw Error('Paket eller kontrollsumma saknas för ' + tag + ' (' + platform + ').');
+  let fetchedOk = false;
+  try { await fetchReleasePublic(tag, asset, stage); fetchedOk = true; }
+  catch { /* Faller tillbaka till gh om publika hämtningen misslyckas. */ }
+  if (!fetchedOk) {
+    const fetched = run(gh, ['release', 'download', tag, '--repo', repo, '--pattern', asset,
+      '--pattern', asset + '.sha256', '--dir', stage], { timeout: 480000 });
+    if (!fetched.ok) throw Error('Paket eller kontrollsumma saknas för ' + tag + ' (' + platform + ').');
+  }
   if (onStep) onStep('verifying', 3, 'Verifierar SHA-256-kontrollsumma och arkivinnehåll…');
   const archive = path.join(stage, asset);
   const checksum = path.join(stage, asset + '.sha256');

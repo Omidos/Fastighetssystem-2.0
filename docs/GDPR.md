@@ -115,3 +115,15 @@ bearbetning, ingen telemetri, inga underbiträden som standard, export
 och migrering i öppna format, och en ansvarig organisation som äger
 rättslig grund, lagringstider och rättighetshantering enligt GDPR och
 Malmö stads regler.
+
+## Buggrapporter ("Anmäl bugg")
+
+Den diskreta buggknappen i sidfoten skapar en rapport som tvättas automatiskt
+(e-post, telefon, personnummer, IP-adresser, konton samt förvaltningens egna
+namn/ort/kontakt tas bort) och förhandsvisas exakt för användaren. Rapporten
+sparas endast i en lokal kö i databasen — ingenting lämnar systemet
+automatiskt. Först när admin har slagit på GitHub-synk (standard: av) och
+godkänt den enskilda rapporten kan den synkas, via en förifylld GitHub
+issue-länk utan token i klienten. Ingen IP, ingen verksamhet, inga
+personuppgifter, fastighetsnamn eller adresser följer med. Är synken av kan
+admin i stället kopiera/exportera den anonymiserade rapporten.

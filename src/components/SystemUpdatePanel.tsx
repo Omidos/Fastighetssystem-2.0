@@ -29,7 +29,7 @@ type UpdateStatusRecord = {
 type UpdateCheckResponse = Awaited<ReturnType<typeof api.checkSelfUpdate>>;
 
 const UPDATE_STEPS: Array<{ step: number; label: string; detail: string }> = [
-  { step: 1, label: 'Kontrollerar version', detail: 'Läser senaste godkända release från GitHub via gh' },
+  { step: 1, label: 'Kontrollerar version', detail: 'Läser senaste publika release från GitHub — inget konto behövs' },
   { step: 2, label: 'Laddar ner paket', detail: 'Hämtar plattformspaket och SHA-256-kontrollsumma' },
   { step: 3, label: 'Verifierar SHA-256', detail: 'Kontrollerar kontrollsumma och arkivinnehåll innan något ändras' },
   { step: 4, label: 'Säkerhetskopierar', detail: 'Stoppar servern säkert och tar backup av fastighet.db till backup/' },
@@ -250,18 +250,18 @@ export const SystemUpdatePanel: React.FC = () => {
         )}
 
         {!updating && updateReady && !checkData?.canAutoUpdate && (
-          <p className="text-sm" role="alert">{!checkData?.launcherFound ? 'Startfilen fastighet-start.cjs saknas. Starta från det portabla paketet.' : !checkData?.hasMatchingAsset ? 'Komplett uppdateringspaket saknas för den här datorn.' : 'Kontrollera GitHub-inloggningen.'}</p>
+          <p className="text-sm" role="alert">{!checkData?.launcherFound ? 'Startfilen fastighet-start.cjs saknas. Starta från det portabla paketet.' : !checkData?.hasMatchingAsset ? 'Komplett uppdateringspaket saknas för den här datorn.' : 'Kontrollera nätverket.'}</p>
         )}
 
         {/* GitHub CLI Web Login fallback */}
-        {checkData && !checkData.ghAuthenticated && (
+        {checkData && !checkData.ghAuthenticated && checkData.error && (
           <div className="rounded-lg border border-amber-200 bg-amber-50 p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-start gap-2.5 text-xs text-amber-900">
               <KeyRound className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
               <div>
                 <div className="font-semibold">GitHub CLI (<code>gh</code>) är inte inloggat</div>
                 <p className="mt-0.5 text-amber-800">
-                  Logga in via webbläsaren för att hämta privata utgåvor utan att spara nycklar i projektet.
+                  Releasen är publik och kräver normalt inget konto. Inloggning är bara en reservväg om den publika hämtningen misslyckas.
                 </p>
               </div>
             </div>

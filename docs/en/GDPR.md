@@ -20,3 +20,14 @@ Swedish primary document: [../GDPR.md](../GDPR.md).
 - The demo sets no cookies, uses no tracking or analytics, loads no
   external scripts or fonts, and stores nothing server-side.
 - A DPIA is recommended before municipal production use.
+
+## Bug reports ("Report a bug")
+
+The discreet footer button creates a report that is automatically scrubbed
+(email, phone, personal ID numbers, IP addresses, accounts, and the
+organisation's own name/city/contact are removed) and previewed exactly.
+It is stored only in a local queue in the database — nothing leaves the
+system automatically. Only when an admin has enabled GitHub sync (default:
+off) and approved the individual report can it sync, via a prefilled GitHub
+issue link with no token in the client. No IP, no organisation/activity, no
+personal data, property names or addresses are included.

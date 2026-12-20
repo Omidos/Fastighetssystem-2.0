@@ -478,7 +478,16 @@ try {
             return ''
         } finally { $ErrorActionPreference=$prior }
     }
-    $tag = Read-LatestTag $gh
+    function Read-LatestTagPublic {
+        # Publikt repo: senaste release utan anvandarnamn/losenord/token.
+        try {
+            $r = Invoke-RestMethod -Uri "https://api.github.com/repos/$repo/releases/latest" -Headers @{'Accept'='application/vnd.github+json';'User-Agent'='Fastighetssystem-update'} -TimeoutSec 15
+            if ($r.tag_name) { return ("$($r.tag_name)").Trim() }
+        } catch { }
+        return ''
+    }
+    $tag = Read-LatestTagPublic
+    if ($tag -notmatch $valid) { $tag = Read-LatestTag $gh }
     if ($tag -notmatch $valid -and -not $localApp -and $mode -ne '--check') {
         if (-not $gh) {
             $v='2.107.0'
@@ -531,7 +540,7 @@ try {
         }
     }
     if ($tag -notmatch $valid) {
-        if (-not $localApp) { throw 'Ingen Windows-release kunde lasas. Kontrollera GitHub-kontots lasratt och natet. Kor --release utan --check for forsta anslutningen.' }
+        if (-not $localApp) { throw 'Ingen Windows-release kunde lasas. Releasen ar publik (inget konto behovs) - kontrollera natet. Kor --release utan --check for forsta anslutningen.' }
         Write-Warning 'Uppdatering kunde inte kontrolleras. Startar den senast verifierade lokala versionen.'
     } elseif ($tag -ne $saved -or -not $localApp) {
         $dest = Join-Path $releases $tag
@@ -539,9 +548,17 @@ try {
             $stage = Join-Path $state ('stage-'+[Guid]::NewGuid().ToString('N'))
             New-Item -ItemType Directory -Path $stage | Out-Null
             Write-Host "Hämtar $asset ($tag) ..."
-            $prior=$ErrorActionPreference; $ErrorActionPreference='Continue'
-            try { & $gh release download $tag -R $repo --pattern $asset --pattern "$asset.sha256" --dir $stage; $downloaded=($LASTEXITCODE -eq 0) }
-            finally {$ErrorActionPreference=$prior}
+            $downloaded=$false
+            try {
+                Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/$repo/releases/download/$tag/$asset" -OutFile (Join-Path $stage $asset) -TimeoutSec 480 -MaximumRedirection 5
+                Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/$repo/releases/download/$tag/$asset.sha256" -OutFile (Join-Path $stage "$asset.sha256") -TimeoutSec 60 -MaximumRedirection 5
+                $downloaded=$true
+            } catch { $downloaded=$false }
+            if (-not $downloaded -and $gh) {
+                $prior=$ErrorActionPreference; $ErrorActionPreference='Continue'
+                try { & $gh release download $tag -R $repo --pattern $asset --pattern "$asset.sha256" --dir $stage; $downloaded=($LASTEXITCODE -eq 0) }
+                finally {$ErrorActionPreference=$prior}
+            }
             $archive=Join-Path $stage $asset
             $hash=Join-Path $stage "$asset.sha256"
             if ($downloaded -and (Test-Path -LiteralPath $archive) -and (Test-Path -LiteralPath $hash)) {

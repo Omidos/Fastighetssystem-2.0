@@ -350,11 +350,25 @@ install_portable_gh() {
 latest_tag() {
   timeout 20 "$gh_bin" release view -R "$repo" --json tagName --jq .tagName 2>/dev/null || true
 }
+# Publikt repo: senaste release utan användarnamn/lösenord/token.
+latest_tag_public() {
+  command -v curl >/dev/null 2>&1 || return 0
+  curl --disable --fail --silent --max-time 15 -H 'Accept: application/vnd.github+json' \
+    "https://api.github.com/repos/$repo/releases/latest" 2>/dev/null \
+    | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/p' | head -n 1
+}
+download_release_public() {
+  command -v curl >/dev/null 2>&1 || return 1
+  curl --disable --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 480 \
+    "https://github.com/$repo/releases/download/$tag/$asset" -o "$stage/$asset" &&
+  curl --disable --fail --silent --show-error --location --proto '=https' --proto-redir '=https' --max-time 60 \
+    "https://github.com/$repo/releases/download/$tag/$asset.sha256" -o "$stage/$asset.sha256"
+}
 if [[ "$gh_bin" == gh && -x "$state/tools/gh" ]] && ! command -v gh >/dev/null 2>&1; then
   gh_bin="$state/tools/gh"
 fi
-tag=""
-if command -v "$gh_bin" >/dev/null 2>&1; then tag="$(latest_tag)"; fi
+tag="$(latest_tag_public)"
+if ! valid_tag "$tag" && command -v "$gh_bin" >/dev/null 2>&1; then tag="$(latest_tag)"; fi
 if ! valid_tag "$tag" && [[ -z "$local_app" ]] && (( check==0 )); then
   if ! command -v "$gh_bin" >/dev/null 2>&1; then
     open_auth_terminal "$@"
@@ -376,14 +390,14 @@ if ! valid_tag "$tag" && [[ -z "$local_app" ]] && (( check==0 )); then
   fi
 fi
 if ! valid_tag "$tag"; then
-  [[ -n "$local_app" ]] || die "Ingen release kunde läsas från $repo. Kontrollera GitHub-kontots läsrätt och nätet, eller kör starten normalt om du använde --check."
+  [[ -n "$local_app" ]] || die "Ingen release kunde läsas från $repo. Releasen är publik (inget konto behövs) — kontrollera nätet, eller kör starten normalt om du använde --check."
   printf '%s\n' 'Uppdatering kunde inte kontrolleras. Startar den senast verifierade lokala versionen.' >&2
 elif [[ "$tag" != "$saved" || -z "$local_app" ]]; then
   dest="$state/releases/$tag"
   if ! have_release "$dest"; then
     stage="$(mktemp -d "$state/stage.XXXXXXXX")"
     echo "Hämtar $asset ($tag) ..."
-    if timeout 180 "$gh_bin" release download "$tag" -R "$repo" --pattern "$asset" --pattern "$asset.sha256" --dir "$stage" &&
+    if { download_release_public || timeout 180 "$gh_bin" release download "$tag" -R "$repo" --pattern "$asset" --pattern "$asset.sha256" --dir "$stage"; } &&
        [[ -f "$stage/$asset" && -f "$stage/$asset.sha256" ]]; then
       read -r expected _ < "$stage/$asset.sha256" || true
       actual="$(sha256sum -- "$stage/$asset" | cut -d' ' -f1)"

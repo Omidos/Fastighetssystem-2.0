@@ -124,7 +124,36 @@ describe('GitHub release compatibility', () => {
     expect(result.latestTag).toBe('v2099.12.29-2359');
     const denied = checkForSelfUpdate({rootDir: '.', appDir: '.', runCommand: (_gh,args) =>
       args[0]==='auth' ? mockResponse('') : mockResponse('', 'HTTP 404: Not Found',false)});
-    expect(denied.error).toContain('repot');
+    expect(denied.error).toContain('publik');
     expect(denied.canAutoUpdate).toBe(false);
+  });
+});
+
+describe('publik uppgradering utan konto', () => {
+  it('accepts v2026.12.20 tag and parses public releases', async () => {
+    const { RELEASE_TAG_PATTERN, parsePublicReleases } = await import('../server/selfUpdate.ts');
+    expect(RELEASE_TAG_PATTERN.test('v2026.12.20')).toBe(true);
+    const parsed = parsePublicReleases([
+      { tag_name: 'v2026.12.20', name: 'Fastighetssystem v2026.12.20', body: 'Nyheter', draft: false, prerelease: false, published_at: '2026-12-20T00:00:00Z', html_url: 'https://github.com/Omidos/Fastighetssystem-2.0/releases/tag/v2026.12.20', assets: [{ name: 'fastighet-sqlite-linux-x64.tar.gz' }, { name: 'fastighet-sqlite-linux-x64.tar.gz.sha256' }] },
+      { tag_name: 'v2026.12.21', draft: true, prerelease: false, assets: [] },
+    ]);
+    expect(parsed).toHaveLength(1);
+    expect(parsed[0].tagName).toBe('v2026.12.20');
+    expect(parsed[0].assetNames).toContain('fastighet-sqlite-linux-x64.tar.gz.sha256');
+  });
+
+  it('public check needs no credentials', async () => {
+    const { checkForSelfUpdatePublic } = await import('../server/selfUpdate.ts');
+    let seenHeaders: Record<string, string> = {};
+    const result = await checkForSelfUpdatePublic({
+      rootDir: '.', appDir: '.', platform: 'linux', arch: 'x64',
+      fetchFn: (async (_url: string, init: any) => {
+        seenHeaders = init.headers;
+        return { ok: true, json: async () => [{ tag_name: 'v2026.12.20', name: 'R', body: 'B', draft: false, prerelease: false, published_at: null, html_url: null, assets: [] }] };
+      }) as any,
+    });
+    expect(result?.latestTag).toBe('v2026.12.20');
+    expect(result?.ghAuthenticated).toBe(false);
+    expect(JSON.stringify(seenHeaders).toLowerCase()).not.toContain('authorization');
   });
 });
