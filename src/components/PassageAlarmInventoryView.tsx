@@ -7,7 +7,7 @@ import {
   Building2,
   CheckCircle2,
   ClipboardCheck,
-  KeyRound,
+  Nfc,
   Pencil,
   Plus,
   Radio,
@@ -572,7 +572,7 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
             <span className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--ds-muted)' }}>
               Offline &amp; Skåp
             </span>
-            <KeyRound className="w-4 h-4 shrink-0" style={{ color: 'var(--ds-accent)' }} />
+            <Nfc className="w-4 h-4 shrink-0" style={{ color: 'var(--ds-accent)' }} />
           </div>
           <p className="text-xl font-bold tabular-nums mt-1">{kpis.totalOffline} st</p>
           <p className="text-[11px] tabular-nums mt-0.5" style={{ color: 'var(--ds-muted)' }}>

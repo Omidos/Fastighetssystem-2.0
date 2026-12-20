@@ -2648,6 +2648,19 @@ export default function App() {
                     onCreateNews={handleCreateNews}
                     onUpdateNews={handleUpdateNews}
                     onDeleteNews={handleDeleteNews}
+                    fastighetshjalpenNode={(
+                      <Suspense fallback={null}>
+                        <FastighetshjalpenInsightsPanel workorders={workorders} properties={properties} />
+                      </Suspense>
+                    )}
+                    ramImportNode={RamImportPanel ? (
+                      <Suspense fallback={null}>
+                        <RamImportPanel
+                          onApplied={(user) => { setActiveUserId(user.id); activeUserIdRef.current = user.id; void loadAllData(user.id, { silent: true }); }}
+                          onCleared={(user) => { setActiveUserId(user.id); activeUserIdRef.current = user.id; void loadAllData(user.id, { silent: true }); }}
+                        />
+                      </Suspense>
+                    ) : undefined}
                   />
                 )}
 

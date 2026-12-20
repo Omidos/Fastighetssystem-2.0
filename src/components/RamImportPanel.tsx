@@ -182,7 +182,7 @@ export const RamImportPanel: React.FC<{
         </div>
       )}
 
-      <div className="flex flex-wrap items-center gap-2 px-3 py-2 text-xs ds-card"
+      <div className="flex flex-wrap items-center gap-2 px-3 py-3 text-xs"
         style={active ? { borderColor: '#eab308', borderWidth: 1 } : undefined}>
         <Database size={15} aria-hidden="true" />
         {active ? (
@@ -197,7 +197,7 @@ export const RamImportPanel: React.FC<{
           </>
         ) : (
           <>
-            <span><strong>Testa med egen data</strong> · db/Excel/JSON, bara i RAM</span>
+            <span>db/Excel/JSON · bara i RAM, sparas inte</span>
             <button type="button" disabled={busy} onClick={() => inputRef.current?.click()}
               className="ml-auto inline-flex items-center gap-1 font-semibold cursor-pointer"
               style={{ color: 'var(--ds-accent)' }} aria-label="Ladda in databasfil tillfälligt i RAM">

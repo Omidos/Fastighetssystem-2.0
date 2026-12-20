@@ -18,9 +18,8 @@ import {
 import { formatDate, SYSTEM_TODAY } from '../utils/formatters.ts';
 import { DeepNavTarget } from './Navbar.tsx';
 import { NewsFeedCard } from './NewsFeedCard.tsx';
-import { DemoIntro } from './DemoIntro.tsx';
 import { OutlookTodoPanel } from './OutlookTodoPanel.tsx';
-import { ClipboardList, EyeOff, FolderKanban, GripVertical, Pencil } from 'lucide-react';
+import { ClipboardList, Database, EyeOff, FolderKanban, GripVertical, Pencil, Sparkles } from 'lucide-react';
 import { canAccess } from '../utils/permissions.ts';
 import { dropOverview, moveOverview, normalizeOverview, OVERVIEW_LABELS, OVERVIEW_SIZES, overviewCards } from '../utils/overviewLayout.ts';
 import type { OverviewCard, OverviewColumn, OverviewDropTarget } from '../utils/overviewLayout.ts';
@@ -55,6 +54,8 @@ interface DashboardOverviewProps {
   onCreateNews?: (data: Partial<NewsItem>) => Promise<void>;
   onUpdateNews?: (id: string, updates: Partial<NewsItem>) => Promise<void>;
   onDeleteNews?: (id: string) => Promise<void>;
+  fastighetshjalpenNode?: React.ReactNode;
+  ramImportNode?: React.ReactNode;
 }
 
 function greetingText(): string {
@@ -105,6 +106,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   onCreateNews,
   onUpdateNews,
   onDeleteNews,
+  fastighetshjalpenNode,
+  ramImportNode,
 }) => {
   const [woScope, setWoScope] = useState<'mine' | 'all'>('mine');
   const [projScope, setProjScope] = useState<'mine' | 'all'>('mine');
@@ -193,7 +196,9 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   const currentLayout = draft ?? savedLayout;
   const permitted = (card: OverviewCard) =>
     (card !== 'workorders' || canAccess(activeUser, 'workorders', 'read')) &&
-    (card !== 'projects' || canAccess(activeUser, 'projects', 'read'));
+    (card !== 'projects' || canAccess(activeUser, 'projects', 'read')) &&
+    (card !== 'fastighetshjalpen' || Boolean(fastighetshjalpenNode)) &&
+    (card !== 'ramImport' || Boolean(ramImportNode));
   const sides: OverviewColumn[] = ['left', 'right'];
 
   function finishDrag() {
@@ -244,7 +249,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   const panels: Record<OverviewCard, React.ReactNode> = {
     // Varje widget är EN ds-workspace-panel med samma design/funktion:
     // visa/dölj, flytta, storlek. Inget får klistras fast i en annan widget.
-    // Fastighetshjälpen och DB-import bor i Verktyg, aldrig på översikten.
+    // Fastighetshjälpen/DB-import: frivilliga widgets, av som standard, inga banners.
     news: (
 <NewsFeedCard
           news={news}
@@ -539,6 +544,28 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           </div>
         </section>
     ),
+    fastighetshjalpen: (
+      <section className="ds-workspace-panel" aria-label="Fastighetshjälpen">
+        <div className="ds-workspace-header">
+          <span className="w-7 h-7 rounded-[9px] inline-flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--ds-accent-soft)', color: 'var(--ds-accent)' }}>
+            <Sparkles className="w-4 h-4" />
+          </span>
+          <h2 className="text-sm font-bold tracking-tight">Fastighetshjälpen</h2>
+        </div>
+        <div className="ds-overview-card-body">{fastighetshjalpenNode}</div>
+      </section>
+    ),
+    ramImport: (
+      <section className="ds-workspace-panel" aria-label="Egen data (demo)">
+        <div className="ds-workspace-header">
+          <span className="w-7 h-7 rounded-[9px] inline-flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--ds-accent-soft)', color: 'var(--ds-accent)' }}>
+            <Database className="w-4 h-4" />
+          </span>
+          <h2 className="text-sm font-bold tracking-tight">Egen data (demo)</h2>
+        </div>
+        <div className="ds-overview-card-body">{ramImportNode}</div>
+      </section>
+    ),
   };
 
   return (
@@ -677,7 +704,6 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           ) : null;
         })}
       </div>
-      <DemoIntro />
     </div>
   );
 };

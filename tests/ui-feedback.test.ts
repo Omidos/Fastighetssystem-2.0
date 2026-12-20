@@ -18,14 +18,14 @@ describe('UI-feedback: demo-notis, ikoner, hjälp', () => {
     expect(shouldShowHelpHint(null)).toBe(false);
   });
 
-  it('demo intro is a small expandable notice at the bottom of overview', () => {
+  it('inga banners på översikten: ingen demo-notis, bara widgets/data', () => {
     const intro = read('src/components/DemoIntro.tsx');
     expect(intro).toContain('Mer info');
     expect(intro).toContain('aria-expanded');
     expect(intro).not.toContain('grid gap-3 sm:grid-cols-3');
     const dash = read('src/components/DashboardOverview.tsx');
     expect(dash).not.toContain('FastighetshjalpenInsightsPanel');
-    expect(dash.lastIndexOf('<DemoIntro />')).toBeGreaterThan(dash.length - 400);
+    expect(dash).not.toContain('DemoIntro');
   });
 
   it('topbar: demo badge cannot cover menu toggle; create button is + only', () => {

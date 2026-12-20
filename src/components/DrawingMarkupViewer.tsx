@@ -36,7 +36,7 @@ import {
   MousePointer, 
   Download, 
   Server,
-  KeyRound,
+  Nfc,
   Flame,
   Droplets,
   Ruler,
@@ -607,7 +607,7 @@ export const DrawingMarkupViewer: React.FC<DrawingMarkupViewerProps> = ({
   // Render symbol icon inside SVG/UI
   const renderSymbolIcon = (type?: InstallationSymbolType) => {
     switch (type) {
-      case 'taggläsare': return <KeyRound className="w-3.5 h-3.5 text-teal-400" />;
+      case 'taggläsare': return <Nfc className="w-3.5 h-3.5 text-teal-400" />;
       case 'porttelefon': return <PhoneCall className="w-3.5 h-3.5 text-indigo-400" />;
       case 'it_switch': return <Cpu className="w-3.5 h-3.5 text-sky-400" />;
       case 'wifi_ap': return <Radio className="w-3.5 h-3.5 text-sky-400" />;
@@ -920,7 +920,7 @@ export const DrawingMarkupViewer: React.FC<DrawingMarkupViewerProps> = ({
                       }`}
                     >
                       <div className="flex items-center gap-1.5">
-                        <KeyRound className="w-3.5 h-3.5 text-teal-400" />
+                        <Nfc className="w-3.5 h-3.5 text-teal-400" />
                         <span>Taggläsare (TL)</span>
                       </div>
                       <span className="text-[10px] font-mono text-teal-400">DESFire</span>

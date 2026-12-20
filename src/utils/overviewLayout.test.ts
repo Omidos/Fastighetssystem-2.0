@@ -39,18 +39,21 @@ describe('overview layout', () => {
   });
   it('round-trips valid card sizes without losing other preferences or legacy values', () => {
     const old = { order: [], hidden: [], sizes: { tasks: 'small' as const, projects: 'wide' as const } };
-    expect(normalizeOverview(old).sizes).toEqual({ news: 'medium', todo: 'small', workorders: 'medium', projects: 'medium' });
+    expect(normalizeOverview(old).sizes).toMatchObject({ news: 'medium', todo: 'small', workorders: 'medium', projects: 'medium' });
     const merged = applyUserProfileUpdate({ dashPrefs: old }, {
       dashPrefs: { ...old, ...normalizeOverview(old), quickTiles: ['example'], sizes: { ...old.sizes, todo: 'tall', news: 'small' } },
     });
-    expect(normalizeOverview(merged.dashPrefs).sizes).toEqual({ news: 'small', todo: 'tall', workorders: 'medium', projects: 'medium' });
+    expect(normalizeOverview(merged.dashPrefs).sizes).toMatchObject({ news: 'small', todo: 'tall', workorders: 'medium', projects: 'medium' });
     expect(merged.dashPrefs?.quickTiles).toEqual(['example']);
   });
   it('registry is the whole overview: every card labelled, unknown/future cards ignored', () => {
     expect(OVERVIEW_CARDS).toEqual(Object.keys(OVERVIEW_LABELS));
     const layout = normalizeOverview({ order: ['fastighetshjalpen', 'ramImport', 'news'], hidden: ['ramImport'] });
-    expect(layout.order).toEqual(OVERVIEW_CARDS);
-    expect(layout.hidden).toEqual([]);
+    expect(layout.order).toEqual(['fastighetshjalpen', 'ramImport', 'news', 'todo', 'workorders', 'projects']);
+    expect(layout.hidden).toEqual(['ramImport']);
+    // Frivilliga widgets avstängda som standard, inga banners
+    expect(normalizeOverview().hidden).toEqual(['fastighetshjalpen', 'ramImport']);
+    expect(overviewCards(normalizeOverview(), 'right')).toEqual(['todo', 'projects']);
   });
   it('cannot move into an unavailable card', () => {
     const initial = normalizeOverview();

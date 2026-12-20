@@ -53,7 +53,7 @@ import {
   Flame,
   FolderKanban,
   Grid,
-  KeyRound,
+  Nfc,
   LayoutDashboard,
   List,
   ListChecks,
@@ -2061,7 +2061,7 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
           {/* Passage Project Cards */}
           <div>
             <h3 className="text-sm font-bold mb-3 flex items-center gap-2" style={{ color: 'var(--ds-ink-strong)' }}>
-              <KeyRound className="w-4 h-4 text-blue-600" />
+              <Nfc className="w-4 h-4 text-blue-600" />
               <span>Passage- &amp; Larmprojekt ({kpis.passageCount})</span>
             </h3>
             {filteredPortfolio.filter((p) => p.kluster === 'Passage').length === 0 ? (
@@ -2080,7 +2080,7 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
                       <div>
                         <div className="flex items-center justify-between mb-2">
                           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-blue-50 text-blue-700 border border-blue-200">
-                            <KeyRound className="w-2.5 h-2.5" />
+                            <Nfc className="w-2.5 h-2.5" />
                             Passage &amp; Larm
                           </span>
                           <span className="text-xs font-mono font-bold text-slate-400">{p.id}</span>

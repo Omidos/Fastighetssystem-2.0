@@ -1,4 +1,4 @@
-# Fastighetssystem v2026.12.20.1.1 — release
+# Fastighetssystem v2026.12.20.2 — release
 
 Local-first verksamhetsstöd för fastighets- och lokalsamordning.
 Svenska som standard, engelska för alla andra tillsvidare (autodetektering).
@@ -6,6 +6,35 @@ Endast generisk kod och påhittade exempeldata — inga riktiga data någonsin.
 
 **Demo live:** https://omidos.github.io/Fastighetssystem-2.0/
 **English:** [README.en.md](README.en.md) · [docs/en/](docs/en/)
+
+## Nytt i v2026.12.20.2 — översikt utan banners, enhetlig design
+
+- **Översikten är användarens yta, inga banners:** Fastighetshjälpen och
+  databas-inläsning ligger inte som banner/kort på översikten. De bor i
+  **Verktyg** (Fastighetshjälpen med ignorera/återvisa; i demon även
+  "Testa med egen data") och kan väljas till som **frivilliga widgets**
+  i Anpassa — avstängda som standard.
+- **Hela översikten anpassningsbar:** widgetregister med samma design och
+  funktion för alla widgets (visa/dölj, flytta mellan kolumner, storlek
+  S/M/L, dra eller piltangenter) oavsett vad som läggs till; val sparas
+  per användare.
+- **Modaler:** ordningen **Mer, ?, X ytterst** på samma rad/höjd med jämna
+  gap i alla detaljmodaler.
+- **Samma tema överallt:** CSS/designtokens enhetliggjorda (färger, kort,
+  knappar, modaler, flikar, tabeller, radier, skuggor) — inga
+  sid-specifika avvikelser. Fastighetssystem Grön är standardtema;
+  täthet-knapparna fungerar och sparas.
+- **Tagg, inte nyckel:** passage/offline & skåp använder tagg-ikon (Nfc)
+  konsekvent; "Tagg" i passage-inventeringen. Ärende 📋 / Verktyg 🔧 /
+  ekonomi 💵 tydligt olika ikoner.
+- Komponentregister: textblock bort, modal som andra sidor, + Ny komponent
+  på samma rad som sök/filter. Mobil: kompakta flik-chips, fri scroll.
+- Ekonomi: fullbredd med tunn gul kant. Hjälpchip ovanför sidfoten.
+- Demo (påhittad data): Återbruksartiklar med bild, passage-objekt,
+  lathundar, DB/Excel/JSON-import **bara i RAM och endast i demon —
+  aldrig i release**.
+- Ingen LICENSE (beslut väntar). Strikt GDPR, inga riktiga data.
+
 
 ## Starta systemet (alla filer som behövs finns i repot)
 
@@ -152,9 +181,9 @@ export och migrering till andra databaser.
 ## Skapa GitHub-releasen (repoägaren)
 
 1. Öppna https://github.com/Omidos/Fastighetssystem-2.0/releases
-2. **Draft a new release** → **Choose a tag** → skriv `v2026.12.20.1` →
-   **Create new tag: v2026.12.20 on publish**
-3. Titel: `Fastighetssystem v2026.12.20.1`
+2. **Draft a new release** → **Choose a tag** → skriv `v2026.12.20.2` →
+   **Create new tag: v2026.12.20.2 on publish**
+3. Titel: `Fastighetssystem v2026.12.20.2`
 4. Klistra in innehållet i den här filen som release notes.
 5. Valfritt: bifoga en zip av repot (Code → Download ZIP) som asset.
 6. **Publish release**.

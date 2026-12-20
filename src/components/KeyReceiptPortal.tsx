@@ -3,7 +3,7 @@ import { api } from '../services/api.ts';
 import { getEmbeddedBlob } from '../utils/omniIndexedDb.ts';
 import { sanitizeHttpUrl } from '../utils/propertyFolders.ts';
 import { SignaturePad } from './SignaturePad.tsx';
-import { ArrowLeft, Building2, CheckCircle2, ExternalLink, KeyRound, Loader2, Printer } from 'lucide-react';
+import { ArrowLeft, Building2, CheckCircle2, ExternalLink, Nfc, Loader2, Printer } from 'lucide-react';
 
 interface KeyReceiptPortalProps {
   token: string;
@@ -127,7 +127,7 @@ export const KeyReceiptPortal: React.FC<KeyReceiptPortalProps> = ({
                 color: 'var(--ds-accent-ink)',
               }}
             >
-              <KeyRound className="w-5 h-5" />
+              <Nfc className="w-5 h-5" />
             </div>
             <div>
               <p

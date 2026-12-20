@@ -11,7 +11,7 @@ import {
   Download,
   FileText,
   GraduationCap,
-  KeyRound,
+  Nfc,
   ListChecks,
   RotateCcw,
   Search,
@@ -332,7 +332,7 @@ export const RcoLogAnalyzerView: React.FC<RcoLogAnalyzerViewProps> = ({
   const tabs: Array<{ key: RcoTab; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }> = [
     { key: 'overview', label: 'Översikt & KPI:er', icon: Activity },
     { key: 'training', label: 'Utbildningsbehov', icon: GraduationCap, badge: analysis.trainingUsers.length || undefined },
-    { key: 'm5cleanup', label: 'M5 – Saknade taggar', icon: KeyRound, badge: analysis.missingTags.length || undefined },
+    { key: 'm5cleanup', label: 'M5 – Saknade taggar', icon: Nfc, badge: analysis.missingTags.length || undefined },
     { key: 'mechanical', label: 'Mekaniskt & Slitage', icon: Wrench, badge: analysis.doorAlarms || undefined },
     { key: 'alarmschedule', label: 'Larmscheman & Flöde', icon: Clock },
     { key: 'explorer', label: 'Loggutforskare', icon: ListChecks, badge: logs.length || undefined },
@@ -641,7 +641,7 @@ export const RcoLogAnalyzerView: React.FC<RcoLogAnalyzerViewProps> = ({
             <div className="ds-kpi-flat">
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-semibold text-[var(--ds-muted)]">Saknade taggar i M5</span>
-                <KeyRound className="w-4 h-4 text-rose-600" />
+                <Nfc className="w-4 h-4 text-rose-600" />
               </div>
               <p className="text-2xl font-bold tabular-nums mt-1 text-rose-700">{analysis.m5Missing}</p>
             </div>
@@ -796,7 +796,7 @@ export const RcoLogAnalyzerView: React.FC<RcoLogAnalyzerViewProps> = ({
             <div className="ds-card p-4 flex flex-col justify-between gap-3">
               <div>
                 <h4 className="text-xs font-bold text-rose-800 flex items-center gap-1.5">
-                  <KeyRound className="w-4 h-4" /> Databasrensning i M5
+                  <Nfc className="w-4 h-4" /> Databasrensning i M5
                 </h4>
                 <p className="text-xs text-[var(--ds-muted)] mt-1">
                   Spåra taggar som nekas pga. saknad ID-kod i R-CARD M5 så de kan spärras eller läggas in.

@@ -98,6 +98,7 @@ import {
   FolderUp,
   History,
   KeyRound,
+  Nfc,
   LayoutGrid,
   Link2,
   List,
@@ -2739,7 +2740,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
       },
       {
         key: 'passage',
-        label: 'Inventarier & Taggar', short: 'Taggar', icon: KeyRound,
+        label: 'Inventarier & Taggar', short: 'Taggar', icon: Nfc,
         count: propKeys.length + propInstallations.length + propEquipment.length,
       },
       ...(canViewEconomy

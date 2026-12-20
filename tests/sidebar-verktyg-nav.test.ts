@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { KeyRound, ShieldCheck } from 'lucide-react';
+import { Nfc, ShieldCheck } from 'lucide-react';
 import {
   ADMIN_TOOL_ITEMS,
   canAccessView,
@@ -69,7 +69,7 @@ describe('Left Sidebar Verktyg navigation', () => {
     expect(passageItem).toBeDefined();
     expect(passageItem?.label).toBe('Passageinventering');
     expect(passageItem?.pageTitle).toBe('Inventering passage & Larm');
-    expect(passageItem?.icon).toBe(KeyRound);
+    expect(passageItem?.icon).toBe(Nfc); // tagg, inte nyckel
   });
 
   it('filters Verktyg sub-items by role and module config while preserving jsonGraph RBAC', () => {
