@@ -1,0 +1,46 @@
+import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
+import {
+  insightFingerprint,
+  loadIgnoredInsights,
+  saveIgnoredInsights,
+  visibleInsights,
+} from '../src/utils/insightIgnore.ts';
+
+const insights = [
+  { id: 'triage-queue', title: '3 ärenden väntar' },
+  { id: 'due-soon', title: '2 förfaller snart' },
+];
+
+describe('Fastighetshjälpen ignorera på översikten', () => {
+  it('döljer ignorerad insikt men visar den igen när den ändras', () => {
+    const ignored = [insightFingerprint(insights[0])];
+    expect(visibleInsights(insights, ignored).map((i) => i.id)).toEqual(['due-soon']);
+    const changed = [{ id: 'triage-queue', title: '5 ärenden väntar' }];
+    expect(visibleInsights(changed, ignored)).toHaveLength(1);
+  });
+
+  it('sparar och läser valet, tål trasig lagring', () => {
+    const store = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+    };
+    saveIgnoredInsights(storage, ['a|1', 'a|1', 'b|2']);
+    expect(loadIgnoredInsights(storage)).toEqual(['a|1', 'b|2']);
+    store.set([...store.keys()][0], 'inte json');
+    expect(loadIgnoredInsights(storage)).toEqual([]);
+    expect(loadIgnoredInsights(null)).toEqual([]);
+  });
+
+  it('ligger kompakt under notiserna, inte som egen fullbreddspanel', () => {
+    const dash = readFileSync('src/components/DashboardOverview.tsx', 'utf8');
+    const newsAt = dash.indexOf('<NewsFeedCard');
+    const panelAt = dash.indexOf('<FastighetshjalpenInsightsPanel');
+    expect(panelAt).toBeGreaterThan(newsAt);
+    expect(dash.match(/<FastighetshjalpenInsightsPanel/g)).toHaveLength(1);
+    const panels = readFileSync('src/components/FastighetshjalpenPanels.tsx', 'utf8');
+    expect(panels).toContain('Ignorera alla Fastighetshjälpens insikter');
+    expect(panels).toContain('Visa igen');
+  });
+});

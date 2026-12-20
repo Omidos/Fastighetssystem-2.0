@@ -134,12 +134,12 @@ export const KeyReceiptPortal: React.FC<KeyReceiptPortalProps> = ({
                 className="text-[11px] font-semibold uppercase tracking-wider"
                 style={{ color: 'var(--ds-accent)' }}
               >
-                Digital nyckelkvittens
+                Digital taggkvittens
               </p>
               <h1 className="text-lg font-bold" style={{ color: 'var(--ds-ink)' }}>
                 {info
-                  ? [info.kind, info.keyNumber].filter(Boolean).join(' ') || 'Nyckel / tagg'
-                  : 'Kvittens av nyckel / tagg'}
+                  ? [info.kind, info.keyNumber].filter(Boolean).join(' ') || 'Tagg'
+                  : 'Kvittens av tagg'}
               </h1>
             </div>
           </div>
@@ -150,7 +150,7 @@ export const KeyReceiptPortal: React.FC<KeyReceiptPortalProps> = ({
               style={{ color: 'var(--ds-muted)' }}
             >
               <Loader2 className="w-4 h-4 animate-spin" style={{ color: 'var(--ds-accent)' }} />
-              <span>Laddar nyckelkvittens...</span>
+              <span>Laddar taggkvittens...</span>
             </div>
           ) : error && !info ? (
             <div
@@ -378,7 +378,7 @@ export const KeyReceiptPortal: React.FC<KeyReceiptPortalProps> = ({
                       className="mt-0.5 rounded"
                     />
                     <span>
-                      Jag bekräftar att jag mottagit {(info.kind || 'nyckel').toLowerCase()}
+                      Jag bekräftar att jag mottagit {(info.kind || 'tagg').toLowerCase()}
                       {info.keyNumber ? ` ${info.keyNumber}` : ''} och ansvarar för att den förvaras
                       säkert samt återlämnas vid avslutad tjänstgöring.
                     </span>
@@ -391,7 +391,7 @@ export const KeyReceiptPortal: React.FC<KeyReceiptPortalProps> = ({
                     }
                     className="ds-btn-primary w-full py-2.5 text-xs font-semibold disabled:opacity-50 cursor-pointer"
                   >
-                    {submitting ? 'Signerar...' : 'Signera nyckelkvittens'}
+                    {submitting ? 'Signerar...' : 'Signera taggkvittens'}
                   </button>
                 </form>
               )}

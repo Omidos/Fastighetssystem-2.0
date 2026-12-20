@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Building2, Check, ChevronLeft, ChevronRight, Compass, FolderKanban, Home, KeyRound, Settings, Sparkles, Wallet, Wrench, X } from 'lucide-react';
+import { Building2, Check, ChevronLeft, ChevronRight, CircleDollarSign, ClipboardList, Compass, FolderKanban, Home, KeyRound, Settings, Sparkles, Wrench, X } from 'lucide-react';
 import {
   loadTourProgress,
   resumeIndex,
@@ -14,8 +14,8 @@ import { loadStoredLanguage, resolveLanguage } from '../i18n/index.ts';
  * helst, fortsätt där du slutade nästa gång.
  */
 const CHAPTER_ICONS: Record<string, React.ComponentType<{ className?: string }>> = {
-  dashboard: Home, properties: Building2, workorders: Wrench, projects: FolderKanban,
-  components: Wrench, passage: KeyRound, economy: Wallet, hustomten: Sparkles, settings: Settings,
+  dashboard: Home, properties: Building2, workorders: ClipboardList, projects: FolderKanban,
+  components: Wrench, passage: KeyRound, economy: CircleDollarSign, hustomten: Sparkles, settings: Settings,
 };
 
 export const GuidedTour: React.FC<{

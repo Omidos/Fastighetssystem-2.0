@@ -23,7 +23,7 @@ import {
   Search,
   Scale,
   Truck,
-  Wrench,
+  ClipboardList,
   X,
 } from 'lucide-react';
 
@@ -178,7 +178,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             group: 'Ärenden',
             title: joinMeta(w.caseNo, w.title) || 'Ärende',
             subtitle: joinMeta(w.status, w.faultCategory, w.assignedTo),
-            icon: <Wrench className="w-4 h-4 text-amber-600" />,
+            icon: <ClipboardList className="w-4 h-4 text-amber-600" />,
             onSelect: () => {
               onSelectWorkOrder(w.id);
               onClose();

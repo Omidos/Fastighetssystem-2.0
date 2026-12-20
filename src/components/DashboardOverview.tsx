@@ -21,7 +21,7 @@ import { NewsFeedCard } from './NewsFeedCard.tsx';
 import { FastighetshjalpenInsightsPanel } from './FastighetshjalpenPanels.tsx';
 import { DemoIntro } from './DemoIntro.tsx';
 import { OutlookTodoPanel } from './OutlookTodoPanel.tsx';
-import { EyeOff, FolderKanban, GripVertical, Pencil, Wrench } from 'lucide-react';
+import { ClipboardList, EyeOff, FolderKanban, GripVertical, Pencil } from 'lucide-react';
 import { canAccess } from '../utils/permissions.ts';
 import { dropOverview, moveOverview, normalizeOverview, OVERVIEW_LABELS, OVERVIEW_SIZES, overviewCards } from '../utils/overviewLayout.ts';
 import type { OverviewCard, OverviewColumn, OverviewDropTarget } from '../utils/overviewLayout.ts';
@@ -244,7 +244,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
 
   const panels: Record<OverviewCard, React.ReactNode> = {
     news: (
-<NewsFeedCard
+<div className="space-y-3">
+        <NewsFeedCard
           news={news}
           currentUser={activeUser}
           onCreateNews={onCreateNews || (async () => {})}
@@ -252,6 +253,9 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           onDeleteNews={onDeleteNews || (async () => {})}
           onNavigate={onNavigate}
         />
+        {/* Fastighetshjälpen kompakt under notiserna — tar ingen egen fullbreddsyta. */}
+        <FastighetshjalpenInsightsPanel workorders={workorders} properties={properties} />
+      </div>
     ),
     todo: (
 <OutlookTodoPanel
@@ -272,7 +276,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                 className="w-7 h-7 rounded-[9px] inline-flex items-center justify-center shrink-0"
                 style={{ backgroundColor: 'var(--ds-accent-soft)', color: 'var(--ds-accent)' }}
               >
-                <Wrench className="w-4 h-4" />
+                <ClipboardList className="w-4 h-4" />
               </span>
               <h2 className="text-sm font-bold tracking-tight">Mina ärenden</h2>
             </div>
@@ -588,7 +592,6 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         )}
       </header>
 
-      <FastighetshjalpenInsightsPanel workorders={workorders} properties={properties} />
       {layoutError && draft && <p role="alert" className="text-sm" style={{ color: 'var(--ds-danger)' }}>{layoutError}</p>}
       <span className="sr-only" role="status">{layoutStatus}</span>
       {sides.every((side) => !overviewCards(currentLayout, side).some(permitted)) && (

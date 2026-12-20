@@ -401,16 +401,8 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold">Komponentregister &amp; underhållsplan</h2>
-          <p className="text-sm" style={{ color: 'var(--ds-muted)' }}>
-            Byggdelar och installationer med installationsår, livslängd, skick och
-            schablonkostnad. Underhållsplanen räknas fram automatiskt:
-            åtgärdsår = installationsår + livslängd.
-          </p>
-        </div>
-      </div>
+      {/* Data direkt — ingen rubrik/beskrivning (Omid: han vet var han är). */}
+      <h2 className="sr-only">Komponentregister &amp; underhållsplan</h2>
 
       {error && (
         <div className="ds-card p-3 text-sm" role="alert" style={{ color: 'var(--ds-danger)' }}>{error}</div>

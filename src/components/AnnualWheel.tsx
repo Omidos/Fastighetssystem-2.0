@@ -43,7 +43,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
-  Coins,
+  CircleDollarSign,
   Copy,
   Database,
   Download,
@@ -1083,7 +1083,7 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
             <span className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--ds-muted)' }}>
               Budget Inv.
             </span>
-            <Coins className="w-4 h-4 text-emerald-600 shrink-0" />
+            <CircleDollarSign className="w-4 h-4 text-emerald-600 shrink-0" />
           </div>
           <div className="flex items-baseline gap-1 mt-1">
             <span className="text-xl font-extrabold tabular-nums" style={{ color: 'var(--ds-ink-strong)' }}>

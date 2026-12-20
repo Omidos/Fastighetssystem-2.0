@@ -112,7 +112,7 @@ import {
   Search,
   Star,
   Trash2,
-  Wallet,
+  CircleDollarSign,
   Wrench,
   X,
 } from 'lucide-react';
@@ -2739,14 +2739,14 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
       },
       {
         key: 'passage',
-        label: 'Inventarier & Nycklar', short: 'Nycklar', icon: KeyRound,
+        label: 'Inventarier & Taggar', short: 'Taggar', icon: KeyRound,
         count: propKeys.length + propInstallations.length + propEquipment.length,
       },
       ...(canViewEconomy
         ? [
             {
               key: 'economy' as const,
-              label: 'Investeringar & Ekonomi', short: 'Ekonomi', icon: Wallet,
+              label: 'Investeringar & Ekonomi', short: 'Ekonomi', icon: CircleDollarSign,
               count: propPurchases.length + propProjects.length,
             },
           ]
@@ -3896,7 +3896,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
             <div className="ds-card p-5 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="text-sm font-semibold text-[var(--ds-ink-strong)]">
-                  Nycklar &amp; Taggar med kvittens ({propKeys.length})
+                  Taggar med kvittens ({propKeys.length})
                 </h3>
                 {canEdit && <button
                   type="button"
@@ -3916,7 +3916,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                     required
                     value={newKeyNo}
                     onChange={(e) => setNewKeyNo(e.target.value)}
-                    placeholder="Tagg-/nyckelnr"
+                    placeholder="Taggnr"
                     className="px-2.5 py-1.5 text-xs border border-[var(--ds-border)] rounded-lg"
                   />
                   <select
@@ -3926,7 +3926,6 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                   >
                     <option value="Tagg">Tagg</option>
                     <option value="Passerkort">Passerkort</option>
-                    <option value="Nyckel">Nyckel</option>
                     <option value="Kod">Kod</option>
                   </select>
                   <input
@@ -3949,7 +3948,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
               <div className="divide-y divide-[var(--ds-border-soft)] border border-[var(--ds-border)] rounded-lg">
                 {propKeys.length === 0 ? (
                   <p className="p-4 text-xs text-[var(--ds-muted)] text-center">
-                    Inga utlämnade taggar eller nycklar registrerade.
+                    Inga utlämnade taggar registrerade.
                   </p>
                 ) : (
                   propKeys.map((k) => (
@@ -3995,8 +3994,8 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                             }}
                             title={
                               k.receipt?.signedAt
-                                ? 'Visa signerad digital nyckelkvittens'
-                                : 'Skapa/öppna digital nyckelkvittens och kopiera signeringslänk'
+                                ? 'Visa signerad digital taggkvittens'
+                                : 'Skapa/öppna digital taggkvittens och kopiera signeringslänk'
                             }
                             className="inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium border rounded cursor-pointer"
                             style={{

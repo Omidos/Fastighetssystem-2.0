@@ -71,7 +71,7 @@ describe('mobile property detail + help chip (Omid screenshot)', () => {
     const register = source('PropertyRegister.tsx');
     const css = source('detailDialogScroll.css');
     expect(register).toContain('ds-detail-tabs ds-detail-tabs--chips');
-    expect(register).toContain("short: 'Nycklar'");
+    expect(register).toContain("short: 'Taggar'");
     expect(register).toContain("short: 'Ekonomi'");
     expect(register).toContain('<TabIcon');
     expect(css).toMatch(/\.ds-detail-tabs--chips\s*{[^}]*flex-wrap: wrap/);

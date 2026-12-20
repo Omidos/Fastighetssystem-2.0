@@ -90,7 +90,7 @@ import {
   Archive,
   Unlock,
   UserCheck,
-  Wrench,
+  ClipboardList,
   X,
 } from 'lucide-react';
 
@@ -2253,7 +2253,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                 {(
                   [
                     ['assignments', 'Mina ärenden', UserCheck],
-                    ['list', 'Alla ärenden', Wrench],
+                    ['list', 'Alla ärenden', ClipboardList],
                     ['analytics', 'Analys', BarChart3],
                   ] as const
                 ).map(([tabKey, lbl, Icon]) => (
@@ -2576,7 +2576,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
           {filtered.length === 0 ? (
             <div className="ds-empty-state">
               <span className="ds-empty-icon" aria-hidden="true">
-                <Wrench className="w-5 h-5" />
+                <ClipboardList className="w-5 h-5" />
               </span>
               <p className="text-sm font-medium" style={{ color: 'var(--ds-ink)' }}>
                 Inga ärenden
