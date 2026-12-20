@@ -1029,7 +1029,7 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
             if (e.key === 'ArrowRight') { e.preventDefault(); setDemoStep(Math.min(DEMO_STEPS.length - 1, demoStep + 1)); }
           }}>
           <DetailDialogPanel className="max-w-4xl" reserveHelpSpace>
-            <header className="ds-detail-dialog-header flex justify-between gap-4 p-5">
+            <header className="ds-detail-dialog-header flex justify-between gap-4 px-5 pt-4 pb-5">
               <div><p className="text-xs font-semibold" style={{ color: 'var(--ds-accent)' }}>Demoläge · Exempeldata</p>
               <h2 id="fastighet-demo-title" className="text-lg font-bold">Visa Fastighetssystem</h2></div>
               <button ref={demoCloseRef} type="button" onClick={closeDemo} title="Stäng demo" aria-label="Stäng demo" className="ds-btn-secondary ds-icon-btn"><X className="w-4 h-4" /></button>

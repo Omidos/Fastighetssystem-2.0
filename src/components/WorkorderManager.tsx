@@ -1312,7 +1312,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
             }}
           >
             <DetailDialogPanel key={selectedWo.id}>
-          <header className="ds-detail-dialog-header px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2.5">
+          <header className="ds-detail-dialog-header px-4 sm:px-5 pt-4 pb-3 flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex flex-wrap items-center gap-2 min-w-0">
               <span
                 className="font-mono text-xs font-semibold tabular-nums"

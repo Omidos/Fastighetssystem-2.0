@@ -31,7 +31,7 @@ export function DetailDialogPanel({
     >
       <button
         type="button"
-        className={`ds-icon-btn ds-btn-secondary ds-detail-help-btn absolute top-3 z-20 cursor-pointer${reserveHelpSpace ? ' ds-detail-help-btn--reserved' : ''}`}
+        className={`ds-icon-btn ds-btn-secondary ds-detail-help-btn absolute top-4 z-20 cursor-pointer${reserveHelpSpace ? ' ds-detail-help-btn--reserved' : ''}`}
         title="Hjälp om den här dialogrutan"
         aria-label="Hjälp om den här dialogrutan"
         aria-expanded={helpOpen}
