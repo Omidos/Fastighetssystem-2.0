@@ -34,7 +34,17 @@
   }
 }
 
-/* Plats för ?-knappen så den aldrig täcker dialogens egna knappar. */
+/* ?-knappen får en egen plats så den aldrig täcker Mer eller krysset.
+   Standard: till vänster om dialogens kryss (som sitter ~1.25rem från kanten).
+   Reserverad plats: ? längst till höger, huvudinnehållet slutar före den. */
+.ds-detail-help-btn {
+  right: calc(var(--ds-ctl-h, 36px) + 1.75rem);
+}
+
+.ds-detail-help-btn--reserved {
+  right: 0.75rem;
+}
+
 .ds-detail-dialog--help-reserve > .ds-detail-dialog-header {
-  padding-right: 3.75rem;
+  padding-right: calc(var(--ds-ctl-h, 36px) + 1.5rem);
 }

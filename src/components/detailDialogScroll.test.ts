@@ -30,6 +30,22 @@ describe('detail dialog scroll contract', () => {
     expect(crumb).toContain('hidden min-[480px]:flex');
   });
 
+  it('keeps the ? help button clear of Mer and the close button', () => {
+    const panel = source('DetailDialogPanel.tsx');
+    const css = source('detailDialogScroll.css');
+    expect(panel).toContain('ds-detail-help-btn--reserved');
+    expect(panel).not.toContain('right-14');
+    expect(css).toMatch(/\.ds-detail-help-btn\s*{[^}]*right: calc\(var\(--ds-ctl-h/);
+    expect(css).toMatch(/\.ds-detail-help-btn--reserved\s*{[^}]*right: 0\.75rem/);
+    expect(css).toMatch(/\.ds-detail-dialog--help-reserve > \.ds-detail-dialog-header\s*{[^}]*padding-right: calc\(var\(--ds-ctl-h/);
+  });
+
+  it('property overview has no Avtal/Kopplade filer rows', () => {
+    const register = source('PropertyRegister.tsx');
+    expect(register).not.toContain('title="Avtal"');
+    expect(register).not.toContain('title="Kopplade filer"');
+  });
+
   it('only the outer panel scrolls on narrow or short screens', () => {
     const css = source('detailDialogScroll.css');
     expect(css).toContain('@media (max-width: 639px), (max-height: 520px)');

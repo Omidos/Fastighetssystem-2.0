@@ -11,7 +11,6 @@ import { api } from '../services/api.ts';
 import { readPropertyDesignation } from '../utils/propertyDesignation.ts';
 import { useUserPrefs } from '../utils/userPrefsContext.tsx';
 import { ContractParserModal } from './ContractParserModal.tsx';
-import { PropertyAgreementView } from './PropertyAgreementView.tsx';
 import { PropertyAgreementList } from './PropertyAgreementList.tsx';
 import { BoundariesView } from './BoundariesView.tsx';
 import { DrawingsView } from './DrawingsView.tsx';
@@ -119,47 +118,6 @@ const COMPACT_PROPERTY_COLUMN = 'text-[var(--ds-muted)]';
 
 function compactPropertyText(text: string | null | undefined, displayText = text) {
   return <span className="block min-w-0 max-w-[9rem] truncate sm:max-w-[12rem] xl:max-w-[15rem]" title={text || undefined}>{displayText || '–'}</span>;
-}
-
-/**
- * Progressiv visning: viktigaste informationen först, detaljer vid behov.
- * Sekundära block fälls ihop som standard och öppnas av användaren.
- */
-function DisclosureSection({
-  title,
-  hint,
-  defaultOpen = false,
-  children,
-}: {
-  title: string;
-  hint?: string;
-  defaultOpen?: boolean;
-  children: React.ReactNode;
-}) {
-  const [open, setOpen] = useState(defaultOpen);
-  return (
-    <section className="ds-card overflow-hidden">
-      <button
-        type="button"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between gap-3 px-5 py-3.5 text-left cursor-pointer"
-      >
-        <span className="min-w-0">
-          <span className="block text-sm font-semibold" style={{ color: 'var(--ds-ink-strong)' }}>{title}</span>
-          {hint && !open && (
-            <span className="block text-xs truncate" style={{ color: 'var(--ds-muted)' }}>{hint}</span>
-          )}
-        </span>
-        <ChevronDown
-          className="w-4 h-4 shrink-0 transition-transform"
-          style={{ color: 'var(--ds-muted)', transform: open ? 'rotate(180deg)' : undefined }}
-          aria-hidden="true"
-        />
-      </button>
-      {open && <div className="px-5 pb-5">{children}</div>}
-    </section>
-  );
 }
 
 /** Sekundära åtgärder samlade bakom en enda "Mer"-knapp i stället för många synliga knappar. */
@@ -2764,7 +2722,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
     const propTabs: Array<{ key: typeof activeTab; label: string; count?: number }> = localCoordinator
       ? [{ key: 'overview', label: 'Översikt' }]
       : [
-      { key: 'overview', label: 'Översikt & Avtal' },
+      { key: 'overview', label: 'Översikt' },
       {
         key: 'boundaries',
         label: 'Gränsdragning',
@@ -2984,44 +2942,9 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
         </header>
         <div key={activeTab} id="lokalkort-panel" className="ds-detail-dialog-body p-4 sm:p-5" role="tabpanel"
           aria-labelledby={'lokalkort-tab-' + activeTab} tabIndex={0}>
-        {/* TAB 1: Översikt & Avtal */}
+        {/* TAB 1: Översikt */}
         {activeTab === 'overview' && (
           <div className="space-y-5">
-            {!localCoordinator && (
-            <DisclosureSection
-              title="Avtal"
-              hint="Hyresavtal och villkor — öppna vid behov"
-            >
-            <PropertyAgreementView
-              key={selectedProperty.id}
-              property={selectedProperty}
-              documents={propAllDocs}
-              occupancyNames={new Map(propOccupancies.map(occ => [occ.id, occ.name]))}
-              onOpenFile={handleOpenPreview}
-              onManageDrawings={() => {
-                setDokSubView('drawings');
-                setActiveTab('dok');
-              }}
-              onManageDocuments={() => {
-                setDocKindFilter('Hyresavtal');
-                setShowArchivedDocs(false);
-                setDokSubView('docs');
-                setActiveTab('dok');
-              }}
-            />
-            </DisclosureSection>
-            )}
-            <DisclosureSection
-              title="Kopplade filer"
-              hint="Länkade dokument och mappar — öppna vid behov"
-            >
-            <PropertyLinkedFilesSection
-              propertyId={selectedProperty.id}
-              category="avtal"
-              properties={properties}
-              canEdit={canEdit}
-            />
-            </DisclosureSection>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               <div className="ds-card p-5 space-y-3">
                 <div className="flex items-center justify-between border-b border-[var(--ds-border-soft)] pb-2">
