@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dropOverview, moveOverview, normalizeOverview, overviewCards } from './overviewLayout.ts';
+import { dropOverview, moveOverview, normalizeOverview, overviewCards, OVERVIEW_CARDS, OVERVIEW_LABELS } from './overviewLayout.ts';
 import { applyUserProfileUpdate } from './userProfileMerge.ts';
 
 describe('overview layout', () => {
@@ -45,6 +45,12 @@ describe('overview layout', () => {
     });
     expect(normalizeOverview(merged.dashPrefs).sizes).toEqual({ news: 'small', todo: 'tall', workorders: 'medium', projects: 'medium' });
     expect(merged.dashPrefs?.quickTiles).toEqual(['example']);
+  });
+  it('registry is the whole overview: every card labelled, unknown/future cards ignored', () => {
+    expect(OVERVIEW_CARDS).toEqual(Object.keys(OVERVIEW_LABELS));
+    const layout = normalizeOverview({ order: ['fastighetshjalpen', 'ramImport', 'news'], hidden: ['ramImport'] });
+    expect(layout.order).toEqual(OVERVIEW_CARDS);
+    expect(layout.hidden).toEqual([]);
   });
   it('cannot move into an unavailable card', () => {
     const initial = normalizeOverview();

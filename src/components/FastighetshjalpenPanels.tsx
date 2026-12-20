@@ -138,7 +138,7 @@ const SEVERITY_COLOR: Record<string, string> = {
   info: 'var(--ds-accent)',
 };
 
-/** Kompakt rad under notiserna på översikten: ikon + siffra, detaljer vid tryck, ignorera per insikt/alla. */
+/** Insikter i Verktyg (aldrig på översikten): ikon + siffra, detaljer vid tryck, ignorera per insikt/alla. */
 export function FastighetshjalpenInsightsPanel(props: {
   workorders: WorkOrder[];
   properties: Property[];

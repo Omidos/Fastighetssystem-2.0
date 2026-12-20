@@ -24,7 +24,7 @@ describe('UI-feedback: demo-notis, ikoner, hjälp', () => {
     expect(intro).toContain('aria-expanded');
     expect(intro).not.toContain('grid gap-3 sm:grid-cols-3');
     const dash = read('src/components/DashboardOverview.tsx');
-    expect(dash.indexOf('<DemoIntro />')).toBeGreaterThan(dash.indexOf('FastighetshjalpenInsightsPanel'));
+    expect(dash).not.toContain('FastighetshjalpenInsightsPanel');
     expect(dash.lastIndexOf('<DemoIntro />')).toBeGreaterThan(dash.length - 400);
   });
 

@@ -20,3 +20,14 @@ allt med text.
 Före ny text, fråga: Kan det uttryckas med en symbol? Visas genom
 rörelse? Förstås genom återkoppling? Behöver det synas hela tiden?
 Kan något tas bort utan att försämra förståelsen?
+
+
+## Översiktens widgets
+
+Översikten består endast av widgets i registret (`OVERVIEW_CARDS`).
+Varje widget är en `ds-workspace-panel` med samma design och funktion:
+visa/dölj, flytta mellan kolumner och storlek S/M/L via Anpassa.
+Inget får klistras fast i en annan widget eller läggas globalt ovanför
+översikten. Fastighetshjälpen och DB-import (RAM, endast demo) bor i
+Verktyg — aldrig på översikten. Ny funktion på översikten = ny widget
+i registret, annars hör den hemma på sin egen sida.

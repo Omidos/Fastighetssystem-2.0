@@ -143,6 +143,7 @@ const DatabaseTableToolView = lazy(() => import('./components/DatabaseTableToolV
 // __FASTIGHET_DEMO_BUILD__ false och hela komponenten (inkl. SQLite-läsaren)
 // tree-shakas bort ur artefakten.
 declare const __FASTIGHET_DEMO_BUILD__: boolean;
+const FastighetshjalpenInsightsPanel = lazy(() => import('./components/FastighetshjalpenPanels.tsx').then(module => ({ default: module.FastighetshjalpenInsightsPanel })));
 const RamImportPanel = __FASTIGHET_DEMO_BUILD__
   ? lazy(() => import('./components/RamImportPanel.tsx').then(module => ({ default: module.RamImportPanel })))
   : null;
@@ -2522,25 +2523,6 @@ export default function App() {
             </div>
           )}
 
-          {RamImportPanel && (
-            <div className="w-full px-4 sm:px-6 lg:px-8 pt-3">
-              <Suspense fallback={null}>
-                <RamImportPanel
-                  onApplied={(user) => {
-                    setActiveUserId(user.id);
-                    activeUserIdRef.current = user.id;
-                    void loadAllData(user.id, { silent: true });
-                  }}
-                  onCleared={(user) => {
-                    setActiveUserId(user.id);
-                    activeUserIdRef.current = user.id;
-                    void loadAllData(user.id, { silent: true });
-                  }}
-                />
-              </Suspense>
-            </div>
-          )}
-
           {(() => {
             const maintenance = evaluateMaintenance(moduleConfig.maintenance);
             if (maintenance.active && activeUser.role !== 'admin') {
@@ -3069,12 +3051,34 @@ export default function App() {
 
                 {currentView === 'jsonGraph' &&
                   canAccessView(activeUser, 'jsonGraph', moduleConfig) && (
+                    <div className="space-y-4">
+                      {/* Verktyg: Fastighetshjälpen + DB-import (demo) bor här, aldrig på översikten. */}
+                      <Suspense fallback={null}>
+                        <FastighetshjalpenInsightsPanel workorders={workorders} properties={properties} />
+                      </Suspense>
+                      {RamImportPanel && (
+                        <Suspense fallback={null}>
+                          <RamImportPanel
+                            onApplied={(user) => {
+                              setActiveUserId(user.id);
+                              activeUserIdRef.current = user.id;
+                              void loadAllData(user.id, { silent: true });
+                            }}
+                            onCleared={(user) => {
+                              setActiveUserId(user.id);
+                              activeUserIdRef.current = user.id;
+                              void loadAllData(user.id, { silent: true });
+                            }}
+                          />
+                        </Suspense>
+                      )}
                     <DatabaseTableToolView
                       properties={properties}
                       initialTab={adminToolsTab}
                       visibleTabs={VERKTYG_VISIBLE_TABS}
                       onDataChanged={() => void loadAllData(undefined, { silent: true })}
                     />
+                    </div>
                   )}
 
                 {(currentView === 'settings' || quickCreate === 'user' && activeUser.role === 'admin') && (

@@ -18,7 +18,6 @@ import {
 import { formatDate, SYSTEM_TODAY } from '../utils/formatters.ts';
 import { DeepNavTarget } from './Navbar.tsx';
 import { NewsFeedCard } from './NewsFeedCard.tsx';
-import { FastighetshjalpenInsightsPanel } from './FastighetshjalpenPanels.tsx';
 import { DemoIntro } from './DemoIntro.tsx';
 import { OutlookTodoPanel } from './OutlookTodoPanel.tsx';
 import { ClipboardList, EyeOff, FolderKanban, GripVertical, Pencil } from 'lucide-react';
@@ -243,9 +242,11 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   }
 
   const panels: Record<OverviewCard, React.ReactNode> = {
+    // Varje widget är EN ds-workspace-panel med samma design/funktion:
+    // visa/dölj, flytta, storlek. Inget får klistras fast i en annan widget.
+    // Fastighetshjälpen och DB-import bor i Verktyg, aldrig på översikten.
     news: (
-<div className="space-y-3">
-        <NewsFeedCard
+<NewsFeedCard
           news={news}
           currentUser={activeUser}
           onCreateNews={onCreateNews || (async () => {})}
@@ -253,9 +254,6 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           onDeleteNews={onDeleteNews || (async () => {})}
           onNavigate={onNavigate}
         />
-        {/* Fastighetshjälpen kompakt under notiserna — tar ingen egen fullbreddsyta. */}
-        <FastighetshjalpenInsightsPanel workorders={workorders} properties={properties} />
-      </div>
     ),
     todo: (
 <OutlookTodoPanel

@@ -11,7 +11,14 @@ export type OverviewColumn = 'left' | 'right';
 export const OVERVIEW_SIZES = ['small', 'medium', 'tall'] as const;
 export type OverviewSize = typeof OVERVIEW_SIZES[number];
 export type OverviewDropTarget = { column: OverviewColumn; anchor?: OverviewCard; after?: boolean };
-const defaults: OverviewCard[] = ['news', 'todo', 'workorders', 'projects'];
+// Widgetregister: översikten består ENDAST av dessa widgets. Ny widget =
+// ny post här + en ds-workspace-panel i DashboardOverview.panels (Record
+// tvingar fram den). Samma design/funktion för alla: visa/dölj, flytta
+// mellan kolumner, storlek S/M/L. Inget får klistras fast i en annan
+// widget eller läggas globalt ovanför översikten. Fastighetshjälpen och
+// DB-import (RAM, demo) bor i Verktyg — aldrig på översikten.
+export const OVERVIEW_CARDS: OverviewCard[] = ['news', 'todo', 'workorders', 'projects'];
+const defaults = OVERVIEW_CARDS;
 const defaultColumns: Record<OverviewCard, OverviewColumn> = {
   news: 'left', todo: 'right', workorders: 'left', projects: 'right',
 };
