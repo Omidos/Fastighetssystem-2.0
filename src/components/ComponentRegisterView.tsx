@@ -410,11 +410,6 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
             åtgärdsår = installationsår + livslängd.
           </p>
         </div>
-        {canEdit && (
-          <button type="button" onClick={openCreate} className="ds-btn-primary px-3 py-2 text-sm inline-flex items-center gap-1.5">
-            <Plus className="h-4 w-4" /> Ny komponent
-          </button>
-        )}
       </div>
 
       {error && (
@@ -486,6 +481,12 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
               </select>
             </label>
           </>
+        )}
+        {canEdit && (
+          <button type="button" onClick={openCreate} aria-label="Ny komponent"
+            className="ds-btn-primary px-3 py-2 text-sm inline-flex items-center gap-1.5 shrink-0">
+            <Plus className="h-4 w-4" /> Ny komponent
+          </button>
         )}
       </div>
 
