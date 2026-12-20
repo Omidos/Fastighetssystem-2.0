@@ -2057,6 +2057,77 @@ export function buildDemoBundle(): import('../types/index.ts').BackupBundle {
     },
   ];
 
+  // Påhittade passage-objekt + taggar + lathundar (bara demo-data).
+  const passageInventory: import('../types/index.ts').PassageAlarmInventoryItem[] = properties.slice(0, 6).map((prop, i) => {
+    const variants = [
+      { status: 'OK', passageSystem: 'RCO R-CARD M5', tagType: 'MIFARE DESFire', centralUnit: 'Central UC-50', tagReader: 'Läsare entré + avdelning', intercom: 'Porttelefon video', offlineDoors: 0, notes: 'Dörrmiljö entré: läsare, elslutbleck, dörrstängare kontrollerade.' },
+      { status: 'Åtgärd behövs', passageSystem: 'ARX', tagType: 'MIFARE Classic', centralUnit: 'Central ARX-2', tagReader: 'Läsare huvudentré', intercom: 'Porttelefon ljud', offlineDoors: 2, notes: 'Två dörrar offline — kontrollera nätverk till central.' },
+      { status: 'OK', passageSystem: 'Salto KS', tagType: 'Salto tagg', centralUnit: 'Central Salto Node', tagReader: 'Läsare personalentré', intercom: '—', offlineDoors: 0, notes: 'Taggar utlämnade med kvittens.' },
+      { status: 'Uppföljning', passageSystem: 'RCO R-CARD M5', tagType: 'MIFARE DESFire', centralUnit: 'Central UC-50', tagReader: 'Läsare trapphus A/B', intercom: 'Porttelefon video', offlineDoors: 1, notes: 'Dörrstängare trapphus B slår igen för hårt.' },
+      { status: 'Installation pågår', passageSystem: 'Bewator Entro', tagType: 'EM-tagg', centralUnit: 'Central Entro SR34i', tagReader: 'Läsare entré (ny)', intercom: 'Porttelefon under installation', offlineDoors: 0, notes: 'Ny dörrmiljö entré installeras, besiktning kvar.' },
+      { status: 'Måste bytas', passageSystem: 'Äldre system', tagType: 'EM-tagg', centralUnit: 'Central (EOL)', tagReader: 'Läsare driftport', intercom: '—', offlineDoors: 3, notes: 'Centralen har nått livslängd — planera byte.' },
+    ][i];
+    return {
+      id: `demo-passage-${i + 1}`, propertyId: prop.id, occupancyId: `demo-occ-${i + 1}`,
+      objectNo: prop.objectNo || '', propertyName: prop.name, occupancyName: prop.name,
+      address: prop.address, landlord: prop.landlord || '', status: variants.status,
+      passageSystem: variants.passageSystem, tagType: variants.tagType, intercom: variants.intercom,
+      centralSwitch: 'Switch teknikrum', macAddress: '', centralIp: '', centralUnit: variants.centralUnit,
+      switchPort: '', visitedDate: ago5Days, priority: variants.status === 'OK' ? 'Låg' : 'Hög',
+      installDate: '2023-05-15', contractNo: '', supplier: 'Exempel Leverantör AB', drawings: '',
+      offlineDoors: variants.offlineDoors, hotelLocks: '', staffCount: '', serviceContract: 'Serviceavtal demo',
+      supplierContact: '', supplierContactInfo: '', tagReader: variants.tagReader, ups: 'UPS 30 min',
+      notes: variants.notes, alarmHwId: '', alarmActivity: '', alarmActive: 'Ja',
+      alarmModel: 'Larmcentral demo', alarmTechnology: 'Trådbunden', updatedAt: now, updatedBy: 'Demo',
+    };
+  });
+
+  const demoKeys: import('../types/index.ts').KeyRecord[] = [
+    { id: 'demo-tagg-1', propertyId: 'demo-prop-1', keyNumber: 'TAG-1001', kind: 'Tagg', holderName: 'Personal A (demo)', accessGroup: 'Personal', status: 'Utlämnad', lifecycleStatus: 'active', issuedDate: ago5Days },
+    { id: 'demo-tagg-2', propertyId: 'demo-prop-1', keyNumber: 'TAG-1002', kind: 'Tagg', holderName: 'Personal B (demo)', accessGroup: 'Personal', status: 'Utlämnad', lifecycleStatus: 'active', issuedDate: ago2Days },
+    { id: 'demo-tagg-3', propertyId: 'demo-prop-5', keyNumber: 'TAG-5001', kind: 'Tagg', holderName: 'Nattpersonal (demo)', accessGroup: 'Natt', status: 'Utlämnad', lifecycleStatus: 'active', issuedDate: ago5Days },
+    { id: 'demo-tagg-4', propertyId: 'demo-prop-4', keyNumber: 'TAG-4001', kind: 'Passerkort', holderName: 'Lärare (demo)', accessGroup: 'Skola', status: 'Återlämnad', lifecycleStatus: 'returned', issuedDate: ago5Days, returnedDate: ago2Days },
+  ];
+
+  const demoGuides: import('../types/index.ts').GuideItem[] = [
+    {
+      id: 'demo-guide-dorr', title: '🚪 Dörren stänger inte', category: 'Passage', pinned: true,
+      summary: '👀 → 🧹 → 🔋 → 📞',
+      content: '1 👀 Titta: står något i vägen för dörren?\n2 🧹 Rensa tröskel och dörrblad från grus/smuts.\n3 🚪 Stäng för hand — går det trögt? Notera var det tar emot.\n4 🔋 Läsaren lyser? Ingen lampa = anmäl direkt.\n5 📞 Dörren får ALDRIG stå öppen: ring jour/chefstöd och gör felanmälan.',
+      rows: [
+        { label: '👀 1', value: 'Hinder i vägen?' },
+        { label: '🧹 2', value: 'Rensa tröskeln' },
+        { label: '🚪 3', value: 'Stäng för hand, känn efter' },
+        { label: '📞 4', value: 'Öppen dörr = ring jour direkt' },
+      ],
+      updatedAt: now, updatedBy: 'Demo',
+    },
+    {
+      id: 'demo-guide-larm', title: '🔔 Larmet tjuter — tysta rätt', category: 'Larm', pinned: true,
+      summary: '🔕 → 👀 → 📞 → ✅',
+      content: '1 🔕 Tysta i panelen med din kod (om du har behörighet).\n2 👀 Läs av vilken zon/dörr panelen visar.\n3 🚪 Kontrollera dörren/sensorn på plats — är den stängd?\n4 📞 Har larmcentralen hört av sig? Ring dem om osäker.\n5 ✅ Återställ panelen först när orsaken är klar. Felanmäl om det upprepas.',
+      rows: [
+        { label: '🔕 1', value: 'Tysta i panelen' },
+        { label: '👀 2', value: 'Vilken zon visar panelen?' },
+        { label: '🚪 3', value: 'Kolla dörren på plats' },
+        { label: '📞 4', value: 'Larmcentralen kontaktad?' },
+      ],
+      updatedAt: now, updatedBy: 'Demo',
+    },
+    {
+      id: 'demo-guide-tagg', title: '🏷️ Taggen fungerar inte', category: 'Passage', pinned: true,
+      summary: '🏷️ → 💡 → 🚪 → 📞',
+      content: '1 🏷️ Håll taggen stilla mot läsaren i 2 sekunder.\n2 💡 Grön lampa = ok. Röd = ingen behörighet. Ingen lampa = läsaren saknar ström.\n3 🚪 Prova en annan dörr — fungerar taggen där är det läsaren.\n4 🧲 Håll taggen borta från mobil/magnetlås i plånboken.\n5 📞 Fungerar den ingenstans: felanmäl med taggnummer (står på taggen).',
+      rows: [
+        { label: '🏷️ 1', value: 'Håll stilla 2 sekunder' },
+        { label: '💡 2', value: 'Grön/röd/ingen lampa?' },
+        { label: '🚪 3', value: 'Prova annan dörr' },
+        { label: '📞 4', value: 'Felanmäl med taggnummer' },
+      ],
+      updatedAt: now, updatedBy: 'Demo',
+    },
+  ];
+
   const occupancies: import('../types/index.ts').Occupancy[] = properties.map((p, idx) => ({
     id: `demo-occ-${idx + 1}`,
     propertyId: p.id,
@@ -2098,7 +2169,8 @@ export function buildDemoBundle(): import('../types/index.ts').BackupBundle {
       installations,
       equipment,
       boundaries: [],
-      keys: [],
+      passageInventory,
+      keys: demoKeys,
       suppliers,
       purchases,
       budgets: [
@@ -2128,6 +2200,7 @@ export function buildDemoBundle(): import('../types/index.ts').BackupBundle {
         orgShortName: 'Demo',
         orgCity: '',
         orgDefaultKstl: '',
+        guides: demoGuides,
         updatedAt: now,
       },
     },

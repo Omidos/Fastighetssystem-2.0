@@ -535,9 +535,11 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
             </thead>
             <tbody>
               {filtered.map((c) => (
-                <tr key={c.id} style={{ borderBottom: '1px solid var(--ds-border-soft)' }}>
+                <tr key={c.id} className="cursor-pointer hover:bg-[var(--ds-surface-2)]" style={{ borderBottom: '1px solid var(--ds-border-soft)' }}
+                  onClick={(e) => { if (!(e.target as HTMLElement).closest('button,details,a,input,select')) openEdit(c); }}>
                   <td className="p-3">
-                    <div className="font-semibold">{c.name}</div>
+                    <button type="button" className="font-semibold text-left cursor-pointer hover:underline"
+                      aria-label={`Öppna ${c.name}`} onClick={() => openEdit(c)}>{c.name}</button>
                     <div style={{ color: 'var(--ds-muted)' }}>
                       {c.kind}{c.location ? ` · ${c.location}` : ''}
                     </div>
@@ -597,11 +599,11 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
       {form && (
         <div className="ds-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="component-form-title"
           onMouseDown={(e) => { if (e.target === e.currentTarget) setForm(null); }}>
-          <DetailDialogPanel>
+          <DetailDialogPanel reserveHelpSpace helpTitle="Komponent" helpText="Detaljer och redigering för komponenten. Åtgärdsår räknas fram: installationsår + livslängd.">
             <form onSubmit={saveForm}>
               <div className="ds-detail-dialog-header p-4 flex items-center justify-between gap-3">
                 <h3 id="component-form-title" className="font-bold">
-                  {form.id ? 'Redigera komponent' : 'Ny komponent'}
+                  {form.id ? form.name || 'Komponent' : 'Ny komponent'}
                 </h3>
                 <button type="button" className="ds-icon-btn ds-btn-secondary" aria-label="Stäng" onClick={() => setForm(null)}>
                   <X className="h-4 w-4" />

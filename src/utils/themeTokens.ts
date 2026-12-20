@@ -13,20 +13,20 @@ export interface ThemeOptionMeta {
 
 export const THEME_OPTIONS: ThemeOptionMeta[] = [
   {
-    key: 'intranet',
-    name: 'Intranät',
-    tag: 'Rekommenderad',
-    note: 'Ren vit meny, toppbar och kort på sval ljus sidbakgrund (#F7F9FD) med dimblå accenter.',
-    topbarStyle: 'clean',
-    swatches: ['#FFFFFF', '#F7F9FD', '#E7EFF7', '#365A7A'],
-  },
-  {
     key: 'fastighet',
     name: 'Fastighetssystem Grön',
-    tag: 'Mjuk grön',
+    tag: 'Standard',
     note: 'Vit toppmeny och vita kort på en nästan vit, svagt grön bakgrund med dämpade gröna accenter.',
     topbarStyle: 'clean',
     swatches: ['#FFFFFF', '#F7FAF8', '#E9F1EB', '#456653'],
+  },
+  {
+    key: 'intranet',
+    name: 'Intranät',
+    tag: '',
+    note: 'Ren vit meny, toppbar och kort på sval ljus sidbakgrund (#F7F9FD) med dimblå accenter.',
+    topbarStyle: 'clean',
+    swatches: ['#FFFFFF', '#F7F9FD', '#E7EFF7', '#365A7A'],
   },
   {
     key: 'glas',
@@ -47,7 +47,7 @@ export const THEME_OPTIONS: ThemeOptionMeta[] = [
 ];
 
 export const DEFAULT_APPEARANCE: AppearanceConfig = {
-  theme: 'intranet',
+  theme: 'fastighet',
   mode: 'light',
   density: 'kompakt',
   colorBlind: false,
@@ -464,4 +464,4 @@ export function applyAppearance(cfg: AppearanceConfig): void {
 
 
 
-// Intranät is the default; Fastighetssystem Grön is opt-in.
+// Fastighetssystem Grön är standard (Omids val 2026-12-20).

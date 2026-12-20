@@ -30,6 +30,31 @@ import {
 import { CameraCaptureButton } from './CameraCaptureButton.tsx';
 import { StandardExportButton, type StandardExportSheet } from './StandardExportButton.tsx';
 
+declare const __FASTIGHET_DEMO_BUILD__: boolean;
+
+/** Påhittade demo-artiklar med enkel illustration (bara demo-bygget). */
+function demoReuseItems(properties: Property[]): ReuseItem[] {
+  if (typeof __FASTIGHET_DEMO_BUILD__ === 'undefined' || !__FASTIGHET_DEMO_BUILD__ || !properties.length) return [];
+  const img = (emoji: string, bg: string) =>
+    'data:image/svg+xml;utf8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="180"><rect width="240" height="180" fill="${bg}"/><text x="120" y="115" font-size="84" text-anchor="middle">${emoji}</text></svg>`);
+  const now = new Date().toISOString();
+  const seed: Array<[string, ReuseCategory, ReuseCondition, number, string, string, string]> = [
+    ['Dörrstängare (demo)', 'Övrigt', 'Bra skick', 4, '🚪', '#e9f1eb', 'Förråd plan 1'],
+    ['Kontorsstol (demo)', 'Möbler', 'Bruksskick', 6, '🪑', '#e7eff7', 'Mötesrum B'],
+    ['Hylla 180 cm (demo)', 'Möbler', 'Bra skick', 2, '🗄️', '#f3ead9', 'Arkiv'],
+    ['Takarmatur LED (demo)', 'Belysning & Inredning', 'Nyskick', 8, '💡', '#fdf3d7', 'Teknikrum'],
+    ['Skrivbord 160×80 (demo)', 'Möbler', 'Bra skick', 3, '🖥️', '#e9f1eb', 'Kontor plan 2'],
+  ];
+  return seed.map(([title, category, condition, quantity, emoji, bg, loc], i) => ({
+    id: `demo-reuse-${i + 1}`, title, category, condition, quantity,
+    status: 'Tillgänglig' as const,
+    sourcePropertyId: properties[i % properties.length].id,
+    sourceLocation: loc, photoDataUrl: img(emoji, bg),
+    note: 'Påhittad demo-artikel.', createdBy: 'Demo', createdAt: now, updatedAt: now,
+  }));
+}
+
 interface ReuseViewProps {
   properties: Property[];
   installations: Installation[];
@@ -99,7 +124,7 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
     let active = true;
     loadReuseItems().then((loaded) => {
       if (active) {
-        setItems(loaded);
+        setItems(loaded.length ? loaded : demoReuseItems(properties));
         setLoading(false);
       }
     });

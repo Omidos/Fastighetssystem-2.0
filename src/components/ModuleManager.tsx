@@ -731,11 +731,7 @@ export const ModuleManager: React.FC<ModuleManagerProps> = ({
           <div className="ds-card p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-base font-bold">Grundtema</h2>
-                <p className="text-xs mt-0.5" style={{ color: 'var(--ds-muted)' }}>
-                  Rena, ljusa teman med vit vänstermeny och lugna bakgrunder. Sparas på{' '}
-                  {activeUser?.name || 'din profil'}.
-                </p>
+                <h2 className="text-base font-bold">Tema</h2>
               </div>
               <button
                 type="button"
@@ -743,7 +739,7 @@ export const ModuleManager: React.FC<ModuleManagerProps> = ({
                 className="text-xs font-semibold underline cursor-pointer shrink-0 whitespace-nowrap"
                 style={{ color: 'var(--ds-accent)' }}
               >
-                Återställ Intranät
+                Återställ standard
               </button>
             </div>
 
@@ -761,7 +757,7 @@ export const ModuleManager: React.FC<ModuleManagerProps> = ({
                         customTheme: undefined,
                       })
                     }
-                    className="p-4 text-left transition-all cursor-pointer"
+                    className="p-3 text-left transition-all cursor-pointer" aria-pressed={selected} aria-label={t.name}
                     style={{
                       backgroundColor: selected ? 'var(--ds-accent-soft)' : 'var(--ds-surface-2)',
                       border: selected ? '2px solid var(--ds-accent)' : '1px solid var(--ds-border)',
@@ -769,70 +765,35 @@ export const ModuleManager: React.FC<ModuleManagerProps> = ({
                       borderRadius: 'var(--ds-radius)',
                     }}
                   >
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <div className="flex items-center gap-1.5">
-                        {t.swatches.map((hex, i) => (
-                          <span
-                            key={i}
-                            className="w-4 h-4 rounded-full border border-black/15 inline-block"
-                            style={{ backgroundColor: hex }}
-                          />
-                        ))}
+                    <div className="flex h-16 overflow-hidden rounded-lg border mb-2" style={{ borderColor: 'var(--ds-border)', backgroundColor: t.swatches[1] }} aria-hidden="true">
+                      <div className="w-8 shrink-0 p-1.5 space-y-1" style={{ backgroundColor: t.swatches[0] }}>
+                        <span className="block h-2.5 rounded" style={{ backgroundColor: t.swatches[2] }} />
+                        <span className="block h-2.5 rounded" style={{ backgroundColor: t.swatches[2], opacity: 0.6 }} />
                       </div>
-                      {selected ? (
-                        <Check className="w-4 h-4 shrink-0" style={{ color: 'var(--ds-accent)' }} />
-                      ) : (
-                        <span className="text-[11px] font-semibold" style={{ color: 'var(--ds-muted)' }}>
-                          {t.tag}
+                      <div className="flex-1 min-w-0">
+                        <div className="h-4" style={{ backgroundColor: t.swatches[0] }} />
+                        <div className="m-1.5 rounded-md bg-white p-1.5 flex items-center justify-between">
+                          <span className="h-2 w-10 rounded-full" style={{ backgroundColor: t.swatches[2] }} />
+                          <span className="h-3.5 w-7 rounded" style={{ backgroundColor: t.swatches[3] }} />
+                        </div>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <p className="flex-1 min-w-0 truncate text-sm font-bold" style={{ color: 'var(--ds-ink-strong)' }}>{t.name}</p>
+                      {t.tag && !selected && (
+                        <span className="text-[11px] font-semibold shrink-0" style={{ color: 'var(--ds-muted)' }}>{t.tag}</span>
+                      )}
+                      {selected && (
+                        <span className="inline-flex items-center justify-center w-5 h-5 rounded-full shrink-0" style={{ backgroundColor: 'var(--ds-accent)', color: 'var(--ds-accent-ink)' }} aria-label="Valt tema">
+                          <Check className="w-3.5 h-3.5" />
                         </span>
                       )}
                     </div>
-                    <p className="text-sm font-bold" style={{ color: 'var(--ds-ink-strong)' }}>{t.name}</p>
-                    <p className="text-xs mt-1 leading-snug" style={{ color: 'var(--ds-muted)' }}>
-                      {t.note}
-                    </p>
                   </button>
                 );
               })}
             </div>
           </div>
-
-          <section className="ds-card p-5 space-y-3" aria-label="Stilprover">
-            <div>
-              <h3 className="text-sm font-bold">Tre lugna stilprover</h3>
-              <p className="text-xs" style={{ color: 'var(--ds-muted)' }}>Jämför här. Inget ändras förrän du väljer Använd.</p>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {[
-                { name: 'Dimblå', page: '#F7F9FD', soft: '#E7EFF7', accent: '#365A7A', note: 'Sval och nära nuvarande stil' },
-                { name: 'Salvia', page: '#F6FAF8', soft: '#E6F1EA', accent: '#416653', note: 'Diskret grön, vit topp och meny' },
-                { name: 'Puder', page: '#FAF8FC', soft: '#F0E7F5', accent: '#694F78', note: 'Mjuk lila accent, utan färgstark topp' },
-              ].map((p) => (
-                <div key={p.name} className="rounded-xl overflow-hidden border" style={{ borderColor: 'var(--ds-border)' }}>
-                  <div className="flex h-20" style={{ backgroundColor: p.page, color: '#252B35' }} aria-hidden="true">
-                    <div className="w-9 p-2 bg-white border-r border-slate-100"><span className="block h-4 rounded-md" style={{ backgroundColor: p.soft }} /></div>
-                    <div className="flex-1 min-w-0">
-                      <div className="h-5 bg-white border-b border-slate-100 px-2 text-[10px]">Översikt</div>
-                      <div className="m-2 p-1.5 rounded-lg bg-white flex gap-1 items-center justify-between">
-                        <span className="rounded-full px-1.5 text-[10px]" style={{ backgroundColor: p.soft }}>Aktiv</span>
-                        <span className="rounded-md px-1.5 text-[10px]" style={{ backgroundColor: p.accent, color: '#FFFFFF' }}>Ny</span>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="p-3 space-y-1">
-                    <p className="text-sm font-semibold">{p.name}</p>
-                    <p className="text-xs" style={{ color: 'var(--ds-muted)' }}>{p.note}</p>
-                    <button className="ds-btn-secondary text-xs" type="button" title={'Använd stilprovet ' + p.name} aria-label={'Använd stilprovet ' + p.name} onClick={() => onChangeAppearance({
-                      ...appearance, theme: 'intranet', customTheme: {
-                        ...appearance.customTheme, accent: p.accent, pageBg: p.page,
-                        sidebarBg: '#FFFFFF', topbarBg: '#FFFFFF', cardBg: '#FFFFFF', radius: 'rounded',
-                      },
-                    })}>Använd</button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
 
           {/* 2. Anpassa tema — välj egna färger på menyer, bakgrund, kort, rundning & glas */}
           <div className="ds-card p-5 space-y-5">
@@ -842,9 +803,6 @@ export const ModuleManager: React.FC<ModuleManagerProps> = ({
                   <Palette className="w-4 h-4 shrink-0" style={{ color: 'var(--ds-accent)' }} />
                   <span>Anpassa tema</span>
                 </h3>
-                <p className="text-xs mt-0.5" style={{ color: 'var(--ds-muted)' }}>
-                  Välj egna färger på toppmeny, vänstermeny, bakgrund, kort, hörnrundning och glaseffekt — ändras direkt.
-                </p>
               </div>
               {hasCustom && (
                 <button
@@ -968,20 +926,7 @@ export const ModuleManager: React.FC<ModuleManagerProps> = ({
                     <div className="flex items-center justify-between gap-2">
                       <div>
                         <p className="text-xs font-bold">{ctrl.label}</p>
-                        <p className="text-[11px]" style={{ color: 'var(--ds-muted)' }}>
-                          {ctrl.hint}
-                        </p>
                       </div>
-                      <span
-                        className="font-mono text-[11px] uppercase px-1.5 py-0.5 rounded border"
-                        style={{
-                          borderColor: 'var(--ds-border)',
-                          backgroundColor: 'var(--ds-surface-solid)',
-                          color: isOverridden ? 'var(--ds-accent)' : 'var(--ds-muted)',
-                        }}
-                      >
-                        {currentHex}
-                      </span>
                     </div>
 
                     <div className="flex flex-wrap items-center gap-2">
@@ -1051,9 +996,6 @@ export const ModuleManager: React.FC<ModuleManagerProps> = ({
               >
                 <div>
                   <p className="text-xs font-bold">Täthet</p>
-                  <p className="text-[11px]" style={{ color: 'var(--ds-muted)' }}>
-                    Styr avstånd och höjd i tabeller, knappar och kort.
-                  </p>
                 </div>
                 <div className="ds-segmented w-fit" role="group" aria-label="Välj täthet">
                   {(
@@ -1097,9 +1039,6 @@ export const ModuleManager: React.FC<ModuleManagerProps> = ({
               >
                 <div>
                   <p className="text-xs font-bold">Hörnrundning</p>
-                  <p className="text-[11px]" style={{ color: 'var(--ds-muted)' }}>
-                    Bestämmer hur rundade kort, knappar och flikar ska vara.
-                  </p>
                 </div>
                 <div className="ds-segmented w-fit">
                   {(

@@ -12,6 +12,7 @@ import {
 import { normalizeThemeKey, sanitizeCustomTheme, VALID_THEMES } from './themeTokens.ts';
 
 const VALID_MODES: ReadonlyArray<AppearanceConfig['mode']> = ['light', 'dark', 'amoled', 'auto'];
+const VALID_DENSITIES: ReadonlyArray<AppearanceConfig['density']> = ['kompakt', 'standard', 'luftig', 'falt', 'auto'];
 const VALID_WIDGET_SIZES: ReadonlyArray<DashboardWidgetSize> = ['small', 'medium', 'wide', 'tall'];
 
 function sanitizeHiddenThemes(raw?: ReadonlyArray<AppTheme> | null): AppTheme[] {
@@ -38,7 +39,9 @@ export function sanitizeProfileAppearance(
     mode: VALID_MODES.includes(raw.mode as AppearanceConfig['mode'])
       ? (raw.mode as AppearanceConfig['mode'])
       : 'light',
-    density: 'kompakt',
+    density: VALID_DENSITIES.includes(raw.density as AppearanceConfig['density'])
+      ? (raw.density as AppearanceConfig['density'])
+      : 'kompakt',
     colorBlind: Boolean(raw.colorBlind),
     dyslexic: Boolean(raw.dyslexic),
     glassEffect: Boolean(raw.glassEffect),

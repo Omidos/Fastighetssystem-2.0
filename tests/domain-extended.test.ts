@@ -186,7 +186,7 @@ describe('FASTIGHETSSYSTEM-domänregler (ekonomi, SLA, dubbletter, karta, behör
         appearance: {
           theme: 'excel',
           mode: 'light',
-          density: 'kompakt',
+          density: 'luftig',
           colorBlind: false,
           dyslexic: false,
           glassEffect: true,
@@ -203,7 +203,7 @@ describe('FASTIGHETSSYSTEM-domänregler (ekonomi, SLA, dubbletter, karta, behör
     );
     expect(ok.appearance?.theme).toBe('excel');
     expect(ok.appearance?.glassEffect).toBe(true);
-    expect(ok.appearance?.density).toBe('kompakt');
+    expect(ok.appearance?.density).toBe('luftig');
     expect(ok.appearance?.customTheme).toEqual({
       accent: '#005b82',
       topbarBg: '#005b82',
@@ -222,8 +222,8 @@ describe('FASTIGHETSSYSTEM-domänregler (ekonomi, SLA, dubbletter, karta, behör
       {},
       { appearance: { theme: 'okant' as never, mode: 'light', density: 'auto' as never, colorBlind: false, dyslexic: false } }
     );
-    expect(bad.appearance?.theme).toBe('intranet');
-    expect(bad.appearance?.density).toBe('kompakt');
+    expect(bad.appearance?.theme).toBe('fastighet');
+    expect(bad.appearance?.density).toBe('auto');
   });
 
   it('begränsar sparade vyer i profilen till giltiga scope-värden', () => {

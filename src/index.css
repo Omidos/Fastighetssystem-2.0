@@ -733,26 +733,38 @@ html[data-density="luftig"] {
   --ds-cell-py: 12px;
 }
 
-html[data-density="luftig"] .ds-card {
+/* Tätheten ska synas direkt överallt: kort, tabeller, knappar, fält, rader. */
+html[data-density] .ds-card {
   padding: var(--ds-card-pad);
 }
 
-html[data-density="luftig"] table td,
-html[data-density="luftig"] table th {
+html[data-density] table td,
+html[data-density] table th {
   padding-top: var(--ds-cell-py);
   padding-bottom: var(--ds-cell-py);
 }
 
-html[data-density="standard"] table td,
-html[data-density="standard"] table th {
-  padding-top: var(--ds-cell-py);
-  padding-bottom: var(--ds-cell-py);
+html[data-density] .ds-segmented-btn,
+html[data-density] .ds-btn-primary,
+html[data-density] .ds-btn-secondary {
+  min-height: var(--ds-btn);
 }
+
+html[data-density] .ds-input,
+html[data-density] select.ds-input {
+  min-height: var(--ds-ctl-h);
+}
+
+html[data-density="kompakt"] .ds-workspace-row { padding-top: 6px; padding-bottom: 6px; }
+html[data-density="standard"] .ds-workspace-row { padding-top: 9px; padding-bottom: 9px; }
+html[data-density="luftig"] .ds-workspace-row { padding-top: 13px; padding-bottom: 13px; }
 
 html[data-density="falt"] {
   --ds-btn: 48px;
   --ds-ctl-h: 48px;
   --ds-gap: 12px;
+  --ds-card-pad: 16px;
+  --ds-cell-py: 10px;
 }
 
 /* --- TILLGÄNGLIGHET --- */
