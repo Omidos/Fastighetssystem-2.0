@@ -42,6 +42,7 @@ Self-healing: watchdog start (`--watch`) restarts on crash/hang,
 autostart on login, maintenance mode with advance notice, and automatic
 rollback if an update fails to start. See
 [docs/en/OPERATIONS.md](docs/en/OPERATIONS.md).
+Design principle: [visual first, text second](docs/en/DESIGN.md).
 
 
 ## Highlights

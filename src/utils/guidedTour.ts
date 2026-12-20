@@ -19,40 +19,40 @@ export const TOUR_CHAPTERS: TourChapter[] = [
     id: 'dashboard', view: 'dashboard',
     title: { sv: 'Översikt', en: 'Overview' },
     body: {
-      sv: 'Din startsida: nyheter, att göra, mina ärenden och Fastighetshjälpens insikter. Viktigaste först — resten finns vid behov.',
-      en: 'Your start page: news, to-dos, my cases and Property Assistant insights. Most important first — the rest is there when needed.',
+      sv: 'Nyheter, att göra och Fastighetshjälpens insikter — viktigaste först.',
+      en: 'News, to-dos and Property Assistant insights — most important first.',
     },
   },
   {
     id: 'properties', view: 'properties',
     title: { sv: 'Fastigheter & verksamheter', en: 'Properties & operations' },
     body: {
-      sv: 'Sök fastighet eller verksamhet. På fastighetssidan ser du först fastighet, adress, fastighetsägare och verksamheterna i huset — mer information öppnas vid behov.',
-      en: 'Search for a property or operation. The property page shows property, address, owner and the operations in the building first — more opens on demand.',
+      sv: 'Fastighet, adress, ägare och verksamheter i huset. Mer vid behov.',
+      en: 'Property, address, owner and operations in the building. More on demand.',
     },
   },
   {
     id: 'workorders', view: 'workorders',
     title: { sv: 'Ärenden & checklistor', en: 'Cases & checklists' },
     body: {
-      sv: 'Felanmälan med första-linjen-checklistor (dörr/passage, larm, hiss…). Kunden väljer aldrig prioritet — den sätts internt i triagen. Fastighetshjälpen föreslår kategori och prioritet med förklaring.',
-      en: 'Fault reports with first-line checklists (door/access, alarm, lift…). The customer never chooses priority — it is set internally in triage. Property Assistant suggests category and priority with an explanation.',
+      sv: 'Checklista först, prioritet sätts internt. Fastighetshjälpen föreslår.',
+      en: 'Checklist first, priority set internally. Property Assistant suggests.',
     },
   },
   {
     id: 'projects', view: 'projects',
     title: { sv: 'Projekt', en: 'Projects' },
     body: {
-      sv: 'Projekt från början till slut med färdig checklista. Flytt och nya verksamheter har beroenden — IT och passage kommer först när bygget är klart — och ändringslogg med kostnad och tid.',
-      en: 'Projects from start to finish with a ready-made checklist. Moves and new operations have dependencies — IT and access only after construction — and a change log with cost and time.',
+      sv: 'Färdig checklista, beroenden i rätt ordning, ändringslogg.',
+      en: 'Ready checklist, dependencies in order, change log.',
     },
   },
   {
     id: 'components', view: 'components',
     title: { sv: 'Komponenter & underhållsplan', en: 'Components & maintenance plan' },
     body: {
-      sv: 'Tak, hiss, ventilation, dörrar… med ålder, livslängd och felrisk. Underhållsplanen visar kommande åtgärder och kostnader per år.',
-      en: 'Roofs, lifts, ventilation, doors… with age, lifespan and failure risk. The maintenance plan shows upcoming actions and costs per year.',
+      sv: 'Ålder, livslängd, felrisk och kostnad per år.',
+      en: 'Age, lifespan, failure risk and cost per year.',
     },
   },
   {

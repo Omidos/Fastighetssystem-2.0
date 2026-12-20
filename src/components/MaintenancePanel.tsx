@@ -180,10 +180,10 @@ export const MaintenancePanel: React.FC<{
           <p className="text-xs text-slate-500">{authMode === 'demo' ? 'Demo: systemhälsa visas i riktig installation.' : 'Hämtar systemhälsa…'}</p>
         )}
         <div className="flex gap-2 flex-wrap">
-          <button type="button" onClick={() => void loadHealth()} className="ds-btn-control inline-flex items-center gap-1 px-3 py-1.5 text-xs rounded-lg border cursor-pointer" title="Uppdatera systemhälsa">
-            <RefreshCw className="w-3.5 h-3.5" /> Uppdatera
+          <button type="button" onClick={() => void loadHealth()} className="ds-btn-control inline-flex items-center gap-1 px-3 py-1.5 text-xs rounded-lg border cursor-pointer" title="Uppdatera systemhälsa" aria-label="Uppdatera systemhälsa">
+            <RefreshCw className="w-4 h-4" />
           </button>
-          <button type="button" onClick={() => void restart()} className="ds-btn-control px-3 py-1.5 text-xs rounded-lg border cursor-pointer" title="Starta om systemet (watchdog startar det igen)">
+          <button type="button" onClick={() => void restart()} className="ds-btn-control px-3 py-1.5 text-xs rounded-lg border cursor-pointer" title="Starta om systemet (watchdog startar det igen)" aria-label="Starta om systemet">
             Starta om systemet
           </button>
         </div>

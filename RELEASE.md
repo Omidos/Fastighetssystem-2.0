@@ -94,6 +94,7 @@ export och migrering till andra databaser.
   per synlig modul, nästa/föregående/hoppa över/avsluta när som helst,
   framsteg sparas så du fortsätter där du slutade. Startar aldrig av
   sig själv. Finns även i demon, svenska och engelska.
+- **Designprincip: visuellt först, text i andra hand** ([docs/DESIGN.md](docs/DESIGN.md)): ikoner och färgstatus framför text, kortare genomgångstexter med ikoner och punktframsteg, diskret rörelse som återkoppling, aria-labels kvar.
 - **Presentation med skärmbilder** från demon (påhittade data) i
   README och i demon under "Mer info": översikt, fastighetssida,
   checklistärende, projektchecklista, admin/moduler och genomgången.

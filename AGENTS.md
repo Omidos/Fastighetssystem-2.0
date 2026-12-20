@@ -19,3 +19,5 @@ Produktionsdata, personuppgifter, databaser, journaler, backuper,
 bilagor, loggar och lokala konfigurationer hör aldrig hemma i Git.
 Se [docs/SAKERHET_KLASSIFICERING_GDPR.md](docs/SAKERHET_KLASSIFICERING_GDPR.md)
 och [docs/KVALITETSKONTROLL.md](docs/KVALITETSKONTROLL.md).
+
+- Designprincip: visuellt först, text i andra hand — visa hellre än förklara, ikoner framför textknappar, färg/form/rörelse som återkoppling, visa vid behov och dölj annars, aria-labels och diskreta hjälptexter alltid. Se docs/DESIGN.md.

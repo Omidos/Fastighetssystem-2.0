@@ -35,10 +35,8 @@ export const DemoIntro: React.FC = () => {
       {open && (
         <div className="mt-2 space-y-2" style={{ lineHeight: 1.6 }}>
           <p>
-            Local-first verksamhetsstöd för fastighetsförvaltning: register,
-            felanmälan med intern prioritering, komponentregister och
-            underhållsplan samt Fastighetshjälpen, en lokal AI-kärna utan molntjänst.
-            Testa direkt i webbläsaren — källkoden finns på{' '}
+            Register, felanmälan, underhållsplan och Fastighetshjälpen (lokal AI, ingen molntjänst).
+            Källkod på{' '}
             <a href="https://github.com/Omidos/Fastighetssystem-2.0" target="_blank" rel="noopener noreferrer" className="underline font-medium">GitHub</a>.
           </p>
           <ol className="list-none p-0 m-0 flex flex-wrap gap-x-4 gap-y-1">
@@ -53,15 +51,15 @@ export const DemoIntro: React.FC = () => {
             <a href="https://github.com/Omidos/Fastighetssystem-2.0/blob/main/docs/GDPR.md" target="_blank" rel="noopener noreferrer" className="underline font-medium">GDPR-dokumentationen</a>.
           </p>
           <div>
-            <p><strong>Presentation</strong> — skärmbilder från demon (påhittade data):</p>
+            <p><strong>Presentation</strong> · påhittade data</p>
             <div className="mt-2 grid grid-cols-2 md:grid-cols-3 gap-2">
               {[
-                ['overview.svg', 'Översikt med Fastighetshjälpens insikter'],
-                ['property.svg', 'Fastighetssida, viktigaste först'],
-                ['checklist.svg', 'Felanmälan med första-linjen-checklista'],
-                ['project.svg', 'Projektchecklista med beroenden'],
-                ['setup.svg', 'Första-gången-guide och moduler'],
-                ['tour.svg', 'Genomgång av systemet (valfri)'],
+                ['overview.svg', 'Översikt'],
+                ['property.svg', 'Fastighet'],
+                ['checklist.svg', 'Checklista'],
+                ['project.svg', 'Projekt'],
+                ['setup.svg', 'Admin & moduler'],
+                ['tour.svg', 'Genomgång'],
               ].map(([file, alt]) => (
                 <figure key={file} className="m-0">
                   <img src={`./screenshots/${file}`} alt={alt} loading="lazy" className="w-full rounded-lg border" />
@@ -69,11 +67,7 @@ export const DemoIntro: React.FC = () => {
                 </figure>
               ))}
             </div>
-            <p className="mt-2">
-              Vill du se systemet steg för steg? Tryck <strong>?</strong> och välj
-              <strong> Genomgång av systemet</strong> — helt valfri, hoppa över
-              eller avsluta när som helst och fortsätt där du slutade.
-            </p>
+            <p className="mt-2"><strong>?</strong> → Genomgång av systemet (valfri).</p>
           </div>
           <p>
             Tack till Jesper för inspiration till projektkartan:{' '}

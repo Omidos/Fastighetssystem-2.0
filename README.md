@@ -31,6 +31,7 @@ Systemet sköter sig självt: watchdog-start (`--watch`) startar om vid
 krasch/hängning, autostart vid inloggning, underhållsläge med notis i
 förväg och automatisk återställning om en uppdatering inte startar.
 Se [docs/DRIFT_OCH_UNDERHALL.md](docs/DRIFT_OCH_UNDERHALL.md).
+Designprincip: [visuellt först, text i andra hand](docs/DESIGN.md).
 
 
 ## Funktioner i korthet
