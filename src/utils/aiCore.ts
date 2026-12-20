@@ -1,5 +1,5 @@
 /**
- * Hustomten som kärna: central lokal intelligens som alla moduler matar
+ * Fastighetshjälpen som kärna: central lokal intelligens som alla moduler matar
  * och använder. Ren logik, inga beroenden, körs i webbläsare/server/demo.
  *
  * Moduler: ärenden (aiMotor.ts), komponentrisk, naturligt språk-sök,
@@ -10,7 +10,7 @@
  * Principer: människan bekräftar konsekvensbeslut, kunden sätter aldrig
  * prioritet, allt lokalt, varje förslag har konfidens + förklaring.
  */
-import { Hustomten, mulberry32, simulateCases, tokenizeSwedish } from './aiMotor.ts';
+import { Fastighetshjälpen, mulberry32, simulateCases, tokenizeSwedish } from './aiMotor.ts';
 import type { AiCase, AiLearnedState, AiSuggestion } from './aiMotor.ts';
 import type { Project, Property, PropertyComponent, WorkOrder } from '../types/index.ts';
 import { changeLogSummary, warrantyStatus } from './projectModule.ts';
@@ -581,7 +581,7 @@ export function buildInsights(input: {
     out.push({
       id: 'triage-queue', module: 'Ärenden',
       title: `${triage.length} ärenden väntar på intern prioritering`,
-      detail: 'Hustomten har förslag redo i triage-kön',
+      detail: 'Fastighetshjälpen har förslag redo i triage-kön',
       severity: 'info', score: 50,
     });
   }
@@ -786,16 +786,16 @@ export function evaluateWorld(world: SimulatedWorld): WorldEval {
 
 export class HustomteCore {
   readonly bus = new AiEventBus();
-  private engine: Hustomten;
+  private engine: Fastighetshjälpen;
   constructor(cases: AiCase[] = [], learned?: AiLearnedState | null) {
-    this.engine = new Hustomten(cases, learned);
+    this.engine = new Fastighetshjälpen(cases, learned);
   }
   suggestWorkOrder(text: string, propertyId?: string, components?: PropertyComponent[], excludeCaseId?: string): AiSuggestion {
     return this.engine.suggest({ text, propertyId, components, excludeCaseId });
   }
-  learnFromFeedback(fb: Parameters<Hustomten['learn']>[0]) {
+  learnFromFeedback(fb: Parameters<Fastighetshjälpen['learn']>[0]) {
     const state = this.engine.learn(fb);
-    this.bus.emit({ kind: 'feedback', module: 'Hustomten', summary: `Rättelse inlärd (${state.corrections} totalt)` });
+    this.bus.emit({ kind: 'feedback', module: 'Fastighetshjälpen', summary: `Rättelse inlärd (${state.corrections} totalt)` });
     return state;
   }
   exportLearnedState() { return this.engine.exportState(); }

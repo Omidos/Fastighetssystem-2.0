@@ -24,7 +24,7 @@ describe('UI-feedback: demo-notis, ikoner, hjälp', () => {
     expect(intro).toContain('aria-expanded');
     expect(intro).not.toContain('grid gap-3 sm:grid-cols-3');
     const dash = read('src/components/DashboardOverview.tsx');
-    expect(dash.indexOf('<DemoIntro />')).toBeGreaterThan(dash.indexOf('HustomtenInsightsPanel'));
+    expect(dash.indexOf('<DemoIntro />')).toBeGreaterThan(dash.indexOf('FastighetshjalpenInsightsPanel'));
     expect(dash.lastIndexOf('<DemoIntro />')).toBeGreaterThan(dash.length - 400);
   });
 
@@ -37,12 +37,12 @@ describe('UI-feedback: demo-notis, ikoner, hjälp', () => {
     expect(nav).toContain('aria-label="Hjälp om sidan"');
   });
 
-  it('dialogs and pages have on-demand Hustomten help', () => {
+  it('dialogs and pages have on-demand Fastighetshjälpen help', () => {
     const dialog = read('src/components/DetailDialogPanel.tsx');
     expect(dialog).toContain('Hjälp om den här dialogrutan');
-    expect(dialog).toContain('Hustomten');
+    expect(dialog).toContain('Fastighetshjälpen');
     const help = read('src/components/PageHelpModal.tsx');
-    expect(help).toContain('Hustomten hjälper dig');
+    expect(help).toContain('Fastighetshjälpen hjälper dig');
     expect(help).toContain('Nästa steg:');
     const app = read('src/App.tsx');
     expect(app).toContain('<HelpHintChip');

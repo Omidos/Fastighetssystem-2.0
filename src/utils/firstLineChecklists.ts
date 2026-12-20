@@ -3,14 +3,14 @@
  *
  * Syfte: verksamhet/vaktmästare gör säkra grundkontroller innan ärendet
  * tilldelas eller beställs externt. Det minskar onödiga leverantörsbesök
- * och ger triage/Hustomten fakta i stället för gissningar.
+ * och ger triage/Fastighetshjälpen fakta i stället för gissningar.
  *
  * Säkerhetsgräns: checklistorna ber aldrig någon röra låsfunktion,
  * brand-/utrymningskrav eller larmkedja utöver tillåtna återställningar
  * i panel. Vid akut fara skickas ärendet direkt ("akut fara").
  *
  * Prioritet sätts alltid internt av personal — checklistan föreslår
- * bara signaler till Hustomten/triage, kunden väljer aldrig prioritet.
+ * bara signaler till Fastighetshjälpen/triage, kunden väljer aldrig prioritet.
  */
 
 export type FirstLineAnswer = 'ja' | 'nej' | 'ej-aktuellt';
@@ -280,7 +280,7 @@ export function checklistSummaryLines(record: FirstLineChecklistRecord): string[
 }
 
 export interface ChecklistSignals {
-  /** 0..1 brådska att mata Hustomtens prioriteringsförslag. */
+  /** 0..1 brådska att mata Fastighetshjälpens prioriteringsförslag. */
   urgency: number;
   rules: string[];
   /** true när svaren pekar på säkerhetsärende (intern prio 1-kandidat). */
@@ -288,7 +288,7 @@ export interface ChecklistSignals {
 }
 
 /**
- * Översätter checklistesvar till signaler för Hustomten/triage.
+ * Översätter checklistesvar till signaler för Fastighetshjälpen/triage.
  * Exempel: dörr går inte att låsa + passage indikerar öppen = säkerhet.
  */
 export function checklistSignals(

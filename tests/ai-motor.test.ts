@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Hustomten, simulateCases, evaluateEngine, sanitizeAiState } from '../src/utils/aiMotor.ts';
+import { Fastighetshjälpen, simulateCases, evaluateEngine, sanitizeAiState } from '../src/utils/aiMotor.ts';
 import {
   FilingLog, buildInsights, componentRisk, detectCostAnomalies, evaluateWorld,
   extractActionItems, forecastCosts, interpretDocument, parseSwedishQuery,
@@ -7,8 +7,8 @@ import {
 } from '../src/utils/aiCore.ts';
 import type { Property } from '../src/types/index.ts';
 
-describe('Hustomten: klassificering', () => {
-  const engine = new Hustomten(simulateCases(400, 1));
+describe('Fastighetshjälpen: klassificering', () => {
+  const engine = new Fastighetshjälpen(simulateCases(400, 1));
   it('klarar held-out syntetiska ärenden väl över baslinje', () => {
     const r = evaluateEngine(engine, simulateCases(300, 999));
     expect(r.categoryAccuracy).toBeGreaterThan(0.85);
@@ -28,7 +28,7 @@ describe('Hustomten: klassificering', () => {
     expect(a).toEqual(b);
   });
   it('lär sig av rättelser', () => {
-    const e = new Hustomten(simulateCases(100, 5));
+    const e = new Fastighetshjälpen(simulateCases(100, 5));
     const text = 'Zorblaxen i pannrummet visslar konstigt';
     const before = e.suggest({ text });
     for (let i = 0; i < 5; i++) {
@@ -46,7 +46,7 @@ describe('Hustomten: klassificering', () => {
   });
 });
 
-describe('Hustomten som kärna', () => {
+describe('Fastighetshjälpen som kärna', () => {
   const world = simulateWorld(7);
   it('komponentrisk stiger med ålder och dåligt skick', () => {
     const base = world.components[0];
@@ -104,7 +104,7 @@ describe('Hustomten som kärna', () => {
   });
 });
 
-describe('Hustomten: inlärd state i samma databas', () => {
+describe('Fastighetshjälpen: inlärd state i samma databas', () => {
   it('persisterar via moduleConfig, exporteras och kan nollställas', async () => {
     const { api, clearMemoryApiSession, startVaultApiSession } = await import('../src/services/api.ts');
     const { buildInitialBundle } = await import('../src/utils/fastighetDomain.ts');
@@ -116,7 +116,7 @@ describe('Hustomten: inlärd state i samma databas', () => {
     bundle.data.users = [user];
     startVaultApiSession(bundle, user.id);
     try {
-      const engine = new Hustomten(simulateCases(50, 3));
+      const engine = new Fastighetshjälpen(simulateCases(50, 3));
       const learned = engine.learn({
         text: 'Kranen droppar', suggestedCategory: 'Övrigt', suggestedPriority: 3,
         finalCategory: 'VVS', finalPriority: 2,

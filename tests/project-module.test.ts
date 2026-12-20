@@ -176,7 +176,7 @@ describe('flytt-/startchecklista med beroenden och ändringslogg', () => {
     expect(needsChangeRequiresLog(approved, approved)).toBe(false);
   });
 
-  it('ändringslogg summerar kostnad, försening och sena ändringar + Hustomten-insikt', () => {
+  it('ändringslogg summerar kostnad, försening och sena ändringar + Fastighetshjälpen-insikt', () => {
     const project = {
       id: 'p-flytt',
       name: 'Flytt av verksamhet (demo)',

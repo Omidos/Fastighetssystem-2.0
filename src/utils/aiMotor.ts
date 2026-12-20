@@ -1,7 +1,7 @@
 /**
- * Hustomten — systemets egen lätta inlärningsmotor.
+ * Fastighetshjälpen — systemets egen lätta inlärningsmotor.
  *
- * Inte en språkmodell och ingen moln-AI. Hustomten är en hybrid av fyra
+ * Inte en språkmodell och ingen moln-AI. Fastighetshjälpen är en hybrid av fyra
  * små, förklarbara lager som körs helt lokalt (webbläsare/server/demo):
  *
  *  1. Svensk textnormalisering + fastighetsordbok (synonymer, stamning,
@@ -28,7 +28,7 @@ import {
   type FirstLineChecklistRecord,
 } from './firstLineChecklists.ts';
 
-export const AI_MOTOR_NAME = 'Hustomten';
+export const AI_MOTOR_NAME = 'Fastighetshjälpen';
 export const AI_STATE_VERSION = 1;
 
 export interface AiCase {
@@ -243,7 +243,7 @@ interface IndexedCase extends AiCase {
 
 const DECAY = 0.995; // avklingning per rättelse för gamla deltan
 
-export class Hustomten {
+export class Fastighetshjälpen {
   private cases: IndexedCase[] = [];
   private df = new Map<string, number>();
   private catToken = new Map<string, Map<string, number>>();
@@ -625,7 +625,7 @@ export interface AiEvalResult {
   confusion: Array<{ expected: string; got: string; count: number }>;
 }
 
-export function evaluateEngine(engine: Hustomten, cases: AiCase[]): AiEvalResult {
+export function evaluateEngine(engine: Fastighetshjälpen, cases: AiCase[]): AiEvalResult {
   let catOk = 0; let priOk = 0; let priNear = 0;
   const conf = new Map<string, number>();
   for (const c of cases) {

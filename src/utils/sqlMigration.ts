@@ -329,7 +329,7 @@ export const RELATIONAL_TABLES: TableDef[] = [
   },
   {
     name: 'ai_learned_state',
-    label: 'Hustomtens inlärda vikter',
+    label: 'Fastighetshjälpens inlärda vikter',
     columns: [
       { name: 'id', type: 'pk' },
       { name: 'version', type: 'int' },

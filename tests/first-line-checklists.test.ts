@@ -10,7 +10,7 @@ import {
   resolveChecklistTemplate,
   templatesForCategory,
 } from '../src/utils/firstLineChecklists.ts';
-import { Hustomten } from '../src/utils/aiMotor.ts';
+import { Fastighetshjälpen } from '../src/utils/aiMotor.ts';
 
 describe('första-linjen-checklistor', () => {
   it('har mallar för dörr/passage och larm med Omids frågor', () => {
@@ -104,8 +104,8 @@ describe('första-linjen-checklistor', () => {
     expect(signals.rules.join(' ')).toContain('går inte att stänga/låsa');
   });
 
-  it('Hustomten väger in checklistan i intern prioritet', () => {
-    const engine = new Hustomten([]);
+  it('Fastighetshjälpen väger in checklistan i intern prioritet', () => {
+    const engine = new Fastighetshjälpen([]);
     const t = getChecklistTemplate('dorr-passage')!;
     const rec = buildChecklistRecord(
       t,

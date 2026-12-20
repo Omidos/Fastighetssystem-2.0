@@ -13,7 +13,7 @@ const pkg = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 
  * Swedish traineddata, ~11 MB base64) and worker scripts. The public
  * demo does not need OCR of scanned documents, so those parts are
  * replaced with light stubs that explain the limitation in Swedish.
- * Everything else (Hustomten, registers, maintenance plan, folder
+ * Everything else (Fastighetshjälpen, registers, maintenance plan, folder
  * import of text documents, demo data) works as usual.
  */
 function demoStubs(): Plugin {
