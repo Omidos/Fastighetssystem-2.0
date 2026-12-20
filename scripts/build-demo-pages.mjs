@@ -30,6 +30,7 @@ let html = readFileSync(path.join(outDir, 'index.html'), 'utf8');
 const presentation = `
     <noscript><p style="text-align:center;font-family:system-ui,sans-serif">Demon kräver JavaScript. Källkoden finns på GitHub: Omidos/Fastighetssystem-2.0.</p></noscript>`;
 html = html
+  .replace('<meta charset="UTF-8" />', '<meta charset="UTF-8" />\n    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />\n    <meta http-equiv="Pragma" content="no-cache" />\n    <meta http-equiv="Expires" content="0" />')
   .replace('<title>Fastighetssystem</title>', '<title>Fastighetssystem — Demo (påhittade data)</title>')
   .replace(/\s*<meta property="og:[^"]*" content="[^"]*" \/>/g, '')
   .replace(/\s*<meta name="twitter:[^"]*" content="[^"]*" \/>/g, '')

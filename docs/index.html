@@ -2,6 +2,9 @@
 <html lang="sv">
   <head>
     <meta charset="UTF-8" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Fastighetssystem — Demo (påhittade data)</title>
     <meta name="description" content="Testa Fastighetssystem live: local-first fastighetsförvaltning med Fastighetshjälpen, en lokal AI-kärna som tolkar felanmälningar, sorterar avtal och ritningar och lär sig av rättelser. Demo med påhittade data, inga cookies, ingenting sparas." />
@@ -71,7 +74,21 @@
     <link rel="stylesheet" crossorigin href="./demo-assets/index-C7GQtdBZ.css">
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased">
-    <div id="root"></div>
-    <noscript><p style="text-align:center;font-family:system-ui,sans-serif">Demon kräver JavaScript. Källkoden finns på GitHub: Omidos/Fastighetssystem-2.0.</p></noscript>
+    <div id="root"><p id="app-loading" style="text-align:center;font-family:system-ui,sans-serif;padding:3rem 1rem;color:#334155">🏠 Laddar Fastighetssystem…</p></div>
+    <script>
+      // Aldrig vit sida: om appen inte startat inom 8 s (t.ex. gammal
+      // cachad sida som pekar på borttagna filer) laddas sidan om en
+      // gång med cache-brytande parameter, annars visas ett felmeddelande.
+      window.__appWatchdog = setTimeout(function () {
+        var root = document.getElementById('root');
+        if (!root || root.querySelector('#app-loading')) {
+          if (!location.search.includes('v=')) {
+            location.replace(location.pathname + '?v=' + Date.now());
+          } else if (root) {
+            root.innerHTML = '<p style="text-align:center;font-family:system-ui,sans-serif;padding:3rem 1rem;color:#334155">⚠️ Sidan kunde inte laddas. <a href="' + location.pathname + '?v=' + Date.now() + '">Försök igen</a> eller ladda om med Ctrl+Shift+R.</p>';
+          }
+        }
+      }, 8000);
+    </script>
   </body>
 </html>

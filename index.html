@@ -26,7 +26,22 @@
     </script>
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased">
-    <div id="root"></div>
+    <div id="root"><p id="app-loading" style="text-align:center;font-family:system-ui,sans-serif;padding:3rem 1rem;color:#334155">🏠 Laddar Fastighetssystem…</p></div>
+    <script>
+      // Aldrig vit sida: om appen inte startat inom 8 s (t.ex. gammal
+      // cachad sida som pekar på borttagna filer) laddas sidan om en
+      // gång med cache-brytande parameter, annars visas ett felmeddelande.
+      window.__appWatchdog = setTimeout(function () {
+        var root = document.getElementById('root');
+        if (!root || root.querySelector('#app-loading')) {
+          if (!location.search.includes('v=')) {
+            location.replace(location.pathname + '?v=' + Date.now());
+          } else if (root) {
+            root.innerHTML = '<p style="text-align:center;font-family:system-ui,sans-serif;padding:3rem 1rem;color:#334155">⚠️ Sidan kunde inte laddas. <a href="' + location.pathname + '?v=' + Date.now() + '">Försök igen</a> eller ladda om med Ctrl+Shift+R.</p>';
+          }
+        }
+      }, 8000);
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
