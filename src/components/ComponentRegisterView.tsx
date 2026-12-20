@@ -432,8 +432,8 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
         </button>
       </div>
 
-      <div className="ds-card p-3 flex flex-wrap items-end gap-3">
-        <label className="flex flex-col gap-1 text-sm min-w-52 flex-1">
+      <div className="ds-card p-2.5 flex flex-wrap items-end gap-2">
+        <label className="flex flex-col gap-0.5 text-xs min-w-36 flex-[1_1_160px]">
           <span className="font-semibold">Sök</span>
           <span className="relative">
             <Search className="h-4 w-4 absolute left-2 top-2.5" style={{ color: 'var(--ds-muted)' }} />
@@ -441,9 +441,9 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
               placeholder="Namn, typ, placering, fastighet…" aria-label="Sök komponenter" />
           </span>
         </label>
-        <label className="flex flex-col gap-1 text-sm">
+        <label className="flex flex-col gap-0.5 text-xs min-w-0">
           <span className="font-semibold">Fastighet</span>
-          <select className="ds-input" value={propertyFilter} onChange={(e) => setPropertyFilter(e.target.value)} aria-label="Filtrera på fastighet">
+          <select className="ds-input max-w-40 w-full text-sm" value={propertyFilter} onChange={(e) => setPropertyFilter(e.target.value)} aria-label="Filtrera på fastighet">
             <option value="all">Alla fastigheter</option>
             {activeProperties.map((p) => (
               <option key={p.id} value={p.id}>{p.name}</option>
@@ -452,27 +452,27 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
         </label>
         {tab === 'register' && (
           <>
-            <label className="flex flex-col gap-1 text-sm">
+            <label className="flex flex-col gap-0.5 text-xs min-w-0">
               <span className="font-semibold">Typ</span>
-              <select className="ds-input" value={kindFilter} onChange={(e) => setKindFilter(e.target.value)} aria-label="Filtrera på typ">
+              <select className="ds-input max-w-32 w-full text-sm" value={kindFilter} onChange={(e) => setKindFilter(e.target.value)} aria-label="Filtrera på typ">
                 <option value="all">Alla typer</option>
                 {COMPONENT_KINDS.map((k) => (
                   <option key={k} value={k}>{k}</option>
                 ))}
               </select>
             </label>
-            <label className="flex flex-col gap-1 text-sm">
+            <label className="flex flex-col gap-0.5 text-xs min-w-0">
               <span className="font-semibold">Status</span>
-              <select className="ds-input" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as StatusFilter)} aria-label="Filtrera på status">
+              <select className="ds-input max-w-32 w-full text-sm" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as StatusFilter)} aria-label="Filtrera på status">
                 <option value="all">Alla</option>
                 <option value="overdue">Förfallna</option>
                 <option value="due-soon">Åtgärd inom 2 år</option>
                 <option value="ok">Senare</option>
               </select>
             </label>
-            <label className="flex flex-col gap-1 text-sm">
+            <label className="flex flex-col gap-0.5 text-xs min-w-0">
               <span className="font-semibold">Sortera</span>
-              <select className="ds-input" value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)} aria-label="Sortera komponenter">
+              <select className="ds-input max-w-36 w-full text-sm" value={sortKey} onChange={(e) => setSortKey(e.target.value as SortKey)} aria-label="Sortera komponenter">
                 <option value="dueYear">Åtgärdsår</option>
                 <option value="name">Namn</option>
                 <option value="cost">Schablonkostnad</option>
@@ -484,7 +484,7 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
         )}
         {canEdit && (
           <button type="button" onClick={openCreate} aria-label="Ny komponent"
-            className="ds-btn-primary px-3 py-2 text-sm inline-flex items-center gap-1.5 shrink-0">
+            className="ds-btn-primary px-3 py-2 text-sm inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap ml-auto">
             <Plus className="h-4 w-4" /> Ny komponent
           </button>
         )}
@@ -628,7 +628,7 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                       placeholder="T.ex. Takbeläggning, huvudbyggnad" />
                   </label>
-                  <label className="flex flex-col gap-1 text-sm">
+                  <label className="flex flex-col gap-0.5 text-xs min-w-0">
                     <span className="font-semibold">Typ *</span>
                     <select className="ds-input" value={form.kind}
                       onChange={(e) => {
@@ -642,7 +642,7 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
                       {COMPONENT_KINDS.map((k) => <option key={k} value={k}>{k}</option>)}
                     </select>
                   </label>
-                  <label className="flex flex-col gap-1 text-sm">
+                  <label className="flex flex-col gap-0.5 text-xs min-w-0">
                     <span className="font-semibold">Fastighet *</span>
                     <select className="ds-input" required value={form.propertyId}
                       onChange={(e) => setForm({ ...form, propertyId: e.target.value, occupancyId: '' })}>
@@ -651,7 +651,7 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
                     </select>
                   </label>
                   {formOccupancies.length > 0 && (
-                    <label className="flex flex-col gap-1 text-sm">
+                    <label className="flex flex-col gap-0.5 text-xs min-w-0">
                       <span className="font-semibold">Verksamhet/lokaldel</span>
                       <select className="ds-input" value={form.occupancyId}
                         onChange={(e) => setForm({ ...form, occupancyId: e.target.value })}>
@@ -660,29 +660,29 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
                       </select>
                     </label>
                   )}
-                  <label className="flex flex-col gap-1 text-sm">
+                  <label className="flex flex-col gap-0.5 text-xs min-w-0">
                     <span className="font-semibold">Placering</span>
                     <input className="ds-input" value={form.location} maxLength={300}
                       onChange={(e) => setForm({ ...form, location: e.target.value })}
                       placeholder="T.ex. Hus A, trapphus 2" />
                   </label>
-                  <label className="flex flex-col gap-1 text-sm">
+                  <label className="flex flex-col gap-0.5 text-xs min-w-0">
                     <span className="font-semibold">Installationsår *</span>
                     <input className="ds-input" required inputMode="numeric" value={form.installationYear}
                       onChange={(e) => setForm({ ...form, installationYear: e.target.value })} />
                   </label>
-                  <label className="flex flex-col gap-1 text-sm">
+                  <label className="flex flex-col gap-0.5 text-xs min-w-0">
                     <span className="font-semibold">Förväntad livslängd (år) *</span>
                     <input className="ds-input" required inputMode="numeric" value={form.lifespanYears}
                       onChange={(e) => setForm({ ...form, lifespanYears: e.target.value })} />
                   </label>
-                  <label className="flex flex-col gap-1 text-sm">
+                  <label className="flex flex-col gap-0.5 text-xs min-w-0">
                     <span className="font-semibold">Schablonkostnad utbyte (kr) *</span>
                     <input className="ds-input" required inputMode="numeric" value={form.replacementCostSek}
                       onChange={(e) => setForm({ ...form, replacementCostSek: e.target.value })}
                       placeholder="T.ex. 850000" />
                   </label>
-                  <label className="flex flex-col gap-1 text-sm">
+                  <label className="flex flex-col gap-0.5 text-xs min-w-0">
                     <span className="font-semibold">Skick *</span>
                     <select className="ds-input" value={form.condition}
                       onChange={(e) => setForm({ ...form, condition: Number(e.target.value) as ComponentCondition })}>
@@ -738,22 +738,22 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
                   underhållsplanen räknas om. Skicket sätts till 5 (mycket gott).
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <label className="flex flex-col gap-1 text-sm">
+                  <label className="flex flex-col gap-0.5 text-xs min-w-0">
                     <span className="font-semibold">År för utbyte/renovering *</span>
                     <input className="ds-input" required inputMode="numeric" value={replaceYear}
                       onChange={(e) => setReplaceYear(e.target.value)} />
                   </label>
-                  <label className="flex flex-col gap-1 text-sm">
+                  <label className="flex flex-col gap-0.5 text-xs min-w-0">
                     <span className="font-semibold">Ny schablonkostnad (kr)</span>
                     <input className="ds-input" inputMode="numeric" value={replaceCost}
                       onChange={(e) => setReplaceCost(e.target.value)} />
                   </label>
-                  <label className="flex flex-col gap-1 text-sm">
+                  <label className="flex flex-col gap-0.5 text-xs min-w-0">
                     <span className="font-semibold">Ny livslängd (år)</span>
                     <input className="ds-input" inputMode="numeric" value={replaceLifespan}
                       onChange={(e) => setReplaceLifespan(e.target.value)} />
                   </label>
-                  <label className="flex flex-col gap-1 text-sm">
+                  <label className="flex flex-col gap-0.5 text-xs min-w-0">
                     <span className="font-semibold">Anteckning</span>
                     <input className="ds-input" value={replaceNote} maxLength={500}
                       onChange={(e) => setReplaceNote(e.target.value)}
