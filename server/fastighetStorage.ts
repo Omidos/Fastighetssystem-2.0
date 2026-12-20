@@ -3,6 +3,7 @@ import type { ReviewedBoundary } from '../src/utils/scannedBoundaries.ts';
 import { approvedContractOccupancy } from '../src/utils/approvedContract.ts';
 import { sanitizePresentationConfig } from '../src/types/index.ts';
 import { sanitizeAiState } from '../src/utils/aiMotor.ts';
+import { sanitizeMaintenanceConfig } from '../src/utils/maintenance.ts';
 import {
   applyFirstRunSetup,
   coordinatorPasswordlessEnabled,
@@ -3570,6 +3571,7 @@ class FastighetStorageRepository {
       ...(updates.setup !== undefined ? { setup: updates.setup } : {}),
       ...(updates.bugReports !== undefined ? { bugReports: updates.bugReports } : {}),
       ...(updates.bugReportSettings !== undefined ? { bugReportSettings: updates.bugReportSettings } : {}),
+      ...(updates.maintenance !== undefined ? { maintenance: sanitizeMaintenanceConfig(updates.maintenance) } : {}),
       updatedAt: new Date().toISOString(),
     };
     if (this.users.some((u) => u.id === 'usr-fastigheter-public')) {

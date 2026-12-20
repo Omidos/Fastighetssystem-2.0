@@ -3,7 +3,7 @@ import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 
 export const SELF_UPDATE_REPO = 'Omidos/Fastighetssystem-2.0';
-export const RELEASE_TAG_PATTERN = /^v(\d{4})\.(\d{2})\.(\d{2})(?:-(\d{4}))?$/;
+export const RELEASE_TAG_PATTERN = /^v(\d{4})\.(\d{2})\.(\d{2})(?:\.(\d+))?(?:-(\d{4}))?$/;
 
 export type SelfUpdateState =
   | 'idle'

@@ -23,6 +23,8 @@ if /i "%MODE%"=="--install" set "EXPLICIT=install"
 if /i "%MODE%"=="--genvag" set "EXPLICIT=genvag"
 if /i "%MODE%"=="--release" set "EXPLICIT=release"
 if /i "%MODE%"=="--lokal-overgang" set "EXPLICIT=lokal"
+if /i "%MODE%"=="--watch" goto run_watch
+if /i "%MODE%"=="--autostart" goto run_autostart
 if defined EXPLICIT goto collect
 rem ---- Automatiskt läge efter filerna bredvid startfilen ----
 set "REST=%*"
@@ -79,6 +81,36 @@ goto run_lokal
 :mode_release
 set "FASTIGHET_LAUNCH_MODE=%SECOND%"
 goto run_release
+
+
+rem ---- Självläkning (watchdog) + autostart ----
+:run_watch
+call :findnode
+if not defined NODE_EXE goto missingnode
+if exist "%ROOT%fastighet-start.cjs" (
+  "%NODE_EXE%" "%ROOT%fastighet-start.cjs" --watch
+  exit /b %ERRORLEVEL%
+)
+if exist "%ROOT%scripts\watchdog.mjs" if exist "%ROOT%fastighet-local.cjs" (
+  "%NODE_EXE%" "%ROOT%scripts\watchdog.mjs" --port 3086 --open -- "%NODE_EXE%" "%ROOT%fastighet-local.cjs"
+  exit /b %ERRORLEVEL%
+)
+echo Fastighetssystem: hittade ingen server att övervaka bredvid startfilen.
+pause
+exit /b 2
+
+:run_autostart
+rem Skapa genväg i Windows Autostart-mapp som kör watchdog vid inloggning.
+powershell.exe -NoProfile -NonInteractive -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut([IO.Path]::Combine([Environment]::GetFolderPath('Startup'),'Fastighetssystem.lnk')); $s.TargetPath='%SELF%'; $s.Arguments='--watch'; $s.WorkingDirectory='%ROOT%'; $s.Description='Fastighetssystem - startar sjalvt och lagar sig sjalvt vid fel'; $s.Save()"
+if errorlevel 1 (
+  echo Kunde inte skapa autostart. Skapa en genvag till den har filen med --watch i Autostart-mappen manuellt.
+  pause
+  exit /b 1
+)
+echo Autostart skapad. Systemet startar sjalvt vid inloggning och startar om sig sjalvt vid fel.
+echo Kollegorna behover sedan bara oppna favoriten i webblasaren.
+pause
+exit /b 0
 
 rem ---- Team ----
 :run_team

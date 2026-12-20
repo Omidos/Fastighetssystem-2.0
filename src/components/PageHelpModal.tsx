@@ -160,9 +160,11 @@ interface PageHelpModalProps {
   isOpen: boolean;
   pageKey: string;
   onClose: () => void;
+  /** Valfri genomgång av systemet — startas bara om användaren vill. */
+  onStartTour?: () => void;
 }
 
-export const PageHelpModal: React.FC<PageHelpModalProps> = ({ isOpen, pageKey, onClose }) => {
+export const PageHelpModal: React.FC<PageHelpModalProps> = ({ isOpen, pageKey, onClose, onStartTour }) => {
   useEffect(() => {
     if (!isOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -183,7 +185,7 @@ export const PageHelpModal: React.FC<PageHelpModalProps> = ({ isOpen, pageKey, o
       className="ds-modal-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label={`Hustomten hjälper dig — ${entry.title}`}
+      aria-label={`Fastighetshjälpen hjälper dig — ${entry.title}`}
       onClick={onClose}
     >
       <div
@@ -209,7 +211,7 @@ export const PageHelpModal: React.FC<PageHelpModalProps> = ({ isOpen, pageKey, o
               className="text-base font-bold truncate"
               style={{ color: 'var(--ds-ink-strong)' }}
             >
-              Hustomten hjälper dig — {entry.title}
+              Fastighetshjälpen hjälper dig — {entry.title}
             </h3>
           </div>
           <button
@@ -264,6 +266,16 @@ export const PageHelpModal: React.FC<PageHelpModalProps> = ({ isOpen, pageKey, o
             </ul>
           </div>
 
+          {onStartTour && (
+            <button
+              type="button"
+              onClick={() => { onClose(); onStartTour(); }}
+              className="ds-btn-primary w-full px-4 py-2 text-xs font-semibold cursor-pointer"
+              title="Valfri genomgång — hoppa över eller avsluta när som helst, fortsätt där du slutade"
+            >
+              🧭 Genomgång av systemet (valfri)
+            </button>
+          )}
           <div
             className="flex items-center gap-2 pt-3 border-t text-xs"
             style={{ borderColor: 'var(--ds-border-soft)', color: 'var(--ds-muted)' }}

@@ -1,8 +1,8 @@
-# Hustomten — the local AI core (English summary)
+# Property Assistant — the local AI core (English summary)
 
 Swedish primary document: [../AI-MOTOR.md](../AI-MOTOR.md).
 
-Hustomten is a home-grown, lightweight, fully local AI core for the whole
+Property Assistant is a home-grown, lightweight, fully local AI core for the whole
 system — no LLM, no cloud, no surveillance technology. It combines four
 explainable layers: Swedish normalisation with a property lexicon,
 a statistical classifier (Naive Bayes) trained on the system's own cases,

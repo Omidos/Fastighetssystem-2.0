@@ -28,11 +28,11 @@ för informationsklassning och säkerhetsdetaljer.
 - **Local-first:** systemet körs lokalt hos användarorganisationen.
   Ingen molntjänst, ingen telemetri, ingen spårning, inga
   underbiträden som standard.
-- **Bearbetning i RAM:** AI-kärnan Hustomten och dokumenttolkningen
+- **Bearbetning i RAM:** AI-kärnan Fastighetshjälpen och dokumenttolkningen
   arbetar i minnet, fil för fil. Inga cachefiler, tempfiler,
   miniatyrer eller indexfiler skrivs till OneDrive eller andra
   synkade mappar. Källmappar ändras aldrig vid import.
-- **Inlärning stannar lokalt:** Hustomtens inlärda tillstånd sparas
+- **Inlärning stannar lokalt:** Fastighetshjälpens inlärda tillstånd sparas
   kompakt i samma databas som övriga data (inga råa dokumentkopior,
   inga personuppgifter i modellvikterna), följer med vid export och
   migrering, och kan inspekteras, exporteras och nollställas.

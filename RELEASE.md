@@ -1,4 +1,4 @@
-# Fastighetssystem v2026.12.20 — release
+# Fastighetssystem v2026.12.20.1.1 — release
 
 Local-first verksamhetsstöd för fastighets- och lokalsamordning.
 Svenska som standard, engelska för alla andra tillsvidare (autodetektering).
@@ -69,7 +69,37 @@ export och migrering till andra databaser.
   [docs/en/GDPR.md](docs/en/GDPR.md), [docs/en/DATABASE.md](docs/en/DATABASE.md),
   [docs/en/AI-CORE.md](docs/en/AI-CORE.md), [docs/en/RELEASE.md](docs/en/RELEASE.md).
 
-## Nytt i den här releasen
+## Nytt i v2026.12.20.1 — självläkning, underhåll, genomgång
+
+- **Namnbyte:** AI-kärnan heter nu **Fastighetshjälpen** (tidigare
+  Hustomten; engelska: Property Assistant). Inlärd data följer med —
+  databasnyckeln är oförändrad, ingen inlärning går förlorad.
+- **Självläkning (watchdog):** starta med `--watch` så övervakas
+  systemet och startar om sig självt vid krasch eller hängning, med
+  backoff och max försök. Körs systemet redan öppnas bara sidan —
+  aldrig en dubblett. Upptagen port: nästa lediga väljs automatiskt.
+  `--autostart` gör att systemet startar självt vid inloggning
+  (Windows Autostart / Linux systemd). Kollegorna dubbelklickar bara
+  på en ikon. Se [docs/DRIFT_OCH_UNDERHALL.md](docs/DRIFT_OCH_UNDERHALL.md).
+- **Underhållsläge (admin):** slå på "Underhåll pågår" med meddelande
+  och beräknad återkomst, eller schemalägg kommande underhåll med
+  notis i förväg och automatisk aktivering. Kollegor möts av en vänlig
+  underhållssida; admin kan alltid logga in och arbeta. Systemhälsa
+  (version, port, drifttid, omstarter, rensad felinfo) och omstart
+  finns under Inställningar → Moduler.
+- **Uppdatering:** publika releasen hämtas utan konto, kontrollsumma
+  verifieras, backup tas före byte, hälsan kontrolleras efteråt och
+  förra versionen återställs automatiskt om den nya inte startar.
+- **Genomgång av systemet (valfri):** starta från ?-hjälpen. Kapitel
+  per synlig modul, nästa/föregående/hoppa över/avsluta när som helst,
+  framsteg sparas så du fortsätter där du slutade. Startar aldrig av
+  sig själv. Finns även i demon, svenska och engelska.
+- **Presentation med skärmbilder** från demon (påhittade data) i
+  README och i demon under "Mer info": översikt, fastighetssida,
+  checklistärende, projektchecklista, admin/moduler och genomgången.
+
+
+## Tidigare i v2026.12.20
 
 - **Första-gången-guide** med Admin-lösenord, förvaltning/stad/kontakt,
   aktiva och synliga moduler per roll, lösenordsval för lokalsamordnare
@@ -86,12 +116,12 @@ export och migrering till andra databaser.
   larmsektioner, behörigheter, tider, säkerhet, IT) som verksamheten
   godkänner — ändringar efter godkännande hamnar i ändringsloggen.
 - **Ändringslogg** med beslut, kostnads- och tidskonsekvens, påverkade
-  faser och summering; Hustomten varnar vid sena ändringar.
+  faser och summering; Fastighetshjälpen varnar vid sena ändringar.
 - **Projektmodul** med färdig projektchecklista, kostnad för att inte
   åtgärda, etappförslag, garantibevakning och leverantörsuppföljning.
 - **Första-linjen-checklistor** i felanmälan och progressiv visning
   (viktigaste först) på fastighetssidorna; demo-text bara på översikten.
-- **Hustomten**, lokal AI-kärna utan moln: tolkar svensk text, föreslår
+- **Fastighetshjälpen**, lokal AI-kärna utan moln: tolkar svensk text, föreslår
   kategori och intern prioritet med förklaring, lär sig av rättelser,
   bearbetar bara i RAM och sparar inlärda vikter i samma databas.
 - Intern prioritet (kunden väljer aldrig), mjuka riktvärden i stället
@@ -111,9 +141,9 @@ export och migrering till andra databaser.
 ## Skapa GitHub-releasen (repoägaren)
 
 1. Öppna https://github.com/Omidos/Fastighetssystem-2.0/releases
-2. **Draft a new release** → **Choose a tag** → skriv `v2026.12.20` →
+2. **Draft a new release** → **Choose a tag** → skriv `v2026.12.20.1` →
    **Create new tag: v2026.12.20 on publish**
-3. Titel: `Fastighetssystem v2026.12.20`
+3. Titel: `Fastighetssystem v2026.12.20.1`
 4. Klistra in innehållet i den här filen som release notes.
 5. Valfritt: bifoga en zip av repot (Code → Download ZIP) som asset.
 6. **Publish release**.
@@ -136,5 +166,5 @@ systemet** — ingen filredigering och ingen omkörning av setup behövs:
 - Uppdatering: "Sök uppdatering" hämtar den publika releasen utan
   användarnamn/lösenord; admin bekräftar, kontrollsumma verifieras och
   databasen säkerhetskopieras före uppgradering.
-- Backup/export/migrering (JSON/CSV/SQL) och Hustomtens inlärning
+- Backup/export/migrering (JSON/CSV/SQL) och Fastighetshjälpens inlärning
   (exportera eller nollställ) — allt under Inställningar.

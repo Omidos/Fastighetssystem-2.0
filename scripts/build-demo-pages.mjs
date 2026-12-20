@@ -35,7 +35,7 @@ html = html
   .replace(/\s*<meta name="twitter:[^"]*" content="[^"]*" \/>/g, '')
   .replace(
     /<meta name="description" content="[^"]*" \/>/,
-    '<meta name="description" content="Testa Fastighetssystem live: local-first fastighetsförvaltning med Hustomten, en lokal AI-kärna som tolkar felanmälningar, sorterar avtal och ritningar och lär sig av rättelser. Demo med påhittade data, inga cookies, ingenting sparas." />\n    <meta property="og:title" content="Fastighetssystem — Demo" />\n    <meta property="og:description" content="Local-first fastighetssystem med lokal AI-kärna. Testa demon med påhittade data — inga cookies, ingen spårning, ingenting sparas på server." />\n    <meta property="og:type" content="website" />\n    <meta property="og:url" content="https://omidos.github.io/Fastighetssystem-2.0/" />',
+    '<meta name="description" content="Testa Fastighetssystem live: local-first fastighetsförvaltning med Fastighetshjälpen, en lokal AI-kärna som tolkar felanmälningar, sorterar avtal och ritningar och lär sig av rättelser. Demo med påhittade data, inga cookies, ingenting sparas." />\n    <meta property="og:title" content="Fastighetssystem — Demo" />\n    <meta property="og:description" content="Local-first fastighetssystem med lokal AI-kärna. Testa demon med påhittade data — inga cookies, ingen spårning, ingenting sparas på server." />\n    <meta property="og:type" content="website" />\n    <meta property="og:url" content="https://omidos.github.io/Fastighetssystem-2.0/" />',
   )
   .replace(
     '<script type="module"',
@@ -47,6 +47,8 @@ mkdirSync(docsDir, { recursive: true });
 rmSync(path.join(docsDir, 'demo-assets'), { recursive: true, force: true });
 cpSync(path.join(outDir, 'demo-assets'), path.join(docsDir, 'demo-assets'), { recursive: true });
 cpSync(path.join(outDir, 'icon.svg'), path.join(docsDir, 'icon.svg'));
+rmSync(path.join(docsDir, 'screenshots'), { recursive: true, force: true });
+cpSync(path.join(root, 'public', 'screenshots'), path.join(docsDir, 'screenshots'), { recursive: true });
 rmSync(path.join(docsDir, 'licenses'), { recursive: true, force: true });
 cpSync(path.join(outDir, 'licenses'), path.join(docsDir, 'licenses'), { recursive: true });
 writeFileSync(path.join(docsDir, 'index.html'), html);

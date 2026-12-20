@@ -92,7 +92,9 @@ import { EconomyDashboard } from './components/EconomyDashboard.tsx';
 import { CustomerPortal } from './components/CustomerPortal.tsx';
 import { SupplierReportPortal } from './components/SupplierReportPortal.tsx';
 import { KeyReceiptPortal } from './components/KeyReceiptPortal.tsx';
-import { InteractiveTourOverlay, PROFILE_TOUR_VIEWS, ProfileModal } from './components/ProfileModal.tsx';
+import { ProfileModal } from './components/ProfileModal.tsx';
+import { GuidedTour } from './components/GuidedTour.tsx';
+import { TOUR_CHAPTERS } from './utils/guidedTour.ts';
 import { ModuleManager } from './components/ModuleManager.tsx';
 import { CreateProjectModal } from './components/CreateProjectModal.tsx';
 import { ProjectTemplateManager } from './components/ProjectTemplateManager.tsx';
@@ -129,6 +131,7 @@ import { UserPrefsProvider } from './utils/userPrefsContext.tsx';
 import { canAccess, canPurge } from './utils/permissions.ts';
 import { PurgeAccess } from './components/PurgeAccess.tsx';
 import { AlertTriangle, Loader2, Lock, RefreshCw, X } from 'lucide-react';
+import { evaluateMaintenance } from './utils/maintenance.ts';
 
 const LbpView = lazy(() => import('./components/views/LbpView.tsx').then(module => ({ default: module.LbpView })));
 const ReuseView = lazy(() => import('./components/ReuseView.tsx').then(module => ({ default: module.ReuseView })));
@@ -2336,7 +2339,7 @@ export default function App() {
     currentView === 'projects' && selectedProject ? selectedProject.projectNumber : undefined;
 
   const hasViewAccess = canAccessView(activeUser, currentView, moduleConfig);
-  const tourViews = PROFILE_TOUR_VIEWS.filter((view) => canAccessView(activeUser, view, moduleConfig));
+  const tourViews = [...new Set(TOUR_CHAPTERS.map((c) => c.view))].filter((view) => canAccessView(activeUser, view as never, moduleConfig));
   const canEditTodos = canAccess(activeUser, 'users', 'edit');
 
   return (
@@ -2511,10 +2514,43 @@ export default function App() {
             </div>
           )}
 
+          {(() => {
+            const maintenance = evaluateMaintenance(moduleConfig.maintenance);
+            if (maintenance.active && activeUser.role !== 'admin') {
+              return (
+                <main id="main-content" tabIndex={-1} className="ds-main-container flex-1 w-full mx-auto px-4 py-16 focus:outline-none">
+                  <div role="status" className="max-w-lg mx-auto bg-white border border-amber-300 rounded-2xl p-8 text-center space-y-3">
+                    <div className="text-4xl" aria-hidden="true">🛠️</div>
+                    <h1 className="text-xl font-bold">Underhåll pågår</h1>
+                    <p className="text-sm text-slate-600">{maintenance.message}</p>
+                    {maintenance.expectedBackAt && (
+                      <p className="text-sm font-medium">Beräknas tillbaka: {new Date(maintenance.expectedBackAt).toLocaleString('sv-SE', { dateStyle: 'medium', timeStyle: 'short' })}</p>
+                    )}
+                    <p className="text-xs text-slate-500">Du behöver inte göra något. Ladda om sidan om en stund.</p>
+                    <button type="button" onClick={() => window.location.reload()} className="ds-btn-primary px-4 py-2 text-xs font-medium cursor-pointer">Ladda om</button>
+                  </div>
+                </main>
+              );
+            }
+            return null;
+          })()}
+          {(() => {
+            const maintenance = evaluateMaintenance(moduleConfig.maintenance);
+            if (maintenance.active && activeUser.role !== 'admin') return null;
+            if (!maintenance.scheduled && !(maintenance.active && activeUser.role === 'admin')) return null;
+            return (
+              <div role="status" className="w-full bg-amber-50 border-b border-amber-300 px-4 py-2 text-xs text-amber-950 text-center">
+                {maintenance.active
+                  ? '🛠️ Underhåll pågår för kollegorna. Du som admin kan arbeta vidare — stäng av under Inställningar → Moduler.'
+                  : `🛠️ Kommande underhåll ${maintenance.scheduledStartAt ? new Date(maintenance.scheduledStartAt).toLocaleString('sv-SE', { dateStyle: 'medium', timeStyle: 'short' }) : ''}${maintenance.scheduledEndAt ? `–${new Date(maintenance.scheduledEndAt).toLocaleString('sv-SE', { timeStyle: 'short' })}` : ''}. ${maintenance.message}`}
+              </div>
+            );
+          })()}
+
           <main
             id="main-content"
             tabIndex={-1}
-            className={`ds-main-container flex-1 w-full min-w-0 overflow-x-hidden mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-6 focus:outline-none${
+            className={`${evaluateMaintenance(moduleConfig.maintenance).active && activeUser.role !== 'admin' ? 'hidden ' : ''}ds-main-container flex-1 w-full min-w-0 overflow-x-hidden mx-auto px-4 sm:px-6 lg:px-8 py-6 pb-24 lg:pb-6 focus:outline-none${
               mainFadeIn ? ' ds-main-fade-in' : ''
             }`}
           >
@@ -3166,6 +3202,7 @@ export default function App() {
             : currentView
         }
         onClose={() => setIsHelpOpen(false)}
+        onStartTour={() => setIsTourOpen(true)}
       />
 
       <CreateProjectModal
@@ -3218,14 +3255,12 @@ export default function App() {
         onStartTour={() => setIsTourOpen(true)}
       />
 
-      <InteractiveTourOverlay
+      <GuidedTour
         isOpen={isTourOpen}
         allowedViews={tourViews}
+        role={activeUser.role}
         onClose={() => setIsTourOpen(false)}
-        onNavigateView={(view) => navigateTo(view)}
-        onCompleteTour={async () => {
-          await handleSaveUserProfile({ tour: true });
-        }}
+        onNavigateView={(view) => navigateTo(view as never)}
       />
 
       <PasswordChangeModal

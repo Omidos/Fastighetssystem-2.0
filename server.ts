@@ -86,6 +86,9 @@ import { AppUser, BackupBundle, PermissionLevel, PermissionModuleKey, RoleKey, W
 import { ATTACHMENT_MAX_BYTES } from './src/utils/attachmentUtils.ts';
 import { canAccessRegister, isRegisterKind, REGISTER_LABELS } from './src/utils/registerStore.ts';
 import { permissionModuleAllowedForRole, validateFirstRunSetup } from './src/utils/setupConfig.ts';
+import { evaluateMaintenance, maintenanceAllowsRole } from './src/utils/maintenance.ts';
+
+const serverStartedAt = new Date();
 import { validateComponentInput } from './src/utils/componentPlan.ts';
 import { occupancyCostCenters, passageSystemsOf } from './src/utils/lokalModel.ts';
 import { describePropertyChanges } from './src/utils/propertyCore.ts';
@@ -598,10 +601,23 @@ async function startServer() {
       if (!isLocalPilotRequest(req)) return res.status(403).json({ error: 'Läget är endast tillgängligt lokalt.' });
       if (fastigheterPilot && !sqliteLocalMode && req.path === '/pilot/fastigheter' && (req.method === 'GET' || req.method === 'HEAD')) return next();
     }
-    if (
-      PUBLIC_API_EXACT.has(req.path) ||
-      (!fastigheterPilot && !sqliteLocalMode && PUBLIC_API_PREFIXES.some((prefix) => req.path.startsWith(prefix)))
-    ) {
+    if (PUBLIC_API_EXACT.has(req.path)) {
+      return next();
+    }
+    // Underhållsläge: icke-admin (även portal) får vänlig 503, admin
+    // arbetar vidare. Auth/hälsa ovan är publika så admin alltid kan
+    // logga in och stänga av underhållet.
+    const maintenanceStatus = evaluateMaintenance(fastighetStorage.getModuleConfig().maintenance);
+    if (maintenanceStatus.active) {
+      const gateUser = getRequestUser(req);
+      if (!maintenanceAllowsRole(maintenanceStatus, gateUser?.role)) {
+        return res.status(503).json({
+          error: maintenanceStatus.message,
+          maintenance: maintenanceStatus,
+        });
+      }
+    }
+    if (!fastigheterPilot && !sqliteLocalMode && PUBLIC_API_PREFIXES.some((prefix) => req.path.startsWith(prefix))) {
       return next();
     }
     const authSource = extractAuthSource(req);
@@ -852,6 +868,9 @@ async function startServer() {
       ok: true,
       pid: process.pid,
       version: runningAppVersion,
+      startedAt: serverStartedAt.toISOString(),
+      uptimeSec: Math.floor((Date.now() - serverStartedAt.getTime()) / 1000),
+      maintenance: evaluateMaintenance(fastighetStorage.getModuleConfig().maintenance),
       dbConnected: !isLocalDbDetached(),
       properties: isLocalDbDetached() ? 0 : storage.getAllProperties().filter(p => !fastigheterPilot || !p.archived).length,
       ...((fastigheterPilot || sqliteLocalMode) ? {} : {
@@ -4190,6 +4209,7 @@ async function startServer() {
       coordinatorPasswordless: fastighetStorage.coordinatorPasswordlessEnabled(),
       orgName: moduleConfig.orgName || undefined,
       orgCity: moduleConfig.orgCity || undefined,
+      maintenance: evaluateMaintenance(moduleConfig.maintenance),
     };
     if (sqliteLocalMode) return res.json({
       sqliteLocalCoordinator: true, localCoordinatorReady: localCoordinatorReady(),
@@ -5088,6 +5108,59 @@ async function startServer() {
   app.put('/api/settings/modules', (req: Request, res: Response) => {
     if (!requireAdmin(req, res)) return;
     res.json(fastighetStorage.updateModuleConfig(req.body));
+  });
+
+  // --- Systemhälsa & omstart (admin): självläkning utan support ---
+  app.get('/api/admin/system-health', (req: Request, res: Response) => {
+    if (!requireAdmin(req, res)) return;
+    res.setHeader('Cache-Control', 'no-store');
+    const rootDir = resolvePortableRoot();
+    const readJsonSafe = (file: string) => {
+      try { return JSON.parse(fs.readFileSync(file, 'utf8')); } catch { return null; }
+    };
+    const watchdog = readJsonSafe(path.join(rootDir, 'data', 'watchdog-status.json'))
+      || readJsonSafe(path.join(process.cwd(), 'data', 'watchdog-status.json'));
+    const scrubLog = (text: string) => text
+      .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[e-post]')
+      .replace(/\b\d{1,3}(?:\.\d{1,3}){3}\b/g, '[ip]')
+      .replace(/\b\d{6}[-+]\d{4}\b/g, '[personnummer]');
+    let logTail = '';
+    for (const candidate of [
+      path.join(rootDir, 'data', 'launcher-last-error.txt'),
+      path.join(process.cwd(), 'data', 'launcher-last-error.txt'),
+    ]) {
+      try {
+        const raw = fs.readFileSync(candidate, 'utf8');
+        logTail = scrubLog(raw.slice(-4000));
+        break;
+      } catch { /* ingen logg ännu */ }
+    }
+    res.json({
+      ok: true,
+      version: runningAppVersion,
+      pid: process.pid,
+      startedAt: serverStartedAt.toISOString(),
+      uptimeSec: Math.floor((Date.now() - serverStartedAt.getTime()) / 1000),
+      port: Number(process.env.PORT) || 3000,
+      host: process.env.HOST || '127.0.0.1',
+      watchdogManaged: process.env.FASTIGHET_WATCHDOG === '1',
+      watchdog,
+      maintenance: evaluateMaintenance(fastighetStorage.getModuleConfig().maintenance),
+      update: readUpdateStatus(rootDir, runningAppVersion),
+      logTail,
+    });
+  });
+
+  app.post('/api/admin/restart', (req: Request, res: Response) => {
+    if (!requireAdmin(req, res)) return;
+    if (process.env.FASTIGHET_WATCHDOG !== '1') {
+      return res.status(409).json({
+        error: 'Omstart från systemet kräver watchdog-start (startfilen). Dubbelklicka på Starta-Fastighetssystem för att starta om.',
+      });
+    }
+    res.json({ ok: true, message: 'Systemet startar om. Vänta en stund och ladda om sidan.' });
+    // Exitkod 75 = admin-omstart; watchdog startar direkt igen.
+    setTimeout(() => process.exit(75), 300).unref();
   });
 
   // --- Sparade importfiler (Snipe-IT-stil, Endast Admin) ---

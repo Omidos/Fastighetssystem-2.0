@@ -1,6 +1,6 @@
 # Fastighetssystem
 
-[English](README.en.md) · [Release v2026.12.20](RELEASE.md) · Svenska är standardspråk — systemet känner av språket automatiskt (Sverige → svenska, alla andra → engelska tillsvidare) och varje användare kan byta själv.
+[English](README.en.md) · [Release v2026.12.20.1](RELEASE.md) · Svenska är standardspråk — systemet känner av språket automatiskt (Sverige → svenska, alla andra → engelska tillsvidare) och varje användare kan byta själv.
 
 ![Fastighetssystem – syntetisk översikt](docs/assets/fastighet-overview-synthetic.svg)
 
@@ -12,6 +12,26 @@ Systemet levereras som ett tomt appskal utan verksamhetsdata. All data lagras
 lokalt (JSON eller SQLite) hos den som kör systemet, med valbar synk via en
 delad mapp, till exempel OneDrive. Repot innehåller endast generisk kod och
 påhittade exempeldata.
+
+## Presentation
+
+Skärmbilder från demon med påhittade data. Testa själv:
+https://omidos.github.io/Fastighetssystem-2.0/ — tryck **?** och välj
+**Genomgång av systemet** för en valfri steg-för-steg-genomgång.
+
+| Översikt med Fastighetshjälpens insikter | Fastighetssida, viktigaste först |
+|---|---|
+| ![Översikt med Fastighetshjälpens insikter](public/screenshots/overview.svg) | ![Fastighetssida, viktigaste först](public/screenshots/property.svg) |
+| **Felanmälan med första-linjen-checklista** | **Projektchecklista med beroenden** |
+| ![Felanmälan med första-linjen-checklista](public/screenshots/checklist.svg) | ![Projektchecklista med beroenden och ändringslogg](public/screenshots/project.svg) |
+| **Admin: moduler, underhåll & självläkning** | **Genomgång av systemet (valfri)** |
+| ![Admin och inställningar med underhåll och självläkning](public/screenshots/setup.svg) | ![Genomgång av systemet](public/screenshots/tour.svg) |
+
+Systemet sköter sig självt: watchdog-start (`--watch`) startar om vid
+krasch/hängning, autostart vid inloggning, underhållsläge med notis i
+förväg och automatisk återställning om en uppdatering inte startar.
+Se [docs/DRIFT_OCH_UNDERHALL.md](docs/DRIFT_OCH_UNDERHALL.md).
+
 
 ## Funktioner i korthet
 
@@ -30,7 +50,7 @@ påhittade exempeldata.
   kategori (dörr/passage, larm, hiss, ventilation/värme, vatten/läckage,
   el) med ja/nej/ej-aktuellt, tydlig säkerhetsgräns och ”akut fara —
   skicka direkt”. Svaren följer ärendet till triage (badge för genomförd/
-  ej genomförd), matar Hustomtens interna prioriteringsförslag och ger
+  ej genomförd), matar Fastighetshjälpens interna prioriteringsförslag och ger
   bundlingstips för samma fastighet och kategori — så onödiga
   leverantörsbesök undviks
 - Projekt, checklistor, möten och protokoll
@@ -41,7 +61,7 @@ påhittade exempeldata.
   CSV per samling och SQL-migrering till SQLite/PostgreSQL/MySQL finns i
   appen, via API och CLI (`scripts/migrate-db.mjs`) — se
   [docs/DATABAS.md](docs/DATABAS.md)
-- **Hustomten** — systemets lokala AI-kärna (ingen moln-AI, ingen LLM):
+- **Fastighetshjälpen** — systemets lokala AI-kärna (ingen moln-AI, ingen LLM):
   tolkar svenska felanmälningar och föreslår kategori och intern
   prioritet med förklaring, varnar för dubbletter, poängsätter
   komponentrisk, hittar kostnadsavvikelser, tolkar och sorterar
@@ -147,7 +167,7 @@ säkerhet.
 
 ## Dokumentation
 
-- [Hustomten — lokal AI-kärna](docs/AI-MOTOR.md)
+- [Fastighetshjälpen — lokal AI-kärna](docs/AI-MOTOR.md)
 - [Databas, integration och migrering](docs/DATABAS.md)
 - [Arkitektur- och utvecklarguide](docs/ARKITEKTUR_OCH_UTVECKLARGUIDE.md)
 - [Kvalitetskontroll](docs/KVALITETSKONTROLL.md)
@@ -185,5 +205,5 @@ systemet** — ingen filredigering och ingen omkörning av setup behövs:
 - Uppdatering: "Sök uppdatering" hämtar den publika releasen utan
   användarnamn/lösenord; admin bekräftar, kontrollsumma verifieras och
   databasen säkerhetskopieras före uppgradering.
-- Backup/export/migrering (JSON/CSV/SQL) och Hustomtens inlärning
+- Backup/export/migrering (JSON/CSV/SQL) och Fastighetshjälpens inlärning
   (exportera eller nollställ) — allt under Inställningar.

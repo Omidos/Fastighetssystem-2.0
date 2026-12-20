@@ -18,7 +18,7 @@ import {
 import { formatDate, SYSTEM_TODAY } from '../utils/formatters.ts';
 import { DeepNavTarget } from './Navbar.tsx';
 import { NewsFeedCard } from './NewsFeedCard.tsx';
-import { HustomtenInsightsPanel } from './HustomtenPanels.tsx';
+import { FastighetshjalpenInsightsPanel } from './FastighetshjalpenPanels.tsx';
 import { DemoIntro } from './DemoIntro.tsx';
 import { OutlookTodoPanel } from './OutlookTodoPanel.tsx';
 import { EyeOff, FolderKanban, GripVertical, Pencil, Wrench } from 'lucide-react';
@@ -606,7 +606,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         )}
       </header>
 
-      <HustomtenInsightsPanel workorders={workorders} properties={properties} />
+      <FastighetshjalpenInsightsPanel workorders={workorders} properties={properties} />
       {layoutError && draft && <p role="alert" className="text-sm" style={{ color: 'var(--ds-danger)' }}>{layoutError}</p>}
       <span className="sr-only" role="status">{layoutStatus}</span>
       {sides.every((side) => !overviewCards(currentLayout, side).some(permitted)) && (

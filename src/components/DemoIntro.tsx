@@ -37,7 +37,7 @@ export const DemoIntro: React.FC = () => {
           <p>
             Local-first verksamhetsstöd för fastighetsförvaltning: register,
             felanmälan med intern prioritering, komponentregister och
-            underhållsplan samt Hustomten, en lokal AI-kärna utan molntjänst.
+            underhållsplan samt Fastighetshjälpen, en lokal AI-kärna utan molntjänst.
             Testa direkt i webbläsaren — källkoden finns på{' '}
             <a href="https://github.com/Omidos/Fastighetssystem-2.0" target="_blank" rel="noopener noreferrer" className="underline font-medium">GitHub</a>.
           </p>
@@ -52,6 +52,29 @@ export const DemoIntro: React.FC = () => {
             riktiga personuppgifter. Läs{' '}
             <a href="https://github.com/Omidos/Fastighetssystem-2.0/blob/main/docs/GDPR.md" target="_blank" rel="noopener noreferrer" className="underline font-medium">GDPR-dokumentationen</a>.
           </p>
+          <div>
+            <p><strong>Presentation</strong> — skärmbilder från demon (påhittade data):</p>
+            <div className="mt-2 grid grid-cols-2 md:grid-cols-3 gap-2">
+              {[
+                ['overview.svg', 'Översikt med Fastighetshjälpens insikter'],
+                ['property.svg', 'Fastighetssida, viktigaste först'],
+                ['checklist.svg', 'Felanmälan med första-linjen-checklista'],
+                ['project.svg', 'Projektchecklista med beroenden'],
+                ['setup.svg', 'Första-gången-guide och moduler'],
+                ['tour.svg', 'Genomgång av systemet (valfri)'],
+              ].map(([file, alt]) => (
+                <figure key={file} className="m-0">
+                  <img src={`./screenshots/${file}`} alt={alt} loading="lazy" className="w-full rounded-lg border" />
+                  <figcaption className="mt-1">{alt}</figcaption>
+                </figure>
+              ))}
+            </div>
+            <p className="mt-2">
+              Vill du se systemet steg för steg? Tryck <strong>?</strong> och välj
+              <strong> Genomgång av systemet</strong> — helt valfri, hoppa över
+              eller avsluta när som helst och fortsätt där du slutade.
+            </p>
+          </div>
           <p>
             Tack till Jesper för inspiration till projektkartan:{' '}
             <a href="https://youtu.be/jlyuf_F2pZk" target="_blank" rel="noopener noreferrer" className="underline font-medium">youtu.be/jlyuf_F2pZk</a>

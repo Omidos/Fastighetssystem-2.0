@@ -24,6 +24,26 @@ properties/operations, cases/checklists, the project module, the first-run
 guide, module settings and the demo intro; other strings remain Swedish
 until translated.
 
+## Presentation
+
+Screenshots from the demo with invented data. Try it:
+https://omidos.github.io/Fastighetssystem-2.0/ — press **?** and choose
+the guided tour for an optional step-by-step walkthrough.
+
+| Overview with Property Assistant insights | Property page, most important first |
+|---|---|
+| ![Overview with Property Assistant insights](public/screenshots/overview.svg) | ![Property page, most important first](public/screenshots/property.svg) |
+| **Fault report with first-line checklist** | **Project checklist with dependencies** |
+| ![Fault report with first-line checklist](public/screenshots/checklist.svg) | ![Project checklist with dependencies and change log](public/screenshots/project.svg) |
+| **Admin: modules, maintenance & self-healing** | **Guided tour (optional)** |
+| ![Admin settings with maintenance and self-healing](public/screenshots/setup.svg) | ![Guided tour of the system](public/screenshots/tour.svg) |
+
+Self-healing: watchdog start (`--watch`) restarts on crash/hang,
+autostart on login, maintenance mode with advance notice, and automatic
+rollback if an update fails to start. See
+[docs/en/OPERATIONS.md](docs/en/OPERATIONS.md).
+
+
 ## Highlights
 
 - Property and premises register with map, drawings and documents
@@ -35,7 +55,7 @@ until translated.
   dependencies (IT and access control only after construction is complete),
   guided needs analysis approved by the operation, and a change log with
   cost and delay consequences
-- **Hustomten**, a local AI core (no cloud AI, no LLM): interprets Swedish
+- **Property Assistant**, a local AI core (no cloud AI, no LLM): interprets Swedish
   free text, suggests category and internal priority with explanations,
   warns about duplicates, scores component risk, interprets and sorts
   folders of agreements and drawings, and learns from staff corrections.
@@ -104,5 +124,5 @@ no file editing and no re-running setup:
 - Updates: "Check for updates" fetches the public release with no
   username/password; the admin confirms, the checksum is verified and the
   database is backed up before upgrading.
-- Backup/export/migration (JSON/CSV/SQL) and Hustomten's learning
+- Backup/export/migration (JSON/CSV/SQL) and Property Assistant's learning
   (export or reset) — all under Settings.

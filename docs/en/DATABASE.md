@@ -11,6 +11,6 @@ Swedish primary document: [../DATABAS.md](../DATABAS.md).
 - First-run setup choices (organisation, city, contact, active/visible
   modules, coordinator password choice, default language) are stored in
   the database (`moduleConfig.setup`) and travel with sync, export and
-  migration. Hustomten's learned weights likewise live in the same database.
+  migration. Property Assistant's learned weights likewise live in the same database.
 - Honest coupling note: folder sync does not follow to a central database;
   the migration path is export → SQL import.

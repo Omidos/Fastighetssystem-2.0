@@ -60,7 +60,7 @@ import {
   checklistSummaryLines,
   firstLineStatus,
 } from '../utils/firstLineChecklists.ts';
-import { HustomtenSuggestionPanel } from './HustomtenPanels.tsx';
+import { FastighetshjalpenSuggestionPanel } from './FastighetshjalpenPanels.tsx';
 import type { AiLearnedState } from '../utils/aiMotor.ts';
 import {
   AlertTriangle,
@@ -1757,7 +1757,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                 </div>
               )}
 
-              <HustomtenSuggestionPanel
+              <FastighetshjalpenSuggestionPanel
                 workorder={selectedWo}
                 workorders={workorders}
                 learnedState={moduleConfig?.aiState ?? null}

@@ -58,5 +58,5 @@ export const en: TranslationDict = {
   'cases.triage': 'Not prioritised – triage',
   'properties.title': 'Properties & operations',
   'properties.search': 'Search properties and operations',
-  'overview.insights': 'Hustomten insights',
+  'overview.insights': 'Property Assistant insights',
 };

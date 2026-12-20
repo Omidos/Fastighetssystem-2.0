@@ -1469,11 +1469,13 @@ export interface ModuleConfig {
   customLists?: CustomListsConfig;
   guides?: GuideItem[];
   guidesSeedVersion?: string;
-  /** Hustomtens inlärda vikter (liten JSON, inga personuppgifter). */
+  /** Fastighetshjälpens inlärda vikter (liten JSON, inga personuppgifter). */
   aiState?: import('../utils/aiMotor.ts').AiLearnedState;
   setup?: SetupConfig;
   bugReports?: import('../utils/bugReport.ts').BugReport[];
   bugReportSettings?: import('../utils/bugReport.ts').BugReportSettings;
+  /** Underhållsläge: admin slår på/schemalägger, icke-admin ser underhållssida. */
+  maintenance?: import('../utils/maintenance.ts').MaintenanceConfig;
   updatedAt?: string;
 }
 

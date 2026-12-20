@@ -37,6 +37,12 @@ Användning:
       Fristående release-nedladdare för JSON-databas.
   ./Starta-Fastighetssystem.sh --lokal-overgang
       Engångsövergång från äldre installation. Endast för Windows.
+  ./Starta-Fastighetssystem.sh --watch
+      Självläkning: övervaka systemet och starta om automatiskt vid
+      krasch eller hängning. Kollegor dubbelklickar bara på ikonen.
+  ./Starta-Fastighetssystem.sh --autostart
+      Skapa autostart (systemd user service) så systemet startar
+      självt vid inloggning, med watchdog.
   ./Starta-Fastighetssystem.sh --help
       Visa denna hjälp.
 
@@ -268,6 +274,44 @@ Categories=Office;
 EOF
   chmod +x "$shortcut"
   echo "Skapade skrivbordslänk: $shortcut"
+}
+
+run_watch() {
+  find_node || missing_node
+  if [[ -f "$ROOT/fastighet-start.cjs" ]]; then
+    exec "$NODE_BIN" "$ROOT/fastighet-start.cjs" --watch
+  elif [[ -f "$ROOT/distribution/sqlite/fastighet-start.cjs" && -f "$ROOT/server.ts" ]]; then
+    exec "$NODE_BIN" "$ROOT/scripts/watchdog.mjs" --port "${PORT:-3000}" --open -- "$NODE_BIN" --import tsx "$ROOT/server.ts"
+  elif [[ -f "$ROOT/scripts/watchdog.mjs" && -f "$ROOT/fastighet-local.cjs" ]]; then
+    exec "$NODE_BIN" "$ROOT/scripts/watchdog.mjs" --port "${PORT:-3086}" --open -- "$NODE_BIN" "$ROOT/fastighet-local.cjs"
+  else
+    echo "Fastighetssystem: hittade ingen server att övervaka bredvid startfilen." >&2
+    exit 2
+  fi
+}
+
+run_autostart() {
+  local unit_dir="$HOME/.config/systemd/user"
+  mkdir -p "$unit_dir"
+  cat > "$unit_dir/fastighetssystem.service" <<EOF
+[Unit]
+Description=Fastighetssystem (självläkande watchdog)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=$ROOT
+ExecStart=/bin/bash "$SELF" --watch
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
+EOF
+  echo "Autostart skapad: $unit_dir/fastighetssystem.service"
+  echo "Aktivera med:  systemctl --user enable --now fastighetssystem"
+  echo "Stäng av med:  systemctl --user disable --now fastighetssystem"
+  echo "Kollegorna behöver sedan bara öppna favoriten i webbläsaren."
 }
 
 run_lokal() {
@@ -511,6 +555,14 @@ case "${1:-}" in
     shift
     resolve_base fastighet-onedrive-install.cjs onedrive
     run_install "$@"
+    ;;
+  --watch)
+    shift
+    run_watch "$@"
+    ;;
+  --autostart)
+    shift
+    run_autostart "$@"
     ;;
   --genvag)
     shift

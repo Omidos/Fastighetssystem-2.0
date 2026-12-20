@@ -49,6 +49,7 @@ import { M365IntegrationsPanel } from './M365IntegrationsPanel.tsx';
 import { DatabaseSyncPanel } from './DatabaseSyncPanel.tsx';
 import { DatabaseTableToolView, type AdminToolsTab } from './DatabaseTableToolView.tsx';
 import { AdminHealthStrip, type AdminUpdateSummary } from './AdminHealthStrip.tsx';
+import { MaintenancePanel } from './MaintenancePanel.tsx';
 
 const ALL_OPTIONAL_LIST = OPTIONAL_MODULE_LIST;
 const MAINTENANCE_VISIBLE_TABS: AdminToolsTab[] = ['tables', 'archive'];
@@ -330,6 +331,9 @@ export const ModuleManager: React.FC<ModuleManagerProps> = ({
       {/* SUBTAB 1: MODULER AV/PÅ */}
       {subTab === 'modules' && (
         <div className="space-y-5">
+          {isAdmin && (
+            <MaintenancePanel moduleConfig={moduleConfig} onSaveModuleConfig={onSaveModuleConfig} authMode={authMode} />
+          )}
           {/* Organisation & Ort */}
           <div className="ds-card p-5 space-y-3">
             <div>

@@ -1,6 +1,6 @@
-# Hustomten — systemets lokala AI-kärna
+# Fastighetshjälpen — systemets lokala AI-kärna
 
-Hustomten är Fastighetssystems egen lätta inlärningsmotor. Den är **inte**
+Fastighetshjälpen är Fastighetssystems egen lätta inlärningsmotor. Den är **inte**
 en språkmodell (LLM) och använder ingen molntjänst. Den är en hybrid av
 små, förklarbara lager som körs helt lokalt — i webbläsaren, på servern
 och i demoläget — och lär sig av systemets egna data och personalens
@@ -13,7 +13,7 @@ Moduler (ärenden, komponenter, register, ekonomi, dokument, möten)
         │  händelser (AiEventBus)          ▲ förslag + konfidens + förklaring
         ▼                                  │
 ┌──────────────────────────────────────────────────────────────┐
-│ HustomteCore                                                 │
+│ FastighetshjälpenCore                                                 │
 │  1. Svensk normalisering + fastighetsordbok                  │
 │     (stamning, synonymer, tecken-trigram för stavfel)        │
 │  2. Statistisk klassificerare (Naive Bayes) på egna ärenden  │
@@ -58,7 +58,7 @@ domänanpassningen.
   annat: ingår i backup/portabilitetsexport och som tabellen
   `ai_learned_state` i SQL-migreringen.
 - Exportera inlärd state som JSON eller nollställ inlärningen från
-  ärendedetaljens Hustomten-panel. Ärendedata påverkas inte av
+  ärendedetaljens Fastighetshjälpen-panel. Ärendedata påverkas inte av
   nollställning.
 
 ## RAM-only — inga cachefiler i OneDrive

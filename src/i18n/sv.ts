@@ -56,7 +56,7 @@ export const sv = {
   'cases.triage': 'Ej prioriterade – triage',
   'properties.title': 'Fastigheter & verksamheter',
   'properties.search': 'Sök fastigheter och verksamheter',
-  'overview.insights': 'Hustomtens insikter',
+  'overview.insights': 'Fastighetshjälpens insikter',
 } as const;
 
 export type TranslationKey = keyof typeof sv;

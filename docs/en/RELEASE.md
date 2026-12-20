@@ -1,4 +1,4 @@
-# Release v2026.12.20 (English summary)
+# Release v2026.12.20.1 (English summary)
 
 Swedish primary release notes: [../../RELEASE.md](../../RELEASE.md).
 
@@ -14,7 +14,7 @@ New: first-run guide with per-role module visibility enforced server-side;
 relocation/start checklists with dependencies (IT/access/alarm/intercom
 only after construction is complete) and logged overrides; guided needs
 analysis approved by the operation; change log with cost/delay totals and
-Hustomten late-change warnings; project module with ready-made checklist;
+Property Assistant late-change warnings; project module with ready-made checklist;
 first-line checklists; progressive disclosure; Swedish default with
 English auto-detected for everyone outside Sweden; strict GDPR, invented
 demo data only, no licence chosen yet.
@@ -39,5 +39,14 @@ no file editing and no re-running setup:
 - Updates: "Check for updates" fetches the public release with no
   username/password; the admin confirms, the checksum is verified and the
   database is backed up before upgrading.
-- Backup/export/migration (JSON/CSV/SQL) and Hustomten's learning
+- Backup/export/migration (JSON/CSV/SQL) and Property Assistant's learning
   (export or reset) — all under Settings.
+
+New in v2026.12.20.1: the AI core is now called **Property Assistant**
+(Swedish: Fastighetshjälpen; learned data is preserved). Self-healing
+watchdog (`--watch`, autostart on login, automatic port choice, no
+duplicates), admin maintenance mode with scheduled upcoming-maintenance
+notice and system health/restart, update rollback on failed start, an
+optional guided tour from the ? help (also in the demo, resumable, never
+forced), and a screenshot presentation in the README and demo.
+See [OPERATIONS.md](OPERATIONS.md).

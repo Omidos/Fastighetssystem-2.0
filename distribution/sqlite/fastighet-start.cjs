@@ -15,7 +15,7 @@ const preferredPort = '3086';
 const reservePort = '3087';
 let port = preferredPort;
 const localUrl = () => 'http://127.0.0.1:' + port + '/';
-const tagPattern = /^v(\d{4})\.(\d{2})\.(\d{2})(?:-(\d{4}))?$/;
+const tagPattern = /^v(\d{4})\.(\d{2})\.(\d{2})(?:\.(\d+))?(?:-(\d{4}))?$/;
 const localTag = tag => tagPattern.test(tag);
 const repo = 'Omidos/Fastighetssystem-2.0';
 const app = path.join(team ? __dirname : root, 'app');
@@ -718,15 +718,60 @@ function launchBrowser() {
   child.unref();
 }
 
+// Watchdog: övervaka servern och starta om vid krasch/hängning.
+// Kollegan dubbelklickar bara på ikonen; systemet sköter sig självt.
+async function watchLoop() {
+  const statusPath = path.join(data, 'watchdog-status.json');
+  const writeWatchStatus = (patch) => {
+    try {
+      safeDirectory(data);
+      let prev = {};
+      try { prev = JSON.parse(fs.readFileSync(statusPath, 'utf8')); } catch { /* ny */ }
+      fs.writeFileSync(statusPath, JSON.stringify({ ...prev, ...patch, updatedAt: new Date().toISOString() }, null, 2) + '\n', { mode: 0o600 });
+    } catch { /* bästa försök */ }
+  };
+  const restarts = [];
+  let failures = 0;
+  let attempt = 0;
+  console.log('Watchdog aktiv: systemet startar om sig självt vid fel. Stäng det här fönstret för att stoppa övervakningen.');
+  for (;;) {
+    const kinds = [await healthKind(preferredPort), await healthKind(reservePort)];
+    if (kinds.includes('fastighet')) {
+      failures = 0; attempt = 0;
+      writeWatchStatus({ state: 'running', port: kinds[0] === 'fastighet' ? Number(preferredPort) : Number(reservePort), restarts: restarts.length });
+      await sleep(10000);
+      continue;
+    }
+    failures++;
+    if (failures < 3) { await sleep(5000); continue; }
+    const now = Date.now();
+    if (restarts.filter(t => now - t < 600000).length >= 5) {
+      console.error('Systemet kunde inte starta efter flera försök. Kontakta admin — felinformation finns i data/watchdog-status.json.');
+      writeWatchStatus({ state: 'error', error: 'för många omstarter', restarts: restarts.length });
+      process.exitCode = 1;
+      return;
+    }
+    restarts.push(now);
+    const wait = Math.min(60000, 2000 * 2 ** attempt++);
+    console.warn('Systemet svarar inte. Startar om automatiskt…');
+    writeWatchStatus({ state: 'restarting', restarts: restarts.length, lastRestartAt: new Date().toISOString() });
+    const child = spawn(process.execPath, [__filename, '--no-browser'], { cwd: root, stdio: 'inherit', shell: false, windowsHide: true, env: { ...process.env, FASTIGHET_WATCHDOG: '1' } });
+    await new Promise(resolve => { child.on('exit', resolve); child.on('error', resolve); });
+    failures = 0;
+    await sleep(wait);
+  }
+}
+
 async function main() {
   const args = process.argv.slice(2);
+  if (args.includes('--watch')) { checkLocalRoot(); await watchLoop(); return; }
   const updateMode = args.includes('--update');
   const loginMode = args.includes('--login');
   const report = (state, step, message, extra = {}) => {
     if (args.includes('--check') || args.includes('--stop') || args.includes('--help') || loginMode) return;
     writeUpdateStatus({ state, step, totalSteps: 6, message, error: null, ...extra });
   };
-  if (args.some(arg => !['--stop', '--no-browser', '--check', '--help', '--update', '--login'].includes(arg)) ||
+  if (args.some(arg => !['--stop', '--no-browser', '--check', '--help', '--update', '--login', '--watch'].includes(arg)) ||
       Number(args.includes('--stop')) + Number(args.includes('--check')) + Number(args.includes('--help')) + Number(updateMode) + Number(loginMode) > 1) {
     throw Error('Använd startfilen utan argument, eller med --check, --login, --update, --stop eller --no-browser.');
   }
