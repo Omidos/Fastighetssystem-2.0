@@ -2848,8 +2848,6 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                 <span>Ärende</span>
               </button>
             )}
-            {/* Plats för den absoluta ?-knappen: Mer, Ärende, ?, kryss ytterst — en rad. */}
-            <span aria-hidden="true" className="shrink-0" style={{ width: 'var(--ds-ctl-h, 36px)' }} />
             <button
               type="button"
               onClick={() => setSelectedPropertyId(null)}

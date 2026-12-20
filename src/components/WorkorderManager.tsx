@@ -1429,7 +1429,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                 title="Stäng ärende och gå tillbaka" aria-label="Stäng ärende och gå tillbaka"
                 data-tooltip="Stäng"
                 data-tooltip-align="right"
-                className="ds-icon-btn ds-btn-secondary cursor-pointer ml-1"
+                className="ds-icon-btn ds-btn-secondary cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>

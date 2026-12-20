@@ -36,12 +36,12 @@ const coordinatorUser: AppUser = {
 };
 
 describe('Left Sidebar Verktyg navigation', () => {
-  it('exposes the 4 operational Verktyg sub-items including Texttvätt (GDPR) and keeps database maintenance under Admin', () => {
+  it('exposes Fastighetshjälpen + the 4 operational Verktyg sub-items including Texttvätt (GDPR) and keeps database maintenance under Admin', () => {
     const ids = ADMIN_TOOL_ITEMS.map((item) => item.id);
     const labels = ADMIN_TOOL_ITEMS.map((item) => item.label);
     const gdprItem = ADMIN_TOOL_ITEMS.find((item) => item.id === 'privacyScrub');
 
-    expect(ids).toEqual(['import', 'attachments', 'rco', 'privacyScrub']);
+    expect(ids).toEqual(['fastighetshjalpen', 'import', 'attachments', 'rco', 'privacyScrub']);
     expect(ids).not.toContain('archive');
     expect(ids).not.toContain('tables');
     expect(ids).not.toContain('database');
@@ -76,7 +76,7 @@ describe('Left Sidebar Verktyg navigation', () => {
     const adminTools = getVerktygItems(adminUser, defaultConfig).map((i) => i.id);
     const coordTools = getVerktygItems(coordinatorUser, defaultConfig).map((i) => i.id);
 
-    expect(adminTools).toEqual(['import', 'attachments', 'rco', 'privacyScrub']);
+    expect(adminTools).toEqual(['fastighetshjalpen', 'import', 'attachments', 'rco', 'privacyScrub']);
     expect(coordTools).toEqual(['privacyScrub']);
     expect(canAccessView(adminUser, 'jsonGraph', defaultConfig)).toBe(true);
     expect(canAccessView(coordinatorUser, 'jsonGraph', defaultConfig)).toBe(false);
@@ -84,6 +84,7 @@ describe('Left Sidebar Verktyg navigation', () => {
     const noGdprConfig: ModuleConfig = { modules: { privacyScrub: false }, labels: {} };
     expect(getSidebarItems(coordinatorUser, noGdprConfig, 'main').some((i) => i.id === 'jsonGraph')).toBe(false);
     expect(getVerktygItems(adminUser, noGdprConfig).map((i) => i.id)).toEqual([
+      'fastighetshjalpen',
       'import',
       'attachments',
       'rco',

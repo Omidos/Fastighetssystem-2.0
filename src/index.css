@@ -2101,3 +2101,45 @@ html[data-glass="1"]:not([data-theme="excel"]) .ds-segmented-btn[aria-selected="
 
 /* Data först: modulsidors rubriker är små ankare, aldrig halva sidan. */
 main h1.text-2xl, .ds-page-header h1 { font-size: 1.125rem; line-height: 1.4; }
+
+/* ==========================================================================
+   ENHETLIGT TEMA ÖVERALLT (2026-12-20): samma tokens på alla sidor/modaler
+   oavsett funktion. Äldre hårdkodade palettklasser mappas till designtokens
+   så ingen sida får egen färg/radie/skugga. Semantik behålls:
+   teal/blå=accent, emerald=ok, amber=varning, röd/rosa=fara.
+   ========================================================================== */
+.bg-teal-50, .bg-teal-100, .bg-blue-50, .bg-blue-100 { background-color: var(--ds-accent-soft); }
+.bg-teal-500, .bg-teal-600, .bg-teal-700, .bg-blue-500, .bg-blue-600, .bg-blue-700,
+.bg-purple-500, .bg-purple-600 { background-color: var(--ds-accent); color: var(--ds-accent-ink); }
+.text-teal-600, .text-teal-700, .text-teal-800, .text-blue-600, .text-blue-700 { color: var(--ds-accent); }
+.border-teal-200, .border-teal-300, .border-teal-500, .border-blue-200, .border-blue-300 { border-color: var(--ds-accent-border); }
+.hover\:bg-teal-700:hover, .hover\:bg-teal-600:hover, .hover\:bg-blue-700:hover { background-color: var(--ds-accent-hover); }
+
+.bg-emerald-50, .bg-emerald-100, .bg-green-50, .bg-green-100 { background-color: color-mix(in srgb, var(--ds-ok) 12%, var(--ds-surface)); }
+.bg-emerald-500, .bg-emerald-600, .bg-green-500, .bg-green-600 { background-color: var(--ds-ok); color: #fff; }
+.text-emerald-600, .text-emerald-700, .text-emerald-800, .text-green-600, .text-green-700 { color: var(--ds-ok); }
+.border-emerald-200, .border-emerald-300, .border-green-200 { border-color: color-mix(in srgb, var(--ds-ok) 40%, var(--ds-border)); }
+
+.bg-amber-50, .bg-amber-100, .bg-yellow-50, .bg-yellow-100 { background-color: color-mix(in srgb, var(--ds-warn) 12%, var(--ds-surface)); }
+.bg-amber-500, .bg-amber-600 { background-color: var(--ds-warn); color: #fff; }
+.text-amber-600, .text-amber-700, .text-amber-800, .text-yellow-700 { color: var(--ds-warn); }
+.border-amber-200, .border-amber-300, .border-yellow-200 { border-color: color-mix(in srgb, var(--ds-warn) 40%, var(--ds-border)); }
+
+.bg-red-50, .bg-red-100, .bg-rose-50, .bg-rose-100 { background-color: color-mix(in srgb, var(--ds-danger) 10%, var(--ds-surface)); }
+.bg-red-500, .bg-red-600, .bg-rose-500, .bg-rose-600 { background-color: var(--ds-danger); color: #fff; }
+.text-red-600, .text-red-700, .text-rose-600, .text-rose-700 { color: var(--ds-danger); }
+.border-red-200, .border-red-300, .border-rose-200 { border-color: color-mix(in srgb, var(--ds-danger) 40%, var(--ds-border)); }
+
+/* Mörka paneler/tabellhuvuden följer samma mörka token i alla teman */
+.bg-slate-800, .bg-slate-900 { background-color: var(--ds-tooltip-bg); }
+.border-slate-700, .border-slate-800 { border-color: var(--ds-border); }
+thead.bg-slate-900, thead .bg-slate-900 { background-color: var(--ds-table-head-bg); color: var(--ds-table-head-ink); }
+
+/* Samma radier/skuggor: kort, knappar, modaler, flikar */
+.ds-card, .ds-workspace-panel, .ds-modal-panel, .ds-filter-bar, .ds-table-wrap { border-radius: var(--ds-radius); box-shadow: var(--ds-shadow); }
+.ds-modal-panel { box-shadow: 0 24px 60px -12px rgba(15, 23, 42, .28); }
+.ds-btn-primary, .ds-btn-secondary, .ds-btn-accent, .ds-btn-danger, .ds-icon-btn { border-radius: var(--ds-btn-r); }
+.ds-detail-tab, .ds-segmented-btn { border-radius: var(--ds-btn-r); }
+table { border-color: var(--ds-table-grid); }
+thead th { background-color: var(--ds-table-head-bg); color: var(--ds-table-head-ink); }
+tbody tr:hover { background-color: var(--ds-table-row-hover); }

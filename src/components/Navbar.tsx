@@ -17,6 +17,7 @@ import {
   CloudOff,
   Compass,
   Cpu,
+  Sparkles,
   Database,
   Download,
   FileJson,
@@ -281,7 +282,8 @@ interface NavbarProps {
 }
 
 export type AdminToolTab = 'tables' | 'database' | 'attachments' | 'import' | 'rco' | 'archive';
-export type SidebarToolId = AdminToolTab | 'privacyScrub';
+export type SidebarToolId = AdminToolTab | 'privacyScrub' | 'fastighetshjalpen' | 'ramImport';
+declare const __FASTIGHET_DEMO_BUILD__: boolean;
 
 export interface SidebarToolItem {
   id: SidebarToolId;
@@ -292,6 +294,20 @@ export interface SidebarToolItem {
 }
 
 export const ADMIN_TOOL_ITEMS: SidebarToolItem[] = [
+  {
+    id: 'fastighetshjalpen',
+    label: 'Fastighetshjälpen',
+    description: 'Insikter & ignorera — aldrig på översikten',
+    icon: Sparkles,
+    adminOnly: true,
+  },
+  ...(typeof __FASTIGHET_DEMO_BUILD__ !== 'undefined' && __FASTIGHET_DEMO_BUILD__ ? [{
+    id: 'ramImport' as const,
+    label: 'Testa med egen data',
+    description: 'Demo: db/Excel/JSON bara i RAM',
+    icon: Database,
+    adminOnly: true,
+  }] : []),
   {
     id: 'import',
     label: 'Fil- & dokumentimport',
@@ -350,7 +366,7 @@ const NAV_DESCRIPTIONS: Record<AppView, string> = {
   guides: 'Lathundar, rutiner och snabbreferenser',
   presentation: 'Visning av systemet med fiktiva uppgifter',
   guidedFault: 'Stegvis felanmälan, beställning & fråga',
-  jsonGraph: 'Filimport, bilagor & mappar, RCO-analys & Texttvätt (GDPR)',
+  jsonGraph: 'Fastighetshjälpen, egen data (demo), filimport, RCO-analys & Texttvätt (GDPR)',
   settings: 'Systemdrift, databas & synk, tabeller, arkiv, användare, moduler & teman',
 };
 
@@ -364,8 +380,8 @@ export const WorkspaceSidebar: React.FC<{
   activeUser: AppUser;
   mobileOpen: boolean;
   onCloseMobile: () => void;
-  activeAdminTool?: AdminToolTab;
-  onOpenAdminTool?: (tab: AdminToolTab) => void;
+  activeAdminTool?: SidebarToolId;
+  onOpenAdminTool?: (tab: SidebarToolId) => void;
 }> = ({
   currentView,
   onViewChange,

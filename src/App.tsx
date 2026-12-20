@@ -521,6 +521,7 @@ export default function App() {
   const [dbChecking, setDbChecking] = useState<boolean>(false);
   const [databaseView, setDatabaseView] = useState<'empty' | 'test' | null>(null);
   const [adminToolsTab, setAdminToolsTab] = useState<AdminToolsTab>('import');
+  const [verktygSection, setVerktygSection] = useState<'fastighetshjalpen' | 'ramImport' | null>(null);
   const [maintenanceSubTab, setMaintenanceSubTab] = useState<'tables' | 'archive'>('tables');
   const [adminUpdateSummary, setAdminUpdateSummary] = useState<{
     updateAvailable: boolean;
@@ -2423,8 +2424,16 @@ export default function App() {
           activeUser={activeUser}
           mobileOpen={mobileMenuOpen}
           onCloseMobile={() => setMobileMenuOpen(false)}
-          activeAdminTool={adminToolsTab}
+          activeAdminTool={verktygSection ?? adminToolsTab}
           onOpenAdminTool={(tab) => {
+            if (tab === 'fastighetshjalpen' || tab === 'ramImport') {
+              setVerktygSection(tab);
+              setCurrentView('jsonGraph');
+              window.setTimeout(() => document.getElementById(`verktyg-${tab}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 150);
+              return;
+            }
+            setVerktygSection(null);
+            if (tab === 'privacyScrub') { setCurrentView('privacyScrub'); return; }
             if (tab === 'tables' || tab === 'archive') {
               setMaintenanceSubTab(tab);
               setSettingsSubTab('maintenance');
@@ -3053,10 +3062,15 @@ export default function App() {
                   canAccessView(activeUser, 'jsonGraph', moduleConfig) && (
                     <div className="space-y-4">
                       {/* Verktyg: Fastighetshjälpen + DB-import (demo) bor här, aldrig på översikten. */}
-                      <Suspense fallback={null}>
-                        <FastighetshjalpenInsightsPanel workorders={workorders} properties={properties} />
-                      </Suspense>
+                      <section id="verktyg-fastighetshjalpen" aria-label="Fastighetshjälpen" className="scroll-mt-24">
+                        <h2 className="sr-only">Fastighetshjälpen</h2>
+                        <Suspense fallback={null}>
+                          <FastighetshjalpenInsightsPanel workorders={workorders} properties={properties} />
+                        </Suspense>
+                      </section>
                       {RamImportPanel && (
+                        <section id="verktyg-ramImport" aria-label="Testa med egen data" className="scroll-mt-24">
+                        <h2 className="sr-only">Testa med egen data</h2>
                         <Suspense fallback={null}>
                           <RamImportPanel
                             onApplied={(user) => {
@@ -3071,6 +3085,7 @@ export default function App() {
                             }}
                           />
                         </Suspense>
+                        </section>
                       )}
                     <DatabaseTableToolView
                       properties={properties}

@@ -36,9 +36,11 @@ describe('detail dialog scroll contract', () => {
     expect(panel).toContain('ds-detail-help-btn--reserved');
     expect(panel).not.toContain('right-14');
     expect(panel).toContain('ds-detail-help-btn absolute top-4');
-    expect(css).toMatch(/\.ds-detail-help-btn\s*{[^}]*right: calc\(var\(--ds-ctl-h/);
-    expect(css).toMatch(/\.ds-detail-help-btn--reserved\s*{[^}]*right: calc\(var\(--ds-ctl-h, 36px\) \+ 1\.375rem\)/);
-    expect(css).toMatch(/\.ds-detail-dialog--help-reserve > \.ds-detail-dialog-header\s*{[^}]*padding-right: calc\(2 \* var\(--ds-ctl-h/);
+    // Ordning Mer, ?, X ytterst: ? vänster om krysset, jämna 6px-gap.
+    expect(css).toContain('--ds-modal-gap: 6px');
+    expect(css).toContain('right: calc(var(--ds-modal-edge) + var(--ds-ctl-h, 36px) + var(--ds-modal-gap))');
+    expect(css).toContain('button[aria-label^="Stäng"]');
+    expect(css).toContain('translateX(calc(var(--ds-ctl-h, 36px) + var(--ds-modal-gap)))');
   });
 
   it('property overview has no Avtal/Kopplade filer rows', () => {
@@ -83,7 +85,7 @@ describe('mobile property detail + help chip (Omid screenshot)', () => {
     const register = source('PropertyRegister.tsx');
     const modal = register.slice(register.indexOf('LOKALKORT DETAIL MODAL'));
     expect(modal).toContain('flex flex-nowrap items-center justify-between');
-    expect(modal).toContain('Plats för den absoluta ?-knappen');
+    expect(modal).not.toContain('Plats för den absoluta ?-knappen'); // plats reserveras av gemensam CSS
     expect(modal).toContain('text-lg leading-tight break-words');
     expect(modal).not.toContain('text-xl sm:text-2xl font-bold truncate');
   });
