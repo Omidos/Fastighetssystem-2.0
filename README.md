@@ -166,3 +166,24 @@ repoägaren om du vill använda koden i egna projekt.
 
 Se [NOTICE.md](NOTICE.md) för tack och inspiration. Tack till Jesper för
 inspiration till projektkartan: https://youtu.be/jlyuf_F2pZk
+
+## Startfilen bara första gången — sen sköts allt i systemet
+
+`Starta-Fastighetssystem.bat` (Windows) / `Starta-Fastighetssystem.sh` (Linux)
+gör bara första-gången-kontrollen: hittar/installerar Node vid behov,
+kontrollerar beroenden, upptäcker om det är första körningen, startar servern
+och öppnar webbläsaren. Därefter sköts **allt från Admin-inställningarna i
+systemet** — ingen filredigering och ingen omkörning av setup behövs:
+
+- Moduler och roller: vilka moduler som är aktiva/avstängda och synliga för
+  Lokalsamordnare; admin öppnar nya moduler efter hand och ser alltid allt.
+- Lösenordspolicy: om Lokalsamordnare kräver lösenord eller får logga in utan.
+- Organisation/förvaltning och stad, kontaktuppgifter.
+- Språk: svenska som standard, engelska, automatisk avkänning och manuell växling.
+- Buggrapporter: slå på/av GitHub-synk, välja repo, granska kön och godkänna
+  varje anonymiserad rapport innan den skickas.
+- Uppdatering: "Sök uppdatering" hämtar den publika releasen utan
+  användarnamn/lösenord; admin bekräftar, kontrollsumma verifieras och
+  databasen säkerhetskopieras före uppgradering.
+- Backup/export/migrering (JSON/CSV/SQL) och Hustomtens inlärning
+  (exportera eller nollställ) — allt under Inställningar.

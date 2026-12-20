@@ -83,3 +83,26 @@ and saves nothing. Never enter real data in the demo.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md). Credits and inspiration:
 [NOTICE.md](NOTICE.md). No licence has been chosen yet.
+
+## Start file only the first time — then everything is managed in the system
+
+`Starta-Fastighetssystem.bat` (Windows) / `Starta-Fastighetssystem.sh` (Linux)
+only does the first-time check: finds/installs Node if needed, checks
+dependencies, detects the first run, starts the server and opens the browser.
+After that **everything is managed from the Admin settings in the system** —
+no file editing and no re-running setup:
+
+- Modules and roles: which modules are active/disabled and visible to the
+  coordinator (Lokalsamordnare); the admin unlocks new modules gradually and
+  always sees everything.
+- Password policy: whether the coordinator requires a password or may log in
+  without one.
+- Organisation/administration and city, contact details.
+- Language: Swedish by default, English, auto-detection and manual switching.
+- Bug reports: enable/disable GitHub sync, choose the repo, review the queue
+  and approve each anonymised report before it is sent.
+- Updates: "Check for updates" fetches the public release with no
+  username/password; the admin confirms, the checksum is verified and the
+  database is backed up before upgrading.
+- Backup/export/migration (JSON/CSV/SQL) and Hustomten's learning
+  (export or reset) — all under Settings.
