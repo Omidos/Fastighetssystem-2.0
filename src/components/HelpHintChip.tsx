@@ -18,8 +18,13 @@ export const HelpHintChip: React.FC<{ onOpenHelp: () => void }> = ({ onOpenHelp 
   return (
     <div
       role="note"
-      className="fixed bottom-4 right-4 z-40 flex items-center gap-2 rounded-full border px-3 py-2 text-xs shadow-lg"
-      style={{ backgroundColor: 'var(--ds-surface)', borderColor: 'var(--ds-border)', color: 'var(--ds-ink)' }}
+      className="fixed z-40 flex max-w-[calc(100vw-2rem)] items-center gap-2 rounded-full border px-3 py-2 text-xs shadow-lg"
+      style={{
+        backgroundColor: 'var(--ds-surface)', borderColor: 'var(--ds-border)', color: 'var(--ds-ink)',
+        // Ovanför sidfoten (Anmäl bugg/version) på dator och mobil, med safe-area.
+        bottom: 'calc(3.75rem + env(safe-area-inset-bottom, 0px))',
+        right: 'max(1rem, env(safe-area-inset-right, 0px))',
+      }}
     >
       <HelpCircle size={15} aria-hidden="true" style={{ color: 'var(--ds-accent)' }} />
       <button

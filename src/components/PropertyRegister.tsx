@@ -96,6 +96,9 @@ import {
   EyeOff,
   FileText,
   FolderUp,
+  History,
+  KeyRound,
+  LayoutGrid,
   Link2,
   List,
   MapPin,
@@ -109,6 +112,7 @@ import {
   Search,
   Star,
   Trash2,
+  Wallet,
   Wrench,
   X,
 } from 'lucide-react';
@@ -2719,40 +2723,40 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
       (b) => b.propertyId === selectedProperty.id
     ).length;
 
-    const propTabs: Array<{ key: typeof activeTab; label: string; count?: number }> = localCoordinator
-      ? [{ key: 'overview', label: 'Översikt' }]
+    const propTabs: Array<{ key: typeof activeTab; label: string; short: string; icon: typeof LayoutGrid; count?: number }> = localCoordinator
+      ? [{ key: 'overview', label: 'Översikt', short: 'Översikt', icon: LayoutGrid }]
       : [
-      { key: 'overview', label: 'Översikt' },
+      { key: 'overview', label: 'Översikt', short: 'Översikt', icon: LayoutGrid },
       {
         key: 'boundaries',
-        label: 'Gränsdragning',
+        label: 'Gränsdragning', short: 'Gräns', icon: Scale,
         count: propSpecificBoundariesCount > 0 ? propSpecificBoundariesCount : undefined,
       },
       {
         key: 'dok',
-        label: 'Dokument & Ritningar',
+        label: 'Dokument & Ritningar', short: 'Dokument', icon: FileText,
         count: activeDocsCount + activeDrawingsCount,
       },
       {
         key: 'passage',
-        label: 'Inventarier & Nycklar',
+        label: 'Inventarier & Nycklar', short: 'Nycklar', icon: KeyRound,
         count: propKeys.length + propInstallations.length + propEquipment.length,
       },
       ...(canViewEconomy
         ? [
             {
               key: 'economy' as const,
-              label: 'Investeringar & Ekonomi',
+              label: 'Investeringar & Ekonomi', short: 'Ekonomi', icon: Wallet,
               count: propPurchases.length + propProjects.length,
             },
           ]
         : []),
       {
         key: 'activity',
-        label: 'Projekt & Ärenden',
+        label: 'Projekt & Ärenden', short: 'Projekt', icon: Briefcase,
         count: propProjects.length + propWorkorders.length,
       },
-      { key: 'history', label: 'Historik', count: propLogs.length },
+      { key: 'history', label: 'Historik', short: 'Historik', icon: History, count: propLogs.length },
     ];
 
     return typeof document !== 'undefined'
@@ -2766,18 +2770,20 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
               if (e.target === e.currentTarget) setSelectedPropertyId(null);
             }}
           >
-            <DetailDialogPanel reserveHelpSpace helpTitle="Lokalkort" helpText="Fastighet, adress, fastighetsägare och verksamheter först. Mer information finns under flikarna och utfällbara rubriker. Hela sidan rullar fritt på mobil.">
-        <header className="ds-detail-dialog-header px-4 sm:px-5 pt-4 pb-3 space-y-3">
+            <DetailDialogPanel helpTitle="Lokalkort" helpText="Fastighet, adress, fastighetsägare och verksamheter först. Mer information finns under flikarna och utfällbara rubriker. Hela sidan rullar fritt på mobil.">
+        <header className="ds-detail-dialog-header px-3 sm:px-5 pt-3 sm:pt-4 pb-2.5 sm:pb-3 space-y-2 sm:space-y-3">
         {/* Top bar with Back + Standard Top-Right X Close Button */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-nowrap items-center justify-between gap-1.5 sm:gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSelectedPropertyId(null)}
-              className="ds-btn-secondary inline-flex items-center gap-1.5 text-xs cursor-pointer"
+              aria-label="Tillbaka till lokaler"
+              title="Lokaler"
+              className="ds-btn-secondary inline-flex shrink-0 items-center gap-1.5 text-xs cursor-pointer"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Lokaler</span>
+              <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Lokaler</span>
             </button>
             <span className="hidden sm:inline" style={{ color: 'var(--ds-border)' }}>/</span>
             <span
@@ -2788,7 +2794,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
             </span>
           </div>
 
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <div className="flex flex-nowrap shrink-0 items-center gap-1.5 sm:gap-2">
             {((onSetLinkedReminder && !selectedProperty.archived) || !localCoordinator) && (
             <MoreMenu>
               {onSetLinkedReminder && !selectedProperty.archived && (
@@ -2842,6 +2848,8 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                 <span>Ärende</span>
               </button>
             )}
+            {/* Plats för den absoluta ?-knappen: Mer, Ärende, ?, kryss ytterst — en rad. */}
+            <span aria-hidden="true" className="shrink-0" style={{ width: 'var(--ds-ctl-h, 36px)' }} />
             <button
               type="button"
               onClick={() => setSelectedPropertyId(null)}
@@ -2872,18 +2880,18 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                 .join(' · ')}
             >
               <h1
-                className="text-xl sm:text-2xl font-bold truncate"
+                className="text-lg leading-tight break-words sm:text-2xl font-bold"
                 style={{ color: 'var(--ds-ink-strong)' }}
               >
                 {selectedProperty.name}
               </h1>
               <p
-                className="text-sm font-semibold truncate"
+                className="text-xs sm:text-sm font-semibold break-words"
                 style={{ color: 'var(--ds-accent)' }}
               >
                 {propOccupancies.length ? `${propOccupancies.length} ${propOccupancies.length === 1 ? 'verksamhet' : 'verksamheter'}` : ''}
               </p>
-              <p className="text-xs truncate" style={{ color: 'var(--ds-muted)' }}>
+              <p className="text-xs break-words" style={{ color: 'var(--ds-muted)' }}>
                 {selectedProperty.address}
               </p>
             </div>
@@ -2917,7 +2925,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
               )}
             </dl>
 
-          <div className="ds-detail-tabs" role="tablist" aria-label="Flikar på lokalkortet"
+          <div className="ds-detail-tabs ds-detail-tabs--chips" role="tablist" aria-label="Flikar på lokalkortet"
             onKeyDown={(e) => {
               const directions = ['ArrowLeft', 'ArrowRight', 'Home', 'End'];
               if (!directions.includes(e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -2929,14 +2937,20 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
               setActiveTab(propTabs[next].key);
               e.currentTarget.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
             }}>
-            {propTabs.map((t) => (
+            {propTabs.map((t) => {
+              const TabIcon = t.icon;
+              return (
               <button key={t.key} id={'lokalkort-tab-' + t.key} type="button" role="tab"
                 aria-selected={activeTab === t.key} aria-controls={activeTab === t.key ? 'lokalkort-panel' : undefined}
+                aria-label={t.label} title={t.label}
                 tabIndex={activeTab === t.key ? 0 : -1} onClick={() => setActiveTab(t.key)} className="ds-detail-tab">
-                <span>{t.label}</span>
+                <TabIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                <span className="sm:hidden">{t.short}</span>
+                <span className="hidden sm:inline">{t.label}</span>
                 {typeof t.count === 'number' && t.count > 0 && <span className="ds-detail-tab-count">{t.count}</span>}
               </button>
-            ))}
+              );
+            })}
           </div>
         </div>
         </header>

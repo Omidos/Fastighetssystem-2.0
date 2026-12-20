@@ -65,3 +65,34 @@ describe('detail dialog scroll contract', () => {
     expect(css).toMatch(/\.ds-overview-card-body[\s\S]*max-height: none !important/);
   });
 });
+
+describe('mobile property detail + help chip (Omid screenshot)', () => {
+  it('property tabs are compact chips, several per row, icon + short label', () => {
+    const register = source('PropertyRegister.tsx');
+    const css = source('detailDialogScroll.css');
+    expect(register).toContain('ds-detail-tabs ds-detail-tabs--chips');
+    expect(register).toContain("short: 'Nycklar'");
+    expect(register).toContain("short: 'Ekonomi'");
+    expect(register).toContain('<TabIcon');
+    expect(css).toMatch(/\.ds-detail-tabs--chips\s*{[^}]*flex-wrap: wrap/);
+    expect(css).toMatch(/\.ds-detail-tabs--chips \.ds-detail-tab[\s\S]*?width: auto/);
+    expect(css).not.toMatch(/\.ds-detail-tabs--chips[^}]*overflow-x: auto/);
+  });
+
+  it('property header is one row Mer/Ärende/?/X and title wraps', () => {
+    const register = source('PropertyRegister.tsx');
+    const modal = register.slice(register.indexOf('LOKALKORT DETAIL MODAL'));
+    expect(modal).toContain('flex flex-nowrap items-center justify-between');
+    expect(modal).toContain('Plats för den absoluta ?-knappen');
+    expect(modal).toContain('text-lg leading-tight break-words');
+    expect(modal).not.toContain('text-xl sm:text-2xl font-bold truncate');
+  });
+
+  it('help hint chip sits above the footer with safe-area', () => {
+    const chip = source('HelpHintChip.tsx');
+    expect(chip).toContain('3.75rem + env(safe-area-inset-bottom');
+    expect(chip).toContain('env(safe-area-inset-right');
+    expect(chip).not.toContain('bottom-4 right-4');
+    expect(chip).toContain('Stäng tipset för gott');
+  });
+});
