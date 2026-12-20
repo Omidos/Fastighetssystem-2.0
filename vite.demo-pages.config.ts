@@ -32,6 +32,7 @@ export default defineConfig({
   plugins: [demoStubs(), react(), tailwindcss()],
   resolve: { alias: { '@': root } },
   define: {
+    __FASTIGHET_DEMO_BUILD__: true,
     __FASTIGHET_BUILD__: JSON.stringify({ version: pkg.version, revision: '', channel: 'demo', changedAt: '' }),
   },
   build: {

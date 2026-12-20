@@ -34,7 +34,7 @@ function buildInfo() {
 
 export default defineConfig(() => {
   return {
-    define: { __FASTIGHET_BUILD__: JSON.stringify(buildInfo()) },
+    define: { __FASTIGHET_DEMO_BUILD__: false, __FASTIGHET_BUILD__: JSON.stringify(buildInfo()) },
     worker: { format: 'es' },
     plugins: [
       react(),

@@ -69,7 +69,11 @@ import {
 } from '../utils/standaloneMode.ts';
 import { deleteSingleRecord, putSingleRecord } from '../utils/omniIndexedDb.ts';
 
+let ramImportActive = false;
+
 function mirrorRecordToIndexedDb(moduleKey: string, record: unknown): void {
+  // RAM-import (endast demo): importerade data får aldrig persisteras.
+  if (ramImportActive) return;
   if (!record || typeof record !== 'object') return;
   void putSingleRecord(moduleKey, record as Record<string, unknown>).catch(() => {});
 }
@@ -152,6 +156,7 @@ export function setApiSessionMode(mode: AuthMode): void {
 }
 
 export function startDemoApiSession(preferredUserIdOrRole?: string): AppUser {
+  ramImportActive = false;
   sessionMode = 'demo';
   reqsArchiveLoaded = false;
   const bundle = buildInitialBundle({ includeBaseData: true, demoAdmin: true });
@@ -170,6 +175,11 @@ export function startDemoApiSession(preferredUserIdOrRole?: string): AppUser {
   currentUserId = demoUser?.id || 'usr-demo-admin';
   authToken = '';
   return demoUser;
+}
+
+/** Spärr: när true persisteras ingenting (tillfällig demo-import i RAM). */
+export function setRamImportActive(active: boolean): void {
+  ramImportActive = active;
 }
 
 export function startVaultApiSession(bundle: BackupBundle, userId: string): void {
@@ -336,6 +346,7 @@ export async function loginStandaloneAdmin(password: string): Promise<AppUser> {
 }
 
 export function clearMemoryApiSession(): void {
+  ramImportActive = false;
   memoryDriver.clear();
   sessionMode = 'express';
   currentUserId = '';

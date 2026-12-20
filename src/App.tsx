@@ -139,6 +139,14 @@ const GuidesView = lazy(() => import('./components/GuidesView.tsx').then(module 
 const PresentationStudio = lazy(() => import('./components/PresentationStudio.tsx').then(module => ({ default: module.PresentationStudio })));
 const DatabaseTableToolView = lazy(() => import('./components/DatabaseTableToolView.tsx').then(module => ({ default: module.DatabaseTableToolView })));
 
+// Tillfällig RAM-import finns ENDAST i demo-bygget. I releasebygget är
+// __FASTIGHET_DEMO_BUILD__ false och hela komponenten (inkl. SQLite-läsaren)
+// tree-shakas bort ur artefakten.
+declare const __FASTIGHET_DEMO_BUILD__: boolean;
+const RamImportPanel = __FASTIGHET_DEMO_BUILD__
+  ? lazy(() => import('./components/RamImportPanel.tsx').then(module => ({ default: module.RamImportPanel })))
+  : null;
+
 declare const __FASTIGHET_BUILD__: {
   version: string;
   revision: string;
@@ -2511,6 +2519,25 @@ export default function App() {
               >
                 <X className="w-3.5 h-3.5" />
               </button>
+            </div>
+          )}
+
+          {RamImportPanel && (
+            <div className="w-full px-4 sm:px-6 lg:px-8 pt-3">
+              <Suspense fallback={null}>
+                <RamImportPanel
+                  onApplied={(user) => {
+                    setActiveUserId(user.id);
+                    activeUserIdRef.current = user.id;
+                    void loadAllData(user.id, { silent: true });
+                  }}
+                  onCleared={(user) => {
+                    setActiveUserId(user.id);
+                    activeUserIdRef.current = user.id;
+                    void loadAllData(user.id, { silent: true });
+                  }}
+                />
+              </Suspense>
             </div>
           )}
 

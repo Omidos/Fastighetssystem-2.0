@@ -20,6 +20,7 @@ export default defineConfig({
     },
   },
   define: {
+    __FASTIGHET_DEMO_BUILD__: false,
     __FASTIGHET_BUILD__: JSON.stringify({
       version: typeof pkg.version === 'string' ? pkg.version : 'okänd',
       revision: '',
