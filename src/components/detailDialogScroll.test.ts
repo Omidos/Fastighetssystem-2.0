@@ -46,6 +46,16 @@ describe('detail dialog scroll contract', () => {
     expect(register).not.toContain('title="Kopplade filer"');
   });
 
+  it('project header is one clean row with Mer menu and compact tabs', () => {
+    const project = source('ProjectDetail.tsx');
+    expect(project).toContain('reserveHelpSpace');
+    expect(project).toContain('aria-label="Fler projektåtgärder"');
+    expect(project).toContain('ds-detail-tabs--compact');
+    expect(project).not.toContain('<span>Spara mall</span>\n            </button>\n          )}\n\n\n        </div>');
+    const css = source('detailDialogScroll.css');
+    expect(css).toMatch(/\.ds-detail-tabs--compact\s*{[^}]*flex-wrap: nowrap/);
+  });
+
   it('only the outer panel scrolls on narrow or short screens', () => {
     const css = source('detailDialogScroll.css');
     expect(css).toContain('@media (max-width: 639px), (max-height: 520px)');

@@ -38,6 +38,7 @@ import {
   CheckCircle2,
   Copy,
   ListChecks,
+  MoreHorizontal,
   X
 } from 'lucide-react';
 
@@ -127,6 +128,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
   const [archiveModalOpen, setArchiveModalOpen] = useState(false);
   const [archiveConfirmText, setArchiveConfirmText] = useState('');
   const [archiving, setArchiving] = useState(false);
+  const [moreOpen, setMoreOpen] = useState(false);
 
   // Markera att aktuell användare jobbar med projektet (och släpp vid stängning)
   useEffect(() => {
@@ -215,121 +217,70 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
         if (e.target === e.currentTarget) onBack();
       }}
     >
-      <DetailDialogPanel key={project.id}>
+      <DetailDialogPanel key={project.id} reserveHelpSpace helpTitle="Projekt" helpText="Projektet i korthet först. Sekundära åtgärder finns under Mer; flikarna är ikoner med förklaring vid hovring.">
       <header className="ds-detail-dialog-header px-4 sm:px-5 pt-4 pb-3 space-y-3">
-      {/* Top Breadcrumb & Controls */}
-      <div className="relative flex flex-col sm:flex-row sm:items-start justify-between gap-3 pr-12 pb-2">
-        <button type="button" onClick={onBack}
-          className="ds-btn-secondary ds-icon-btn absolute right-0 top-0 z-10 cursor-pointer"
-          title="Stäng projekt" aria-label="Stäng projekt" data-tooltip="Stäng" data-tooltip-align="right">
-          <X className="w-4 h-4" aria-hidden="true" />
-        </button>
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3 min-w-0">
-
-          <span className="text-xs font-semibold text-slate-500 min-w-0 flex-1 truncate">
-            {project.name}
-            {(() => {
-              const lock = getRecordLockState(project, activeUserName);
-              return lock.locked && lock.lockedBy ? (
-                <span
-                  className="inline-flex items-center ml-2 px-2 py-0.5 rounded text-xs font-semibold border align-middle"
-                  style={{
-                    backgroundColor: 'color-mix(in srgb, var(--ds-warn) 14%, transparent)',
-                    borderColor: 'var(--ds-border)',
-                    color: 'var(--ds-warn)',
-                  }}
-                >
-                  Jobbar nu: {lock.lockedBy}
-                </span>
-              ) : null;
-            })()}
-          </span>
-
-          {canEdit && (
-            <button
-              type="button"
-              onClick={async () => {
-                if (project.archived) {
-                  await onUpdateProject({ archived: false, archivedAt: undefined });
-                } else {
-                  setArchiveConfirmText('');
-                  setArchiveModalOpen(true);
-                }
-              }}
-              className="ds-btn-secondary inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 shrink-0 cursor-pointer"
-              title={project.archived ? 'Återställ projekt från arkiv' : 'Arkivera projekt'}
-            >
-              <Archive className="w-3.5 h-3.5" style={{ color: 'var(--ds-warn)' }} />
-              <span className="hidden sm:inline">{project.archived ? 'Återställ projekt' : 'Arkivera projekt'}</span>
-            </button>
-          )}
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2 self-end sm:self-auto">
-          {onSetLinkedReminder && !project.archived && <LinkedReminderButton when={linkedReminderAt} onClick={onSetLinkedReminder}/>}
-          <button
-            type="button"
-            onClick={() =>
-              exportProjectReportPdf({
-                project,
-                property,
-                tasks,
-                documents,
-                meetings,
-              })
-            }
-            className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-teal-800 bg-white hover:bg-teal-50 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-teal-300 shadow-2xs transition-colors cursor-pointer"
-            title="Exportera projektrapport till PDF"
-          >
-            <FileText className="w-3.5 h-3.5 text-teal-700" />
-            <span>PDF</span>
+      {/* En ren rad: titel vänster, ikoner + Mer + kryss höger (? har egen plats längst ut) */}
+      <div className="flex items-center justify-between gap-2 pb-1">
+        <span className="text-sm font-semibold min-w-0 flex-1 truncate" style={{ color: 'var(--ds-ink-strong)' }} title={project.name}>
+          {project.name}
+          {(() => {
+            const lock = getRecordLockState(project, activeUserName);
+            return lock.locked && lock.lockedBy ? (
+              <span className="inline-flex items-center ml-2 px-2 py-0.5 rounded text-xs font-semibold border align-middle"
+                style={{ backgroundColor: 'color-mix(in srgb, var(--ds-warn) 14%, transparent)', borderColor: 'var(--ds-border)', color: 'var(--ds-warn)' }}>
+                Jobbar nu: {lock.lockedBy}
+              </span>
+            ) : null;
+          })()}
+        </span>
+        <div className="flex items-center gap-1.5 shrink-0">
+          <button type="button" onClick={() => exportProjectReportPdf({ project, property, tasks, documents, meetings })}
+            className="ds-btn-secondary ds-icon-btn cursor-pointer" title="Exportera projektrapport till PDF"
+            aria-label="Exportera projektrapport till PDF" data-tooltip="PDF-rapport" data-tooltip-align="right">
+            <FileText className="w-4 h-4" aria-hidden="true" />
           </button>
-          {canEdit && onApplyTemplate && templates.length > 0 && (
-            <button
-              onClick={() => {
-                setSelectedApplyTemplateId(templates[0]?.id || '');
-                setIsApplyTemplateModalOpen(true);
-              }}
-              className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-teal-800 bg-white hover:bg-teal-50 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-teal-300 shadow-2xs transition-colors cursor-pointer"
-              title="Applicera faser, uppgifter och dokument från en befintlig projektmall"
-            >
-              <FolderPlus className="w-3.5 h-3.5 text-teal-600" />
-              <span>Applicera mall</span>
+          <div className="relative" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setMoreOpen(false); }}>
+            <button type="button" onClick={() => setMoreOpen((v) => !v)} aria-haspopup="menu" aria-expanded={moreOpen}
+              className="ds-btn-secondary inline-flex items-center gap-1 text-xs px-2.5 cursor-pointer" style={{ minHeight: 'var(--ds-ctl-h)' }}
+              title="Fler åtgärder" data-tooltip="Mer" data-tooltip-align="right">
+              <MoreHorizontal className="w-4 h-4" aria-hidden="true" /><span>Mer</span>
             </button>
-          )}
-
-          {canEdit && onDuplicateProject && (
-            <button
-              type="button"
-              onClick={() => {
-                setDuplicateName(`Kopia av ${project.name}`);
-                setDuplicatePropertyId(project.propertyId || properties[0]?.id || '');
-                setIsDuplicateModalOpen(true);
-              }}
-              className="flex items-center gap-1.5 text-xs font-semibold text-slate-700 hover:text-teal-800 bg-white hover:bg-teal-50 px-3 py-1.5 rounded-lg border border-slate-200 hover:border-teal-300 shadow-2xs transition-colors cursor-pointer"
-              title="Duplicera projekt med nytt namn"
-            >
-              <Copy className="w-3.5 h-3.5 text-teal-600" />
-              <span>Duplicera</span>
-            </button>
-          )}
-
-          {canEdit && onSaveAsTemplate && (
-            <button
-              onClick={() => {
-                setTemplateName(`Mall: ${project.name}`);
-                setTemplateDesc(project.description || `Återanvändbar projektmall baserad på ${project.name}.`);
-                setIsSaveTemplateModalOpen(true);
-              }}
-              className="flex items-center gap-1.5 text-xs font-semibold text-teal-800 hover:text-teal-950 bg-teal-50 hover:bg-teal-100 px-3 py-1.5 rounded-lg border border-teal-200 shadow-2xs transition-colors cursor-pointer"
-              title="Spara detta projekts milstolpar, uppgifter och dokument som en återanvändbar projektmall"
-            >
-              <BookmarkCheck className="w-3.5 h-3.5 text-teal-700" />
-              <span>Spara mall</span>
-            </button>
-          )}
-
-
+            {moreOpen && (
+              <div role="menu" aria-label="Fler projektåtgärder" className="absolute right-0 top-full mt-1 z-30 w-56 rounded-xl border p-1.5 shadow-lg"
+                style={{ backgroundColor: 'var(--ds-surface-solid, var(--ds-modal-bg))', borderColor: 'var(--ds-border)' }}>
+                {onSetLinkedReminder && !project.archived && (
+                  <span className="[&_button]:w-full [&_button]:justify-start" onClick={() => setMoreOpen(false)}>
+                    <LinkedReminderButton when={linkedReminderAt} onClick={onSetLinkedReminder} />
+                  </span>
+                )}
+                {canEdit && onApplyTemplate && templates.length > 0 && (
+                  <button type="button" className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-left cursor-pointer hover:bg-[var(--ds-surface-3)] rounded-lg" role="menuitem" onClick={() => { setMoreOpen(false); setSelectedApplyTemplateId(templates[0]?.id || ''); setIsApplyTemplateModalOpen(true); }}>
+                    <FolderPlus className="w-4 h-4" aria-hidden="true" /><span>Applicera mall</span>
+                  </button>
+                )}
+                {canEdit && onDuplicateProject && (
+                  <button type="button" className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-left cursor-pointer hover:bg-[var(--ds-surface-3)] rounded-lg" role="menuitem" onClick={() => { setMoreOpen(false); setDuplicateName(`Kopia av ${project.name}`); setDuplicatePropertyId(project.propertyId || properties[0]?.id || ''); setIsDuplicateModalOpen(true); }}>
+                    <Copy className="w-4 h-4" aria-hidden="true" /><span>Duplicera</span>
+                  </button>
+                )}
+                {canEdit && onSaveAsTemplate && (
+                  <button type="button" className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-left cursor-pointer hover:bg-[var(--ds-surface-3)] rounded-lg" role="menuitem" onClick={() => { setMoreOpen(false); setTemplateName(`Mall: ${project.name}`); setTemplateDesc(project.description || `Återanvändbar projektmall baserad på ${project.name}.`); setIsSaveTemplateModalOpen(true); }}>
+                    <BookmarkCheck className="w-4 h-4" aria-hidden="true" /><span>Spara mall</span>
+                  </button>
+                )}
+                {canEdit && (
+                  <button type="button" className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-left cursor-pointer hover:bg-[var(--ds-surface-3)] rounded-lg" role="menuitem" onClick={async () => { setMoreOpen(false); if (project.archived) { await onUpdateProject({ archived: false, archivedAt: undefined }); } else { setArchiveConfirmText(''); setArchiveModalOpen(true); } }}>
+                    <Archive className="w-4 h-4" style={{ color: 'var(--ds-warn)' }} aria-hidden="true" />
+                    <span>{project.archived ? 'Återställ projekt' : 'Arkivera projekt'}</span>
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+          <button type="button" onClick={onBack} className="ds-btn-secondary ds-icon-btn cursor-pointer"
+            title="Stäng projekt" aria-label="Stäng projekt" data-tooltip="Stäng" data-tooltip-align="right">
+            <X className="w-4 h-4" aria-hidden="true" />
+          </button>
         </div>
       </div>
 
@@ -349,16 +300,16 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
         </div>
       )}
 
-      <div className="ds-detail-tabs" role="group" aria-label="Flikar på projektkortet">
+      <div className="ds-detail-tabs ds-detail-tabs--compact" role="group" aria-label="Flikar på projektkortet">
         {([
           ['overview', 'Översikt', Layers, 0],
           ['checklists', 'Checklistor', ListChecks, (project.checklists || []).reduce((n, c) => n + (c.items?.length || 0), 0)],
-          ['gantt', 'Gantt & Tidslinje', CalendarClock, 0],
-          ['tasks', 'Uppgifter (Kanban)', CheckSquare, tasks.length],
-          ['documents', 'Ritningar & Handlingar', FileText, documents.length],
-          ['meetings', 'Möten & Protokoll', Users, meetings.length],
+          ['gantt', 'Gantt', CalendarClock, 0],
+          ['tasks', 'Uppgifter', CheckSquare, tasks.length],
+          ['documents', 'Ritningar', FileText, documents.length],
+          ['meetings', 'Möten', Users, meetings.length],
         ] as const).map(([key, label, Icon, count]) => (
-          <button key={key} type="button" className="ds-detail-tab" aria-pressed={activeTab === key} onClick={() => setActiveTab(key)}>
+          <button key={key} type="button" className="ds-detail-tab" aria-pressed={activeTab === key} aria-label={label} title={label} data-tooltip={label} onClick={() => setActiveTab(key)}>
             <Icon className="w-4 h-4" aria-hidden="true" /><span>{label}</span>
             {count > 0 && <span className="ds-detail-tab-count">{count}</span>}
           </button>
