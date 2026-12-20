@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
+import './components/detailDialogScroll.css';
 import './fastighet-tydlig.css';
 import { applyAppearance, loadAppearance } from './utils/themeTokens.ts';
 

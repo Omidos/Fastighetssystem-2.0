@@ -132,11 +132,11 @@ export function LocalCoordinator({ onAdmin, ready }: { onAdmin: () => void; read
       />}
     </main>
     {conflict && createPortal(<div className="ds-modal-backdrop z-[100]" role="dialog" aria-modal="true" aria-labelledby="sqlite-conflict-title">
-      <div className="ds-modal-panel ds-detail-dialog max-w-lg" ref={dialogRef} tabIndex={-1}
+      <div ref={dialogRef} tabIndex={-1} className="contents"
         onKeyDown={event => {
           if (event.key === 'Escape' && !resolving) { event.stopPropagation(); setConflict(null); }
         }}>
-        <DetailDialogPanel>
+        <DetailDialogPanel className="max-w-lg">
           <div className="ds-detail-dialog-header p-4">
             <h2 id="sqlite-conflict-title" className="text-lg font-semibold">Posten har ändrats</h2>
           </div>

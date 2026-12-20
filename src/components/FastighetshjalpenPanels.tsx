@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Brain, Check, FolderOpen, Sparkles, Undo2, X } from 'lucide-react';
+import { AlertTriangle, Brain, CalendarClock, Check, ChevronDown, Database, FolderOpen, GitPullRequestArrow, Inbox, ShieldCheck, Sparkles, TrendingUp, Undo2, Wallet, Wrench, X } from 'lucide-react';
 import type { Property, PropertyComponent, WorkOrder } from '../types/index.ts';
 import { Fastighetshjälpen, casesFromWorkOrders } from '../utils/aiMotor.ts';
 import type { AiLearnedState } from '../utils/aiMotor.ts';
@@ -117,13 +117,33 @@ export function FastighetshjalpenSuggestionPanel(props: {
   );
 }
 
-/** Proaktiva insikter från kärnan till dashboarden. */
+/** Proaktiva insikter: ikon + färg + siffra först, detaljer vid tryck. */
+const INSIGHT_ICONS: Record<string, typeof AlertTriangle> = {
+  'risk-components': Wrench,
+  'due-soon': CalendarClock,
+  'triage-queue': Inbox,
+  'cost-anomalies': Wallet,
+  'data-quality': Database,
+};
+function insightIcon(id: string) {
+  if (id.startsWith('trend-')) return TrendingUp;
+  if (id.startsWith('warranty-')) return ShieldCheck;
+  if (id.startsWith('late-changes-')) return GitPullRequestArrow;
+  return INSIGHT_ICONS[id] ?? Sparkles;
+}
+const SEVERITY_COLOR: Record<string, string> = {
+  akut: 'var(--ds-danger, #b91c1c)',
+  varning: 'var(--ds-warn, #b45309)',
+  info: 'var(--ds-accent)',
+};
+
 export function FastighetshjalpenInsightsPanel(props: {
   workorders: WorkOrder[];
   properties: Property[];
 }) {
   const [components, setComponents] = useState<PropertyComponent[]>([]);
   const [projects, setProjects] = useState<import('../types/index.ts').Project[]>([]);
+  const [openId, setOpenId] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
     api.getProjects().then((rows) => { if (alive) setProjects(rows); }).catch(() => { if (alive) setProjects([]); });
@@ -138,17 +158,67 @@ export function FastighetshjalpenInsightsPanel(props: {
   );
   if (!insights.length) return null;
   return (
-    <section aria-label="Fastighetshjälpens insikter" className="p-4 space-y-2" style={box}>
-      <h2 className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5" style={{ color: 'var(--ds-muted)' }}>
-        <Sparkles size={14} aria-hidden="true" /> Fastighetshjälpens insikter
+    <section aria-label="Fastighetshjälpens insikter" className="p-3 sm:p-4" style={box}>
+      <h2 className="text-[11px] font-semibold uppercase tracking-wider flex items-center gap-1.5 mb-1" style={{ color: 'var(--ds-muted)' }}>
+        <Sparkles size={13} aria-hidden="true" /> Fastighetshjälpen
       </h2>
-      <ul className="space-y-1.5">
-        {insights.map((i) => (
-          <li key={i.id} className="text-sm" style={{ color: 'var(--ds-ink)' }}>
-            <strong>{i.title}</strong>
-            <span className="block text-xs" style={{ color: 'var(--ds-muted)' }}>{i.module} · {i.detail}</span>
-          </li>
-        ))}
+      <ul className="divide-y" style={{ borderColor: 'var(--ds-border-soft)' }}>
+        {insights.map((i) => {
+          const Icon = insightIcon(i.id);
+          const color = SEVERITY_COLOR[i.severity] ?? SEVERITY_COLOR.info;
+          const count = i.title.match(/^\d+/)?.[0];
+          const label = count ? i.title.slice(count.length).trim() : i.title;
+          const risks = [...i.detail.matchAll(/([^;(]+?)\(([^,]+), risk (\d+)%\)/g)]
+            .map((m) => ({ name: m[1].trim(), kind: m[2].trim(), pct: Number(m[3]) }));
+          const open = openId === i.id;
+          return (
+            <li key={i.id}>
+              <button
+                type="button"
+                aria-expanded={open}
+                aria-label={`${i.title}. ${open ? 'Dölj detaljer' : 'Visa detaljer'}`}
+                onClick={() => setOpenId(open ? null : i.id)}
+                className="w-full flex items-center gap-3 py-2 text-left cursor-pointer rounded-lg"
+              >
+                <span className="w-9 h-9 rounded-full inline-flex items-center justify-center shrink-0"
+                  style={{ backgroundColor: 'var(--ds-surface-2)', color }} aria-hidden="true">
+                  <Icon size={18} />
+                </span>
+                {count && (
+                  <span className="text-2xl font-bold tabular-nums leading-none shrink-0" style={{ color }}>
+                    {count}
+                  </span>
+                )}
+                <span className="flex-1 min-w-0">
+                  <span className="block text-sm font-semibold leading-snug" style={{ color: 'var(--ds-ink-strong)' }}>
+                    {label}
+                  </span>
+                  <span className="block text-[11px]" style={{ color: 'var(--ds-muted)' }}>{i.module}</span>
+                </span>
+                <ChevronDown size={16} aria-hidden="true" className="shrink-0 transition-transform"
+                  style={{ color: 'var(--ds-muted)', transform: open ? 'rotate(180deg)' : undefined }} />
+              </button>
+              {open && (
+                <div className="pb-3 pl-12 pr-1 space-y-2">
+                  {risks.length > 0 ? risks.map((r) => (
+                    <div key={r.name} className="flex items-center gap-2 text-xs">
+                      <span className="flex-1 min-w-0 truncate" style={{ color: 'var(--ds-ink)' }}>
+                        {r.name} <span style={{ color: 'var(--ds-muted)' }}>· {r.kind}</span>
+                      </span>
+                      <span className="w-20 h-1.5 rounded-full overflow-hidden shrink-0" style={{ backgroundColor: 'var(--ds-surface-3)' }}
+                        role="img" aria-label={`Risk ${r.pct} procent`}>
+                        <span className="block h-full rounded-full" style={{ width: `${r.pct}%`, backgroundColor: color }} />
+                      </span>
+                      <span className="font-bold tabular-nums w-10 text-right" style={{ color }}>{r.pct}%</span>
+                    </div>
+                  )) : (
+                    <p className="text-xs leading-relaxed" style={{ color: 'var(--ds-muted)' }}>{i.detail}</p>
+                  )}
+                </div>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

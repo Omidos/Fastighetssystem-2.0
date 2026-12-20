@@ -13,11 +13,19 @@ export function DetailDialogPanel({
   style,
   helpTitle,
   helpText,
-}: PropsWithChildren<{ style?: CSSProperties; helpTitle?: string; helpText?: string }>) {
+  className = 'max-w-6xl',
+  reserveHelpSpace = false,
+}: PropsWithChildren<{
+  style?: CSSProperties;
+  helpTitle?: string;
+  helpText?: string;
+  className?: string;
+  reserveHelpSpace?: boolean;
+}>) {
   const [helpOpen, setHelpOpen] = useState(false);
   return (
     <div
-      className="relative ds-modal-panel ds-detail-dialog ds-detail-dialog-scroll-safe max-w-6xl"
+      className={`relative ds-modal-panel ds-detail-dialog ds-detail-dialog-scroll-safe ${className}${reserveHelpSpace ? ' ds-detail-dialog--help-reserve' : ''}`}
       style={style}
       onMouseDown={(event) => event.stopPropagation()}
     >

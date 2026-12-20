@@ -2822,7 +2822,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                 </span>
               </div>
 
-              <div className="overflow-auto max-h-[calc(100vh-260px)]" onMouseLeave={clearHoverPreview}>
+              <div className="ds-table-scroll overflow-auto max-h-[calc(100vh-260px)]" onMouseLeave={clearHoverPreview}>
                 <table className="w-full text-left border-collapse">
                   <thead
                     className="sticky top-0 z-10"

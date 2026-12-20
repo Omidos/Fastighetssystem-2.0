@@ -1,5 +1,6 @@
 import { PropertyEditConflict, type VersionedPropertyUpdate } from '../utils/propertyEditConflict';
 import { LinkedReminderButton } from './LinkedReminderButton.tsx';
+import { DetailDialogPanel } from './DetailDialogPanel.tsx';
 import { ScanContractPanel } from './ScanContractPanel.tsx';
 import { PublicPropertyVerification } from './PublicPropertyVerification.tsx';
 import type { ReviewedBoundary } from '../utils/scannedBoundaries.ts';
@@ -2807,10 +2808,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
               if (e.target === e.currentTarget) setSelectedPropertyId(null);
             }}
           >
-            <div
-              className="ds-modal-panel ds-detail-dialog max-w-6xl"
-              onMouseDown={(e) => e.stopPropagation()}
-            >
+            <DetailDialogPanel reserveHelpSpace helpTitle="Lokalkort" helpText="Fastighet, adress, fastighetsägare och verksamheter först. Mer information finns under flikarna och utfällbara rubriker. Hela sidan rullar fritt på mobil.">
         <header className="ds-detail-dialog-header px-4 sm:px-5 pt-4 pb-3 space-y-3">
         {/* Top bar with Back + Standard Top-Right X Close Button */}
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -5029,7 +5027,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
           </div>
           , document.body
         )}
-            </div>
+            </DetailDialogPanel>
           </div>,
           document.body
         )

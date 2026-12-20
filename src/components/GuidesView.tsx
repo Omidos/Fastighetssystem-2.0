@@ -1,4 +1,5 @@
 import { PurgeOnly } from './PurgeAccess.tsx';
+import { DetailDialogPanel } from './DetailDialogPanel.tsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { GuideAttachmentLink, GuideItem, GuideTableRow } from '../types/index.ts';
@@ -1027,7 +1028,7 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
             if (e.key === 'ArrowLeft') { e.preventDefault(); setDemoStep(Math.max(0, demoStep - 1)); }
             if (e.key === 'ArrowRight') { e.preventDefault(); setDemoStep(Math.min(DEMO_STEPS.length - 1, demoStep + 1)); }
           }}>
-          <div className="ds-modal-panel ds-detail-dialog max-w-4xl">
+          <DetailDialogPanel className="max-w-4xl" reserveHelpSpace>
             <header className="ds-detail-dialog-header flex justify-between gap-4 p-5">
               <div><p className="text-xs font-semibold" style={{ color: 'var(--ds-accent)' }}>Demoläge · Exempeldata</p>
               <h2 id="fastighet-demo-title" className="text-lg font-bold">Visa Fastighetssystem</h2></div>
@@ -1047,7 +1048,7 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
               <span className="text-sm" aria-label="Demons steg">{demoStep + 1} / {DEMO_STEPS.length}</span>
               <button type="button" className="ds-btn-primary" onClick={() => demoStep === DEMO_STEPS.length - 1 ? closeDemo() : setDemoStep(demoStep + 1)}>{demoStep === DEMO_STEPS.length - 1 ? 'Avsluta demo' : 'Nästa'}</button>
             </footer>
-          </div>
+          </DetailDialogPanel>
         </div>, document.body
       )}
 

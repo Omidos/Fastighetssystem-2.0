@@ -1,16 +1,40 @@
-/* On wide screens the header is a flex sibling, never an overlay on the body.
-   A narrow or short viewport gets exactly one vertical scroll container. */
+/* En naturlig skroll på mobil/låg skärm för ALLA detaljdialoger och sidor:
+   huvudet låses aldrig medan bara nedre delen rör sig (samma princip som
+   projektsidan). På bred skärm skrollar dialogkroppen, huvudet är syskon. */
 @media (max-width: 639px), (max-height: 520px) {
-  .ds-detail-dialog-scroll-safe.ds-modal-panel {
+  .ds-detail-dialog.ds-modal-panel {
     display: block;
+    height: auto;
+    max-height: calc(100dvh - 32px);
     overflow-x: hidden;
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
-  .ds-detail-dialog-scroll-safe > .ds-detail-dialog-header,
-  .ds-detail-dialog-scroll-safe > .ds-detail-dialog-body {
+  .ds-detail-dialog > .ds-detail-dialog-header,
+  .ds-detail-dialog > .ds-detail-dialog-body {
     max-height: none;
     overflow: visible;
     scrollbar-gutter: auto;
   }
+
+  /* Tabeller rullar med sidan på mobil, aldrig i en liten ruta. */
+  .ds-table-scroll {
+    max-height: none !important;
+    overflow-y: visible !important;
+  }
+
+  /* Översiktens kort fångar aldrig skrollen i en liten ruta på mobil. */
+  .ds-overview-card-body,
+  .ds-overview-card--small > .ds-workspace-panel > .ds-overview-card-body,
+  .ds-overview-card--medium > .ds-workspace-panel > .ds-overview-card-body,
+  .ds-overview-card--tall > .ds-workspace-panel > .ds-overview-card-body {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
+
+/* Plats för ?-knappen så den aldrig täcker dialogens egna knappar. */
+.ds-detail-dialog--help-reserve > .ds-detail-dialog-header {
+  padding-right: 3.75rem;
 }

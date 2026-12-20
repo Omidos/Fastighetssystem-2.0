@@ -163,12 +163,6 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   }, [projScope, myProjects, activeProjects]);
 
   const firstName = (activeUser.name || 'Användare').split(/\s+/)[0];
-  const userInitials = (activeUser.name || 'A')
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase() || '')
-    .join('') || 'A';
   const todayIso = new Date().toISOString().slice(0, 10);
 
   const handleCreateTodoUnified = async (
@@ -305,7 +299,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             </div>
           </div>
 
-          <div className="ds-overview-card-body flex-1 overflow-y-auto max-h-[380px]">
+          <div className="ds-overview-card-body">
             {visibleWorkorders.length === 0 ? (
               <div className="px-5 py-8 text-center text-xs" style={{ color: 'var(--ds-muted)' }}>
                 {woScope === 'mine'
@@ -436,7 +430,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             </div>
           </div>
 
-          <div className="ds-overview-card-body flex-1 overflow-y-auto max-h-[380px]">
+          <div className="ds-overview-card-body">
             {visibleProjects.length === 0 ? (
               <div className="px-5 py-8 text-center text-xs" style={{ color: 'var(--ds-muted)' }}>
                 {projScope === 'mine'
@@ -546,27 +540,15 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Clean personal greeting header — zero clutter */}
-      <header className="flex flex-wrap items-center gap-3.5">
-        <div
-          className="w-11 h-11 rounded-full flex items-center justify-center text-sm font-bold tracking-tight shrink-0"
-          style={{
-            backgroundColor: 'var(--ds-surface)',
-            color: 'var(--ds-accent)',
-            border: '1px solid var(--ds-border)',
-            boxShadow: 'var(--ds-shadow)',
-          }}
-          aria-hidden="true"
-        >
-          {userInitials}
-        </div>
+      <header className="flex flex-wrap items-center gap-3">
         <div className="min-w-0">
-          <p className="text-xs font-medium" style={{ color: 'var(--ds-muted)' }}>
+          <p className="text-[11px] font-medium" style={{ color: 'var(--ds-muted)' }}>
             {formatTodaySwedish()}
           </p>
           <h1
-            className="text-2xl font-bold tracking-tight truncate"
+            className="text-lg font-bold tracking-tight truncate"
             style={{ color: 'var(--ds-ink-strong)' }}
           >
             {greetingText()}, {firstName}

@@ -69,6 +69,16 @@ export och migrering till andra databaser.
   [docs/en/GDPR.md](docs/en/GDPR.md), [docs/en/DATABASE.md](docs/en/DATABASE.md),
   [docs/en/AI-CORE.md](docs/en/AI-CORE.md), [docs/en/RELEASE.md](docs/en/RELEASE.md).
 
+## Patch: fri scroll på mobil, visuella insikter
+
+- Alla sidor följer samma princip som projektsidan: hela sidan rullar
+  fritt upp och ner på mobil. Fastighetsdetaljen (lokalkortet) låser inte
+  längre översta delen medan bara nedre delen rör sig; samma gäller
+  guider, översiktens kort och ärendetabellen.
+- Översikten: initialcirkeln borttagen, hälsningen mindre, och
+  Fastighetshjälpens insikter visas som ikon + färg + stor siffra med
+  riskstaplar — detaljer först vid tryck.
+
 ## Nytt i v2026.12.20.1 — självläkning, underhåll, genomgång
 
 - **Namnbyte:** AI-kärnan heter nu **Fastighetshjälpen** (tidigare

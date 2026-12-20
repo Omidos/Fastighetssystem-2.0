@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 const source = (name: string) => readFileSync(new URL(name, import.meta.url), 'utf8');
 
 describe('detail dialog scroll contract', () => {
-  for (const component of ['WorkorderManager.tsx', 'ProjectDetail.tsx']) {
+  for (const component of ['WorkorderManager.tsx', 'ProjectDetail.tsx', 'PropertyRegister.tsx', 'GuidesView.tsx']) {
     it(`${component} uses the shared non-overlapping layout`, () => {
       const match = source(component).match(/<DetailDialogPanel\b[^>]*>([\s\S]*?)<\/DetailDialogPanel>/);
       expect(match).not.toBeNull();
@@ -33,7 +33,8 @@ describe('detail dialog scroll contract', () => {
   it('only the outer panel scrolls on narrow or short screens', () => {
     const css = source('detailDialogScroll.css');
     expect(css).toContain('@media (max-width: 639px), (max-height: 520px)');
-    expect(css).toMatch(/\.ds-detail-dialog-scroll-safe\.ds-modal-panel\s*{[^}]*overflow-y: auto/);
-    expect(css).toMatch(/> \.ds-detail-dialog-header,\s*\.ds-detail-dialog-scroll-safe > \.ds-detail-dialog-body\s*{[^}]*overflow: visible/);
+    expect(css).toMatch(/\.ds-detail-dialog\.ds-modal-panel\s*{[^}]*overflow-y: auto/);
+    expect(css).toMatch(/\.ds-detail-dialog > \.ds-detail-dialog-header,\s*\.ds-detail-dialog > \.ds-detail-dialog-body\s*{[^}]*overflow: visible/);
+    expect(css).toMatch(/\.ds-overview-card-body[\s\S]*max-height: none !important/);
   });
 });
