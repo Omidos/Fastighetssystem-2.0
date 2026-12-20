@@ -2086,3 +2086,6 @@ html[data-glass="1"]:not([data-theme="excel"]) .ds-segmented-btn[aria-selected="
 /* Visuellt först: diskret rörelse som återkoppling (respekterar reduced-motion ovan) */
 @keyframes dsTourIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 .ds-tour-in { animation: dsTourIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) both; }
+
+/* Data först: modulsidors rubriker är små ankare, aldrig halva sidan. */
+main h1.text-2xl, .ds-page-header h1 { font-size: 1.125rem; line-height: 1.4; }

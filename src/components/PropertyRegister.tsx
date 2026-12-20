@@ -4964,7 +4964,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
       {/* Bold Header + Section Switcher + Primary Actions */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-3 min-w-0 max-w-full">
-          <h1 className="text-2xl font-bold tracking-tight">Lokaler</h1>
+          <h1 className="text-2xl font-bold tracking-tight">{listTab === 'occupancies' && activeSubView !== 'map' ? 'Verksamheter' : 'Lokaler'}</h1>
           <div className="ds-segmented ds-segmented-wrap" role="tablist" aria-label="Flikar i lokaler">
             <button
               type="button"
@@ -5236,7 +5236,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Sök verksamhet, KSTL, enhet eller fastighet..."
+                placeholder="Sök verksamhet, KSTL, lokal…"
                 className="w-full pl-9 pr-3 py-1.5 text-sm border border-[var(--ds-border)] rounded-lg bg-[var(--ds-surface-2)] focus:outline-none focus:ring-2 focus:ring-teal-600"
               />
             </div>
@@ -5251,13 +5251,13 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
               <table className="w-full text-left border-collapse">
                 <thead>
                   <tr className="border-b border-[var(--ds-border)] text-xs font-medium text-[var(--ds-muted)] bg-[var(--ds-surface-2)]">
-                    <th className="py-2 px-3">KSTL</th>
-                    <th className="py-2 px-3">Verksamhet</th>
-                    <th className="py-2 px-3 hidden md:table-cell">Typ / Enhet</th>
-                    <th className="py-2 px-3">Fastighet</th>
-                    <th className="py-2 px-3 hidden lg:table-cell">Objektnr</th>
-                    <th className="py-2 px-3 hidden sm:table-cell">Hemsida</th>
-                    {canEdit && <th className="py-2 px-3 text-right w-20" />}
+                    <th className="py-1.5 px-2">KSTL</th>
+                    <th className="py-1.5 px-2">Verksamhet</th>
+                    <th className="py-1.5 px-2 hidden md:table-cell">Typ / Enhet</th>
+                    <th className="py-1.5 px-2">Fastighet</th>
+                    <th className="py-1.5 px-2 hidden lg:table-cell">Objektnr</th>
+                    <th className="py-2 px-2 hidden xl:table-cell">Hemsida</th>
+                    {canEdit && <th className="py-1.5 px-2 text-right w-20" />}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[var(--ds-border-soft)] text-xs">
@@ -5281,7 +5281,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                             : 'hover:bg-[var(--ds-surface-2)] cursor-pointer group'
                         }
                       >
-                        <td className="py-2.5 px-3 font-mono font-semibold text-[var(--ds-ink)] whitespace-nowrap">
+                        <td className="py-1.5 px-2 font-mono font-semibold text-[var(--ds-ink)] whitespace-nowrap">
                           {isEditingOcc ? (
                             <input
                               type="text"
@@ -5297,7 +5297,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                             kstlCodes || '–'
                           )}
                         </td>
-                        <td className="py-2.5 px-3 font-semibold text-[var(--ds-ink-strong)]">
+                        <td className="py-1.5 px-2 font-semibold text-[var(--ds-ink-strong)]">
                           {isEditingOcc ? (
                             <input
                               type="text"
@@ -5313,7 +5313,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                             occ.name
                           )}
                         </td>
-                        <td className="py-2.5 px-3 text-[var(--ds-muted)] hidden md:table-cell">
+                        <td className="py-1.5 px-2 text-[var(--ds-muted)] hidden md:table-cell">
                           {isEditingOcc ? (
                             <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
                               <input
@@ -5341,7 +5341,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                               .join(' · ') || '–'
                           )}
                         </td>
-                        <td className="py-2.5 px-3 text-[var(--ds-ink)]">
+                        <td className="py-1.5 px-2 text-[var(--ds-ink)]">
                           {isEditingOcc ? (
                             <select
                               value={inlineOccDraft.propertyId}
@@ -5361,11 +5361,11 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                             prop?.name || '–'
                           )}
                         </td>
-                        <td className="py-2.5 px-3 font-mono text-[var(--ds-muted)] hidden lg:table-cell">
+                        <td className="py-1.5 px-2 font-mono text-[var(--ds-muted)] hidden lg:table-cell">
                           {prop?.objectNo || '–'}
                         </td>
                         <td
-                          className="py-2.5 px-3 hidden sm:table-cell"
+                          className="py-1.5 px-2 hidden xl:table-cell"
                           onClick={(e) => e.stopPropagation()}
                         >
                           {isEditingOcc ? (
@@ -5394,7 +5394,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                         </td>
                         {canEdit && (
                           <td
-                            className="py-2.5 px-3 text-right whitespace-nowrap"
+                            className="py-1.5 px-2 text-right whitespace-nowrap"
                             onClick={(e) => e.stopPropagation()}
                           >
                             {isEditingOcc ? (

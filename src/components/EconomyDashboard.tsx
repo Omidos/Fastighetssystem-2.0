@@ -749,14 +749,12 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
   }, [suppliers, showArchivedSuppliers, supplierSearch]);
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold text-slate-900 tracking-tight">
-          Ekonomi, Årshjul &amp; Beställningar
-        </h1>
+<h1 className="sr-only">Ekonomi, Årshjul &amp; Beställningar</h1>
 
-        {activeTab !== 'annual' && (
+        {activeTab !== 'annual' && activeTab !== 'outcome' && (
           <div className="flex items-center gap-2 self-start sm:self-auto">
             <select
               value={year}

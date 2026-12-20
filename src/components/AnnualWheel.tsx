@@ -755,20 +755,11 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
   const RQ1 = 202;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-3">
       {/* Header & Action Bar */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
-          <h1 className="text-2xl font-bold tracking-tight" style={{ color: 'var(--ds-ink-strong)' }}>
-            Årshjul &amp; Projekthantering
-          </h1>
-          <span
-            title="Låst Polar-SVG-design. Klicka på en månad eller ett kvartal i hjulet för att filtrera kontroller och projekt."
-            className="inline-flex items-center gap-1 text-[11px] font-medium text-teal-800 bg-teal-50 border border-teal-200 px-2 py-0.5 rounded"
-          >
-            <Lock className="w-3 h-3" />
-            <span>{year}</span>
-          </span>
+<h1 className="sr-only">Årshjul &amp; Projekthantering</h1>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
@@ -883,7 +874,7 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
             data-active={activeTab === 'dashboard' ? 'true' : 'false'}
           >
             <LayoutDashboard className="w-3.5 h-3.5" />
-            <span>Dashboard &amp; Årshjul</span>
+            <span>Årshjul</span>
           </button>
           <button
             type="button"
@@ -892,7 +883,7 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
             data-active={activeTab === 'projects' ? 'true' : 'false'}
           >
             <ListChecks className="w-3.5 h-3.5" />
-            <span>Projektdatabas</span>
+            <span>Projekt</span>
             <span className="ml-1 px-1.5 py-0.2 rounded-full text-[10px] font-mono bg-slate-200/80 text-slate-700">
               {filteredPortfolio.length}
             </span>
@@ -904,7 +895,7 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
             data-active={activeTab === 'matrix' ? 'true' : 'false'}
           >
             <CalendarDays className="w-3.5 h-3.5" />
-            <span>Månadsmatris</span>
+            <span>Matris</span>
           </button>
           <button
             type="button"
@@ -913,7 +904,7 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
             data-active={activeTab === 'passage' ? 'true' : 'false'}
           >
             <Shield className="w-3.5 h-3.5" />
-            <span>Passage &amp; Brand Fokus</span>
+            <span>Passage</span>
           </button>
         </div>
 
@@ -924,13 +915,13 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
             className="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1.5 rounded-lg border border-indigo-200 bg-indigo-50/70 text-indigo-800 hover:bg-indigo-100 cursor-pointer"
           >
             <Database className="w-3.5 h-3.5" />
-            <span>Ladda 2026 exempelmall</span>
+            <span>Exempelmall</span>
           </button>
         )}
       </div>
 
       {/* Global Filter Bar */}
-      <section className="ds-panel p-4 space-y-3">
+      <section className="ds-panel p-3 space-y-2">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Search + cluster filter */}
           <div className="flex flex-1 flex-wrap items-center gap-2.5">
@@ -940,7 +931,7 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Sök fastighet, adress, åtgärd eller person..."
+                placeholder="Sök åtgärd, lokal, person…"
                 className="ds-input pl-8 pr-8 text-xs"
               />
               {searchQuery && (

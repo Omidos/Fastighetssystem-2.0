@@ -219,16 +219,14 @@ export const OutcomeTab: React.FC<OutcomeTabProps> = ({
   };
 
   return (
-    <div className="space-y-4">
-      <div className="ds-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+    <div className="space-y-3">
+      <div className="ds-card p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+          <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
             <FileSpreadsheet className="w-4 h-4 text-teal-700" />
-            <span>Ekonomens utfall (Excel / Manuell)</span>
+            <span>Utfall</span>
           </h2>
-          <p className="text-xs text-slate-500 mt-0.5">
-            Läs in ekonomens arbetsbok eller mata in verifikationer och budget för hand / CSV.
-          </p>
+
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
