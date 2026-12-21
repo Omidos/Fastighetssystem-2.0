@@ -1,4 +1,4 @@
-# Fastighetssystem v2026.12.20.2 — release
+# Fastighetssystem v2026.12.21 — release
 
 Local-first verksamhetsstöd för fastighets- och lokalsamordning.
 Svenska som standard, engelska för alla andra tillsvidare (autodetektering).
@@ -7,7 +7,24 @@ Endast generisk kod och påhittade exempeldata — inga riktiga data någonsin.
 **Demo live:** https://omidos.github.io/Fastighetssystem-2.0/
 **English:** [README.en.md](README.en.md) · [docs/en/](docs/en/)
 
-## Nytt i v2026.12.20.2 — översikt utan banners, enhetlig design
+## Nytt i v2026.12.21 — Stamdata överst, Fastighetshjälpen diskret
+
+- **Ärendemodalen: Stamdata & Utförande längst upp** — prioritet (intern),
+  ansvarig, förfallodatum, kostnad, beställare, påminnelse, våning/rum och
+  inblandade är det första man ser när ärendet öppnas. Felbeskrivning,
+  bilder, checklista och meddelanden kommer under. Samma modell/tema som
+  alla andra sidor och modaler (Mer, ?, X ytterst).
+- **Fastighetshjälpen håller sig borta ur synfältet:** borttagen från
+  översikten (ingen widget längre), ärendemodalen och alla sidor/modaler.
+  Han bor under **?-hjälpen** (ärendeförslaget tas fram med ? i
+  ärendekortet) och i **Verktyg → Fastighetshjälpen** (insikter,
+  mappsortering). AI-motorn och inlärningen är oförändrade — bara
+  synligheten är flyttad. Diskret, opt-in, aldrig på varje sida.
+- Hjälptexterna uppdaterade så de beskriver var Fastighetshjälpen finns.
+- Ingen LICENSE (beslut väntar). Strikt GDPR, inga riktiga data.
+  DB-import i RAM endast i demon — aldrig i release.
+
+## Tidigare: v2026.12.20.2 — översikt utan banners, enhetlig design
 
 - **Översikten är användarens yta, inga banners:** Fastighetshjälpen och
   databas-inläsning ligger inte som banner/kort på översikten. De bor i
@@ -181,11 +198,13 @@ export och migrering till andra databaser.
 ## Skapa GitHub-releasen (repoägaren)
 
 1. Öppna https://github.com/Omidos/Fastighetssystem-2.0/releases
-2. **Draft a new release** → **Choose a tag** → skriv `v2026.12.20.2` →
-   **Create new tag: v2026.12.20.2 on publish**
-3. Titel: `Fastighetssystem v2026.12.20.2`
+2. **Draft a new release** → **Choose a tag** → skriv `v2026.12.21` →
+   **Create new tag: v2026.12.21 on publish**
+3. Titel: `Fastighetssystem v2026.12.21`
 4. Klistra in innehållet i den här filen som release notes.
-5. Valfritt: bifoga en zip av repot (Code → Download ZIP) som asset.
+5. Bifoga EN zip för Windows+Linux som asset under Assets:
+   `Fastighetssystem-v2026.12.21.zip` (innehåller både
+   `Starta-Fastighetssystem.bat` och `Starta-Fastighetssystem.sh`).
 6. **Publish release**.
 
 ## Startfilen bara första gången — sen sköts allt i systemet

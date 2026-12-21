@@ -2648,11 +2648,6 @@ export default function App() {
                     onCreateNews={handleCreateNews}
                     onUpdateNews={handleUpdateNews}
                     onDeleteNews={handleDeleteNews}
-                    fastighetshjalpenNode={(
-                      <Suspense fallback={null}>
-                        <FastighetshjalpenInsightsPanel workorders={workorders} properties={properties} />
-                      </Suspense>
-                    )}
                     ramImportNode={RamImportPanel ? (
                       <Suspense fallback={null}>
                         <RamImportPanel
@@ -3074,7 +3069,7 @@ export default function App() {
                 {currentView === 'jsonGraph' &&
                   canAccessView(activeUser, 'jsonGraph', moduleConfig) && (
                     <div className="space-y-4">
-                      {/* Verktyg: Fastighetshjälpen + DB-import (demo) bor här, aldrig på översikten. */}
+                      {/* Verktyg: Fastighetshjälpens hem (tillsammans med ?-hjälpen). Aldrig på översikten eller i synfältet. */}
                       <section id="verktyg-fastighetshjalpen" aria-label="Fastighetshjälpen" className="scroll-mt-24">
                         <h2 className="sr-only">Fastighetshjälpen</h2>
                         <Suspense fallback={null}>

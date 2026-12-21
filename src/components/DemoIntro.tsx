@@ -35,7 +35,7 @@ export const DemoIntro: React.FC = () => {
       {open && (
         <div className="mt-2 space-y-2" style={{ lineHeight: 1.6 }}>
           <p>
-            Register, felanmälan, underhållsplan och Fastighetshjälpen (lokal AI, ingen molntjänst).
+            Register, felanmälan och underhållsplan. Hjälpen bor diskret under ? (lokal AI, ingen molntjänst).
             Källkod på{' '}
             <a href="https://github.com/Omidos/Fastighetssystem-2.0" target="_blank" rel="noopener noreferrer" className="underline font-medium">GitHub</a>.
           </p>

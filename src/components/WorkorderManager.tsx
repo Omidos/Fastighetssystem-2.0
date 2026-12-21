@@ -1311,7 +1311,27 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
               if (e.target === e.currentTarget) setSelectedId(null);
             }}
           >
-            <DetailDialogPanel key={selectedWo.id}>
+            <DetailDialogPanel
+              key={selectedWo.id}
+              helpTitle="Ärende"
+              helpText="Stamdata & Utförande ligger längst upp — prioritet, ansvarig och förfallodatum direkt. Fastighetshjälpen håller sig borta tills du tar fram honom här under ?."
+              helpContent={(
+              <FastighetshjalpenSuggestionPanel
+                workorder={selectedWo}
+                workorders={workorders}
+                learnedState={moduleConfig?.aiState ?? null}
+                canEdit={canEdit}
+                onApply={async (updates, learned) => {
+                  await onUpdateWorkOrder(selectedWo.id, updates);
+                  await onAiLearnedState?.(learned);
+                }}
+                onResetLearned={async () => {
+                  const { emptyAiState } = await import('../utils/aiMotor.ts');
+                  await onAiLearnedState?.(emptyAiState());
+                }}
+              />
+              )}
+            >
           <header className="ds-detail-dialog-header px-4 sm:px-5 pt-4 pb-3 flex flex-wrap items-center justify-between gap-2.5">
             <div className="flex flex-wrap items-center gap-2 min-w-0">
               <span
@@ -1896,7 +1916,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
 
           {/* 2-Column Workbench Grid */}
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-            {/* LEFT COLUMN: Bilder & dokument → första linjen → Fastighetshjälpen */}
+            {/* LEFT COLUMN: Bilder & dokument → första linjen (Fastighetshjälpen bor under ?, inte i synfältet) */}
             <div className="xl:col-span-5 space-y-4">
               <EntityFilesPanel
                 scope="workorder"
@@ -1961,20 +1981,6 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                 </div>
               )}
 
-              <FastighetshjalpenSuggestionPanel
-                workorder={selectedWo}
-                workorders={workorders}
-                learnedState={moduleConfig?.aiState ?? null}
-                canEdit={canEdit}
-                onApply={async (updates, learned) => {
-                  await onUpdateWorkOrder(selectedWo.id, updates);
-                  await onAiLearnedState?.(learned);
-                }}
-                onResetLearned={async () => {
-                  const { emptyAiState } = await import('../utils/aiMotor.ts');
-                  await onAiLearnedState?.(emptyAiState());
-                }}
-              />
 
             </div>
 

@@ -48,11 +48,12 @@ describe('overview layout', () => {
   });
   it('registry is the whole overview: every card labelled, unknown/future cards ignored', () => {
     expect(OVERVIEW_CARDS).toEqual(Object.keys(OVERVIEW_LABELS));
+    // Fastighetshjälpen är borttagen från översikten — sparade gamla val ignoreras
     const layout = normalizeOverview({ order: ['fastighetshjalpen', 'ramImport', 'news'], hidden: ['ramImport'] });
-    expect(layout.order).toEqual(['fastighetshjalpen', 'ramImport', 'news', 'todo', 'workorders', 'projects']);
+    expect(layout.order).toEqual(['ramImport', 'news', 'todo', 'workorders', 'projects']);
     expect(layout.hidden).toEqual(['ramImport']);
-    // Frivilliga widgets avstängda som standard, inga banners
-    expect(normalizeOverview().hidden).toEqual(['fastighetshjalpen', 'ramImport']);
+    // Frivillig widget avstängd som standard, inga banners
+    expect(normalizeOverview().hidden).toEqual(['ramImport']);
     expect(overviewCards(normalizeOverview(), 'right')).toEqual(['todo', 'projects']);
   });
   it('cannot move into an unavailable card', () => {

@@ -1,4 +1,4 @@
-import { useState, type CSSProperties, type PropsWithChildren } from 'react';
+import React, { useState, type CSSProperties, type PropsWithChildren } from 'react';
 import { HelpCircle } from 'lucide-react';
 import './detailDialogScroll.css';
 
@@ -13,12 +13,15 @@ export function DetailDialogPanel({
   style,
   helpTitle,
   helpText,
+  helpContent,
   className = 'max-w-6xl',
   reserveHelpSpace = false,
 }: PropsWithChildren<{
   style?: CSSProperties;
   helpTitle?: string;
   helpText?: string;
+  /** Extra innehåll som bara visas när ? öppnas — Fastighetshjälpen bor här, diskret och opt-in. */
+  helpContent?: React.ReactNode;
   className?: string;
   reserveHelpSpace?: boolean;
 }>) {
@@ -48,6 +51,7 @@ export function DetailDialogPanel({
           <strong>Fastighetshjälpen{helpTitle ? ` — ${helpTitle}` : ''}:</strong>{' '}
           {helpText ||
             'Här ser och ändrar du uppgifterna. Viktigast först — mer information finns under utfällbara rubriker. Stäng med krysset eller Escape; osparade ändringar frågar först.'}
+          {helpContent && <div className="mt-2">{helpContent}</div>}
         </div>
       )}
       {children}

@@ -54,7 +54,6 @@ interface DashboardOverviewProps {
   onCreateNews?: (data: Partial<NewsItem>) => Promise<void>;
   onUpdateNews?: (id: string, updates: Partial<NewsItem>) => Promise<void>;
   onDeleteNews?: (id: string) => Promise<void>;
-  fastighetshjalpenNode?: React.ReactNode;
   ramImportNode?: React.ReactNode;
 }
 
@@ -106,7 +105,6 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   onCreateNews,
   onUpdateNews,
   onDeleteNews,
-  fastighetshjalpenNode,
   ramImportNode,
 }) => {
   const [woScope, setWoScope] = useState<'mine' | 'all'>('mine');
@@ -197,7 +195,6 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   const permitted = (card: OverviewCard) =>
     (card !== 'workorders' || canAccess(activeUser, 'workorders', 'read')) &&
     (card !== 'projects' || canAccess(activeUser, 'projects', 'read')) &&
-    (card !== 'fastighetshjalpen' || Boolean(fastighetshjalpenNode)) &&
     (card !== 'ramImport' || Boolean(ramImportNode));
   const sides: OverviewColumn[] = ['left', 'right'];
 
@@ -249,7 +246,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   const panels: Record<OverviewCard, React.ReactNode> = {
     // Varje widget är EN ds-workspace-panel med samma design/funktion:
     // visa/dölj, flytta, storlek. Inget får klistras fast i en annan widget.
-    // Fastighetshjälpen/DB-import: frivilliga widgets, av som standard, inga banners.
+    // DB-import: frivillig widget, av som standard, ingen banner. Fastighetshjälpen syns aldrig här — han bor under ? och i Verktyg.
     news: (
 <NewsFeedCard
           news={news}
@@ -543,17 +540,6 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             )}
           </div>
         </section>
-    ),
-    fastighetshjalpen: (
-      <section className="ds-workspace-panel" aria-label="Fastighetshjälpen">
-        <div className="ds-workspace-header">
-          <span className="w-7 h-7 rounded-[9px] inline-flex items-center justify-center shrink-0" style={{ backgroundColor: 'var(--ds-accent-soft)', color: 'var(--ds-accent)' }}>
-            <Sparkles className="w-4 h-4" />
-          </span>
-          <h2 className="text-sm font-bold tracking-tight">Fastighetshjälpen</h2>
-        </div>
-        <div className="ds-overview-card-body">{fastighetshjalpenNode}</div>
-      </section>
     ),
     ramImport: (
       <section className="ds-workspace-panel" aria-label="Egen data (demo)">

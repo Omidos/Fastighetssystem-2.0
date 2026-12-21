@@ -27,6 +27,7 @@ export const PAGE_HELP: Record<string, PageHelpEntry> = {
       'Växla mellan Mina ärenden, Alla ärenden och Analys, och filtrera på lokal, status eller handläggare.',
       'Markera kryssrutor till vänster i listan för massåtgärder (status, tilldelning, arkivering eller slå ihop dubbletter).',
       'I ärendekortet ligger Stamdata & Utförande (prioritet, ansvarig, förfallodatum, kostnad) längst upp — det du ser direkt. Felbeskrivningen kommer under, Bilder & dokument till vänster samt Checklista och Meddelanden till höger.',
+      'Fastighetshjälpen håller sig borta ur synfältet: hans förslag för ärendet tar du fram med ? i ärendekortet, och insikter/mappar finns under Verktyg → Fastighetshjälpen.',
       'I Meddelanden visas skrivna meddelanden som standard — klicka på "Detaljer" för att se hela systemloggen.',
     ],
   },

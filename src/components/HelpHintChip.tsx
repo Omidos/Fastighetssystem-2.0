@@ -33,7 +33,7 @@ export const HelpHintChip: React.FC<{ onOpenHelp: () => void }> = ({ onOpenHelp 
         title="Öppna hjälpen för den här sidan"
         onClick={() => { dismiss(); onOpenHelp(); }}
       >
-        Tryck ? när du behöver hjälp — Fastighetshjälpen förklarar sidan.
+        Tryck ? när du behöver hjälp.
       </button>
       <button
         type="button"

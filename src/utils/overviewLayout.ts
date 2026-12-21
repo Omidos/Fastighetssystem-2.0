@@ -5,7 +5,6 @@ export const OVERVIEW_LABELS = {
   todo: 'Att göra',
   workorders: 'Mina ärenden',
   projects: 'Mina projekt',
-  fastighetshjalpen: 'Fastighetshjälpen',
   ramImport: 'Egen data (demo)',
 } as const;
 export type OverviewCard = keyof typeof OVERVIEW_LABELS;
@@ -17,16 +16,17 @@ export type OverviewDropTarget = { column: OverviewColumn; anchor?: OverviewCard
 // ny post här + en ds-workspace-panel i DashboardOverview.panels (Record
 // tvingar fram den). Samma design/funktion för alla: visa/dölj, flytta
 // mellan kolumner, storlek S/M/L. Inget får klistras fast i en annan
-// widget eller läggas som banner ovanför översikten. Fastighetshjälpen och
-// DB-import (RAM, demo) bor i Verktyg och kan väljas till som frivilliga
-// widgets (avstängda som standard) — aldrig som banners.
-export const OVERVIEW_CARDS: OverviewCard[] = ['news', 'todo', 'workorders', 'projects', 'fastighetshjalpen', 'ramImport'];
+// widget eller läggas som banner ovanför översikten. Fastighetshjälpen
+// syns ALDRIG på översikten — han bor under ?-hjälpen och i Verktyg.
+// DB-import (RAM, demo) bor i Verktyg och kan väljas till som frivillig
+// widget (avstängd som standard) — aldrig som banner.
+export const OVERVIEW_CARDS: OverviewCard[] = ['news', 'todo', 'workorders', 'projects', 'ramImport'];
 // Frivilliga widgets: avstängda som standard, användaren väljer själv till
 // dem i Anpassa. Inga banners — bara data/widgets med samma design.
-export const OVERVIEW_OPTIONAL_CARDS: OverviewCard[] = ['fastighetshjalpen', 'ramImport'];
+export const OVERVIEW_OPTIONAL_CARDS: OverviewCard[] = ['ramImport'];
 const defaults = OVERVIEW_CARDS;
 const defaultColumns: Record<OverviewCard, OverviewColumn> = {
-  news: 'left', todo: 'right', workorders: 'left', projects: 'right', fastighetshjalpen: 'right', ramImport: 'right',
+  news: 'left', todo: 'right', workorders: 'left', projects: 'right', ramImport: 'right',
 };
 type Layout = { order: OverviewCard[]; hidden: OverviewCard[]; columns: Record<OverviewCard, OverviewColumn>; sizes: Record<OverviewCard, OverviewSize> };
 const legacy: Record<string, OverviewCard> = { tasks: 'todo', myWorkorders: 'workorders', myProjects: 'projects' };
@@ -38,7 +38,7 @@ function cards(values?: string[]) {
 export function normalizeOverview(prefs?: UserDashPrefs): Layout {
   const order = cards(prefs?.order);
   const columns = { ...defaultColumns };
-  const sizes: Layout['sizes'] = { news: 'medium', todo: 'medium', workorders: 'medium', projects: 'medium', fastighetshjalpen: 'medium', ramImport: 'small' };
+  const sizes: Layout['sizes'] = { news: 'medium', todo: 'medium', workorders: 'medium', projects: 'medium', ramImport: 'small' };
   for (const card of defaults) {
     const saved = prefs?.columns?.[card];
     if (saved === 'left' || saved === 'right') columns[card] = saved;
