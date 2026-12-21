@@ -27,7 +27,7 @@ describe('enhetligt tema & modalordning', () => {
     const stamdata = body.indexOf('Stamdata &amp; Utförande');
     expect(stamdata).toBeGreaterThan(-1);
     expect(stamdata).toBeLessThan(body.indexOf('Beskrivning av fel'));
-    expect(stamdata).toBeLessThan(body.indexOf('<FastighetshjalpenSuggestionPanel'));
+    expect(body).not.toContain('<FastighetshjalpenSuggestionPanel');
     expect(stamdata).toBeLessThan(body.indexOf('Bilder & dokument'));
     for (const field of ['Prioritet (intern)', 'Ansvarig', 'Förfallodatum', 'Kostnad (kr)', 'Beställare', 'Våning / Rum', 'Inblandade'])
       expect(body.indexOf(field)).toBeGreaterThan(stamdata);

@@ -12,7 +12,7 @@ const insights = [
   { id: 'due-soon', title: '2 förfaller snart' },
 ];
 
-describe('Fastighetshjälpen ignorera (Verktyg + frivillig widget av som standard)', () => {
+describe('Fastighetshjälpen ignorera (bara Verktyg/?, aldrig översikten)', () => {
   it('döljer ignorerad insikt men visar den igen när den ändras', () => {
     const ignored = [insightFingerprint(insights[0])];
     expect(visibleInsights(insights, ignored).map((i) => i.id)).toEqual(['due-soon']);
@@ -33,7 +33,7 @@ describe('Fastighetshjälpen ignorera (Verktyg + frivillig widget av som standar
     expect(loadIgnoredInsights(null)).toEqual([]);
   });
 
-  it('ingen banner på översikten; bor i Verktyg, frivillig widget av som standard', () => {
+  it('ingen banner/widget på översikten; bor bara i Verktyg', () => {
     const dash = readFileSync('src/components/DashboardOverview.tsx', 'utf8');
     expect(dash).not.toContain('FastighetshjalpenInsightsPanel');
     expect(dash).toContain('ramImportNode'); // frivillig widget, av som standard
@@ -41,7 +41,7 @@ describe('Fastighetshjälpen ignorera (Verktyg + frivillig widget av som standar
     const toolsAt = app.indexOf("currentView === 'jsonGraph'");
     expect(app.indexOf('<FastighetshjalpenInsightsPanel')).toBeGreaterThan(0);
     expect(app.indexOf('<RamImportPanel')).toBeGreaterThan(0);
-    expect(app.match(/<FastighetshjalpenInsightsPanel/g)).toHaveLength(2); // Verktyg + frivillig widget
+    expect(app.match(/<FastighetshjalpenInsightsPanel/g)).toHaveLength(1); // endast Verktyg
     const panels = readFileSync('src/components/FastighetshjalpenPanels.tsx', 'utf8');
     expect(panels).toContain('Ignorera alla Fastighetshjälpens insikter');
     expect(panels).toContain('Visa igen');
