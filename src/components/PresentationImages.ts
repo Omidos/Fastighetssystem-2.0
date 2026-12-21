@@ -1,2 +1,0 @@
-// Abstrakt platshållare, ingen verklig skärmbild eller fastighetsuppgift.
-export const caseShot = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360" viewBox="0 0 640 360"><rect fill="#edf3fb" width="640" height="360"/><rect x="110" y="58" width="420" height="244" rx="20" fill="white" stroke="#7993ad"/><path d="M142 109h160M142 146h356M142 177h356M142 208h356" stroke="#bdcbd9" stroke-width="8" stroke-linecap="round"/><rect x="414" y="243" width="86" height="32" rx="8" fill="#2f587d"/></svg>');
