@@ -1,21 +1,20 @@
 #!/usr/bin/env node
-// Bygger den publika demon för GitHub Pages (branch main, mapp /docs).
+// Bygger den publika demon för GitHub Pages (gh-pages, rotkatalog).
 //
 //   npm run build:demo:pages
 //
-// Resultatet läggs i docs/index.html + docs/demo-assets/ som flera
-// små filer (var och en under ~1 MB) i stället för en enda stor fil,
+// Vite tömmer dist-demo-pages/ och kopierar public/ vid varje bygge.
+// Resultatet delas upp i små filer
 // så det går att pusha och laddar snabbt. OCR-motorn är utbytt mot en
 // lätt stubb (se vite.demo-pages.config.ts); demon startar direkt med
 // påhittade exempeldata och sparar ingenting.
 import { execFileSync } from 'node:child_process';
-import { cpSync, mkdirSync, readFileSync, rmSync, statSync, writeFileSync, readdirSync } from 'node:fs';
+import { readFileSync, statSync, writeFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const outDir = path.join(root, 'dist-demo-pages');
-const docsDir = path.join(root, 'docs');
 
 const viteBin = path.join(root, 'node_modules', 'vite', 'bin', 'vite.js');
 execFileSync(process.execPath, [viteBin, 'build', '--config', 'vite.demo-pages.config.ts'], {
@@ -44,24 +43,17 @@ html = html
   )
   .replace('<div id="root"></div>', `<div id="root"></div>${presentation}`);
 
-mkdirSync(docsDir, { recursive: true });
-rmSync(path.join(docsDir, 'demo-assets'), { recursive: true, force: true });
-cpSync(path.join(outDir, 'demo-assets'), path.join(docsDir, 'demo-assets'), { recursive: true });
-cpSync(path.join(outDir, 'icon.svg'), path.join(docsDir, 'icon.svg'));
-rmSync(path.join(docsDir, 'screenshots'), { recursive: true, force: true });
-cpSync(path.join(root, 'public', 'screenshots'), path.join(docsDir, 'screenshots'), { recursive: true });
-rmSync(path.join(docsDir, 'licenses'), { recursive: true, force: true });
-cpSync(path.join(outDir, 'licenses'), path.join(docsDir, 'licenses'), { recursive: true });
-writeFileSync(path.join(docsDir, 'index.html'), html);
+writeFileSync(path.join(outDir, 'index.html'), html);
+writeFileSync(path.join(outDir, '.nojekyll'), '');
 
-let total = statSync(path.join(docsDir, 'index.html')).size;
+let total = statSync(path.join(outDir, 'index.html')).size;
 let largest = 0;
-for (const name of readdirSync(path.join(docsDir, 'demo-assets'))) {
-  const size = statSync(path.join(docsDir, 'demo-assets', name)).size;
+for (const name of readdirSync(path.join(outDir, 'demo-assets'))) {
+  const size = statSync(path.join(outDir, 'demo-assets', name)).size;
   total += size;
   largest = Math.max(largest, size);
 }
 console.log(
-  `Demo för GitHub Pages byggd i docs/ (${(total / 1024 / 1024).toFixed(1)} MB totalt, ` +
+  `Demo för GitHub Pages byggd i dist-demo-pages/ (${(total / 1024 / 1024).toFixed(1)} MB totalt, ` +
     `största fil ${(largest / 1024).toFixed(0)} kB)`,
 );

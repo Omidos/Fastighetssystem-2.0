@@ -125,11 +125,26 @@ npm run build:demo        # publik demo (påhittade data) till dist-demo/
 
 **Testa live: https://omidos.github.io/Fastighetssystem-2.0/**
 
-Demo-sidan ligger färdigbyggd i `docs/` (`index.html` + `demo-assets/`,
-byggd med `npm run build:demo:pages`) och publiceras med GitHub Pages
-från branchen `main`,
-mappen `/docs` — aktivera en gång under **Settings → Pages → Build and
-deployment → Source: Deploy from a branch → Branch: main, folder: /docs**.
+Bygg med `npm run build:demo:pages`. Resultatet hamnar i den ignorerade
+mappen `dist-demo-pages/`. GitHub Pages ska använda `gh-pages` och
+`/ (root)`. Behåll den tidigare kopian i `main/docs` tills bytet är verifierat.
+
+Publicera från repots rot med Git och Node.js, utan ett eget Actions-flöde.
+Använd en ny arbetsmapp för varje publicering. Då tas utgångna filer bort
+i samma commit som de nya läggs till.
+
+```sh
+npm run build:demo:pages &&
+git fetch origin gh-pages &&
+git worktree add --detach ../fastighet-pages origin/gh-pages &&
+git -C ../fastighet-pages rm -r -- . &&
+node -e "require('node:fs').cpSync('dist-demo-pages','../fastighet-pages',{recursive:true})" &&
+git -C ../fastighet-pages add -A &&
+git -C ../fastighet-pages commit -m "Uppdatera publik demo" &&
+git -C ../fastighet-pages push origin HEAD:gh-pages &&
+git worktree remove ../fastighet-pages
+```
+
 Demot startar direkt med påhittade exempeldata, utan inloggning eller
 server, och sparar ingenting: allt lever bara i webbläsarens minne.
 OCR av skannade dokument är avstängt i demon för att hålla sidan lätt;
