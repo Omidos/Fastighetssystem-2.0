@@ -453,7 +453,7 @@ elif [[ "$tag" != "$saved" || -z "$local_app" ]]; then
       if [[ -e "$dest" ]]; then die "Katalogen för den nya releasen är redan upptagen. Kontakta pilotansvarig."; fi
       mv -- "$stage/payload" "$dest"
     else
-      [[ -n "$local_app" ]] || die "Första releasen kunde inte hämtas."
+      [[ -n "$local_app" ]] || die "Första releasen kunde inte hämtas: $asset saknas eller gick inte att ladda ner från https://github.com/$repo/releases (tagg $tag). Kontrollera att releasen har $asset + $asset.sha256 under Assets."
       printf '%s\n' 'Den nya releasen gick inte att hämta. Startar den senast verifierade versionen.' >&2
     fi
   fi

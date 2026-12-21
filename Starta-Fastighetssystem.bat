@@ -604,7 +604,7 @@ try {
                 if (-not (Is-Release $payload)) { throw 'Releasen ar ofullstandig.' }
                 [IO.Directory]::Move($payload,$dest)
             } else {
-                if (-not $localApp) { throw 'Forsta releasen kunde inte hämtas.' }
+                if (-not $localApp) { throw "Forsta releasen kunde inte hamtas: $asset saknas eller gick inte att ladda ner fran https://github.com/$repo/releases (tag $tag). Kontrollera att releasen har $asset + $asset.sha256 under Assets." }
                 Write-Warning 'Den nya releasen gick inte att hämta. Startar den senast verifierade versionen.'
             }
         }

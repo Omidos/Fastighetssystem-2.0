@@ -202,9 +202,13 @@ export och migrering till andra databaser.
    **Create new tag: v2026.12.21 on publish**
 3. Titel: `Fastighetssystem v2026.12.21`
 4. Klistra in innehållet i den här filen som release notes.
-5. Bifoga EN zip för Windows+Linux som asset under Assets:
-   `Fastighetssystem-v2026.12.21.zip` (innehåller både
-   `Starta-Fastighetssystem.bat` och `Starta-Fastighetssystem.sh`).
+5. Bifoga plattformspaketen som assets under Assets — det är dessa
+   startfilerna hämtar (en källkods-zip räcker INTE, det var felet i
+   v2026.12.20.2):
+   - `fastighet-windows-x64.zip` + `fastighet-windows-x64.zip.sha256`
+   - `fastighet-linux-x64.tar.gz` + `fastighet-linux-x64.tar.gz.sha256`
+   Paketen innehåller app + buntad server + portabel Node-runtime.
+   En extra källkods-zip är valfri.
 6. **Publish release**.
 
 ## Startfilen bara första gången — sen sköts allt i systemet
