@@ -64,3 +64,11 @@ dist-demo/
 dist-standalone/
 dist-standalone-tmp/
 dist-demo-pages/
+
+# Publicera bara den byggda demon på gh-pages.
+/docs/demo-assets/
+/docs/index.html
+/docs/.nojekyll
+/docs/icon.svg
+/docs/screenshots/
+/docs/licenses/
