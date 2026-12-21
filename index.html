@@ -15,52 +15,64 @@
     <meta name="theme-color" content="#0f766e" />
     <link rel="apple-touch-icon" href="./icon.svg" />
     <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <script>
+      // GitHub Pages kan vara inställd på repo-roten i stället för /docs.
+      // Då serveras den här utvecklingssidan (som pekar på /src/main.tsx)
+      // och demon i docs/ nås aldrig. Skicka besökaren vidare till demon,
+      // men bara på github.io och bara om docs/ verkligen finns där —
+      // serveras sidan redan från /docs saknas docs/docs/ och inget händer.
+      if (location.hostname.endsWith('.github.io')) {
+        fetch('./docs/index.html', { method: 'HEAD' })
+          .then(function (r) { if (r.ok) location.replace('./docs/'); })
+          .catch(function () {});
+      }
+    </script>
     <script>window.__OMNI_STANDALONE__=true;window.__FASTIGHET_DEMO__=true;</script>
-    <script type="module" crossorigin src="./demo-assets/index-BO0yNRlO.js"></script>
+    <script type="module" crossorigin src="./demo-assets/index-dVJAnoss.js"></script>
     <link rel="modulepreload" crossorigin href="./demo-assets/rolldown-runtime-CRPlNszT.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-ad-jGnjjaVf.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-an-C-c43xlU.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/vendor-react-dom-BRwUFp4B.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-at-B_ENXSNZ.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-ca-mtKTCKCr.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-co-PXaUUZYI.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-cu-oAabtw4l.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-ar-hoeWmfjg.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-bo-SyXDJCdR.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-bu-CY9lEj8A.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-da-Cs4LYRbK.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-fa-CmrmaFhp.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-id-C-kbGTpW.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-do-9BeUI-5w.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-ec-BhUVjuc8.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-dr-DaI6VzKI.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-ke-CAnv3xVS.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-en-BoZvksYQ.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-gu-CYD0GSpb.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-la-CzgFTyFL.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-lo-DpdPhzTp.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-im-DngoqBLs.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-gl-Do8YfJda.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-li-BLCKFsT3.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-ma-Ddl4n0w2.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-mo-BueIb2H1.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-me-CGben8rE.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-pe-BzARqc-A.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-pr-BcvS9zhS.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-di-05gFzs9E.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-ta-CT0qi59r.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-cr-ChwMgY5V.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-su-CVLrH3AZ.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-wo-BTmRoUgK.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-te-TVEcot28.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-pa-B8d84xHY.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/utils-u-DSzNU0Fc.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-db-Ct87Eazp.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-ad-fucHyAeE.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-an-D6WiZryj.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/vendor-react-dom-BlPl24FK.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-at-DO8pakUI.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-ca-D2iQE9vp.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-co-DG_fOS_c.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-cu-Bsg8ptRR.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-ar-BYZ_lCyo.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-bo-DEiTCnAI.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-bu-CFFpR1T6.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-da-RKesOQWS.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-fa-qrbWvZxo.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-id-DM3TMPt4.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-do-sibW77BH.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-ec-D0yFRViE.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-dr-C04OvLTP.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-ke-s663EZDI.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-en-BOls4Wiu.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-gu-D3lUvJhn.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-la-C9FpoJFN.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-lo-O4O2D771.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-im-B7FKwQ1b.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-gl-12U248Z4.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-li-B9XEmI27.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-ma-Bwzcs5wG.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-mo-CKJeBaNB.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-me-B1kIDEM4.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-pe-CNxzVlL7.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-pr-3QswTuBz.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-di-4ZTXLGd0.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-ta-cbp-jP_o.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-cr-CrkjfXIC.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-su-DNc1fp-1.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-wo-vhdDS8a5.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-te-BNwbwqxS.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-pa-CKavKWiA.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/utils-u-BzNIIddm.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-db-CwdfnO82.js">
     <link rel="modulepreload" crossorigin href="./demo-assets/utils-a-CA_qqDWN.js">
-    <link rel="modulepreload" crossorigin href="./demo-assets/comp-he-DTo1iKfL.js">
+    <link rel="modulepreload" crossorigin href="./demo-assets/comp-he-yghcNuaz.js">
     <link rel="stylesheet" crossorigin href="./demo-assets/comp-co-Zj40gD5n.css">
     <link rel="stylesheet" crossorigin href="./demo-assets/comp-lo-c_1sG1-7.css">
-    <link rel="stylesheet" crossorigin href="./demo-assets/index-C8MqKsYd.css">
+    <link rel="stylesheet" crossorigin href="./demo-assets/index-B088WEKa.css">
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased">
     <div id="root"><p id="app-loading" style="text-align:center;font-family:system-ui,sans-serif;padding:3rem 1rem;color:#334155">🏠 Laddar Fastighetssystem…</p></div>
