@@ -2143,3 +2143,30 @@ thead.bg-slate-900, thead .bg-slate-900 { background-color: var(--ds-table-head-
 table { border-color: var(--ds-table-grid); }
 thead th { background-color: var(--ds-table-head-bg); color: var(--ds-table-head-ink); }
 tbody tr:hover { background-color: var(--ds-table-row-hover); }
+
+/* Keep all maintenance actions inside the mobile viewport. */
+@media (max-width: 1023px) {
+  .component-register, .component-register tbody, .component-register tr {
+    display: block;
+    overflow-wrap: anywhere;
+  }
+  .component-register thead { display: none; }
+  .component-register tr { padding-block: 0.6rem; }
+  html[data-density] .component-register td,
+  .component-register td {
+    display: block;
+    padding: 0.3rem 0.5rem;
+    border: 0;
+    white-space: normal;
+  }
+  .component-register tr td:not(:first-child):not(:last-child) {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+    text-align: right;
+  }
+  .component-register td > span:first-child { text-align: left; }
+  .component-register td button { white-space: normal; }
+  .component-register td:last-child > div { flex-wrap: wrap; }
+}

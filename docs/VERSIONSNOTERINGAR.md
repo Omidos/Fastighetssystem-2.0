@@ -1,8 +1,8 @@
 # Versionsnoteringar
 
-## v2026.12.21.1
+## v2026.12.22
 
-Separata demobyggen, rensning av äldre byggfiler och synkroniserade versionsnummer.
+Underhållsplan ligger under Passageinventering och har mobilanpassade komponentkort och dialoger. Separata demobyggen, rensning av äldre byggfiler och synkroniserade versionsnummer.
 
 ## v2026.12.20
 

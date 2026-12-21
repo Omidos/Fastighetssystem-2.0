@@ -1,4 +1,4 @@
-# Fastighetssystem v2026.12.21.1 — release
+# Fastighetssystem v2026.12.22 — release
 
 Local-first verksamhetsstöd för fastighets- och lokalsamordning.
 Svenska som standard, engelska för alla andra tillsvidare (autodetektering).
@@ -7,12 +7,13 @@ Endast generisk kod och påhittade exempeldata — inga riktiga data någonsin.
 **Demo live:** https://omidos.github.io/Fastighetssystem-2.0/
 **English:** [README.en.md](README.en.md) · [docs/en/](docs/en/)
 
-## Nytt i v2026.12.21.1
+## Nytt i v2026.12.22
 
+- Underhållsplan ligger direkt under Passageinventering. På mobilen visas komponenterna som kort och dialogerna för redigering och utbyte ryms på skärmen.
 - 838 äldre byggfiler har tagits bort från dokumentationsmappen.
 - Nya demobyggen skrivs till `dist-demo-pages/` och hålls utanför installationspaketen.
 - Versionsnumren i paketfilerna och dokumentationen stämmer nu överens.
-- Inga ändringar i databasformat, behörigheter eller användargränssnitt.
+- Databasformat och behörigheter är oförändrade.
 
 ## Tidigare i v2026.12.21 — Stamdata överst, Fastighetshjälpen diskret
 
@@ -205,9 +206,9 @@ export och migrering till andra databaser.
 ## Skapa GitHub-releasen (repoägaren)
 
 1. Öppna https://github.com/Omidos/Fastighetssystem-2.0/releases
-2. **Draft a new release** → **Choose a tag** → skriv `v2026.12.21.1` →
-   **Create new tag: v2026.12.21.1 on publish**
-3. Titel: `Fastighetssystem v2026.12.21.1`
+2. **Draft a new release** → **Choose a tag** → skriv `v2026.12.22` →
+   **Create new tag: v2026.12.22 on publish**
+3. Titel: `Fastighetssystem v2026.12.22`
 4. Klistra in innehållet i den här filen som release notes.
 5. Bifoga plattformspaketen som assets under Assets — det är dessa
    startfilerna hämtar (en källkods-zip räcker INTE, det var felet i

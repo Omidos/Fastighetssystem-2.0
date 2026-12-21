@@ -520,7 +520,7 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
         </p>
       ) : (
         <div className="ds-card overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="component-register w-full text-sm">
             <thead>
               <tr className="text-left" style={{ color: 'var(--ds-muted)', borderBottom: '1px solid var(--ds-border-soft)' }}>
                 <th className="p-3">Komponent</th>
@@ -557,12 +557,12 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
                       </details>
                     )}
                   </td>
-                  <td className="p-3">{propertyName(c.propertyId)}</td>
-                  <td className="p-3">{c.installationYear}</td>
-                  <td className="p-3">{c.lifespanYears} år</td>
-                  <td className="p-3">{CONDITION_LABELS[c.condition]}</td>
-                  <td className="p-3 text-right">{formatSEK(c.replacementCostSek)}</td>
-                  <td className="p-3">{statusBadge(componentDueStatus(c, currentYear), componentDueYear(c))}</td>
+                  <td className="p-3"><span className="lg:hidden font-medium" style={{ color: 'var(--ds-muted)' }}>Fastighet</span>{propertyName(c.propertyId)}</td>
+                  <td className="p-3"><span className="lg:hidden font-medium" style={{ color: 'var(--ds-muted)' }}>Installerad</span>{c.installationYear}</td>
+                  <td className="p-3"><span className="lg:hidden font-medium" style={{ color: 'var(--ds-muted)' }}>Livslängd</span>{c.lifespanYears} år</td>
+                  <td className="p-3"><span className="lg:hidden font-medium" style={{ color: 'var(--ds-muted)' }}>Skick</span>{CONDITION_LABELS[c.condition]}</td>
+                  <td className="p-3 text-right"><span className="lg:hidden font-medium" style={{ color: 'var(--ds-muted)' }}>Schablonkostnad</span>{formatSEK(c.replacementCostSek)}</td>
+                  <td className="p-3"><span className="lg:hidden font-medium" style={{ color: 'var(--ds-muted)' }}>Åtgärd</span>{statusBadge(componentDueStatus(c, currentYear), componentDueYear(c))}</td>
                   <td className="p-3">
                     <div className="flex justify-end gap-1">
                       {canCreateWorkOrder && onCreateWorkOrder && (
@@ -597,15 +597,15 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
       )}
 
       {form && (
-        <div className="ds-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="component-form-title"
+        <div className="ds-modal-backdrop max-w-[100vw] h-[100dvh]" role="dialog" aria-modal="true" aria-labelledby="component-form-title"
           onMouseDown={(e) => { if (e.target === e.currentTarget) setForm(null); }}>
           <DetailDialogPanel reserveHelpSpace helpTitle="Komponent" helpText="Detaljer och redigering för komponenten. Åtgärdsår räknas fram: installationsår + livslängd.">
-            <form onSubmit={saveForm}>
-              <div className="ds-detail-dialog-header p-4 flex items-center justify-between gap-3">
-                <h3 id="component-form-title" className="font-bold">
+            <form className="contents" onSubmit={saveForm}>
+              <div className="ds-detail-dialog-header p-4 flex items-start justify-between gap-3">
+                <h3 id="component-form-title" className="font-bold min-w-0 [overflow-wrap:anywhere]">
                   {form.id ? form.name || 'Komponent' : 'Ny komponent'}
                 </h3>
-                <button type="button" className="ds-icon-btn ds-btn-secondary" aria-label="Stäng" onClick={() => setForm(null)}>
+                <button type="button" className="ds-icon-btn ds-btn-secondary shrink-0" aria-label="Stäng" onClick={() => setForm(null)}>
                   <X className="h-4 w-4" />
                 </button>
               </div>
@@ -615,7 +615,7 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
                     {formErrors.map((msg) => <p key={msg}>{msg}</p>)}
                   </div>
                 )}
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <label className="flex flex-col gap-1 text-sm sm:col-span-2">
                     <span className="font-semibold">Namn *</span>
                     <input className="ds-input" required value={form.name} maxLength={200}
@@ -696,7 +696,7 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
                     Beräknat åtgärdsår: {Number(form.installationYear) + Number(form.lifespanYears)}
                   </p>
                 )}
-                <div className="flex justify-end gap-2 pt-1">
+                <div className="flex flex-wrap justify-end gap-2 pt-1">
                   <button type="button" className="ds-btn-secondary px-3 py-2 text-sm" onClick={() => setForm(null)}>Avbryt</button>
                   <button type="submit" className="ds-btn-primary px-3 py-2 text-sm" disabled={saving}>
                     {saving ? 'Sparar…' : 'Spara komponent'}
@@ -709,15 +709,15 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
       )}
 
       {replaceTarget && (
-        <div className="ds-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="component-replace-title"
+        <div className="ds-modal-backdrop max-w-[100vw] h-[100dvh]" role="dialog" aria-modal="true" aria-labelledby="component-replace-title"
           onMouseDown={(e) => { if (e.target === e.currentTarget) setReplaceTarget(null); }}>
           <DetailDialogPanel>
-            <form onSubmit={saveReplace}>
-              <div className="ds-detail-dialog-header p-4 flex items-center justify-between gap-3">
-                <h3 id="component-replace-title" className="font-bold">
+            <form className="contents" onSubmit={saveReplace}>
+              <div className="ds-detail-dialog-header p-4 flex items-start justify-between gap-3">
+                <h3 id="component-replace-title" className="font-bold min-w-0 [overflow-wrap:anywhere]">
                   Utbytt/renoverad: {replaceTarget.name}
                 </h3>
-                <button type="button" className="ds-icon-btn ds-btn-secondary" aria-label="Stäng" onClick={() => setReplaceTarget(null)}>
+                <button type="button" className="ds-icon-btn ds-btn-secondary shrink-0" aria-label="Stäng" onClick={() => setReplaceTarget(null)}>
                   <X className="h-4 w-4" />
                 </button>
               </div>
@@ -731,7 +731,7 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
                   Installationsåret uppdateras, åtgärden sparas i komponentens historik och
                   underhållsplanen räknas om. Skicket sätts till 5 (mycket gott).
                 </p>
-                <div className="grid gap-3 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <label className="flex flex-col gap-0.5 text-xs min-w-0">
                     <span className="font-semibold">År för utbyte/renovering *</span>
                     <input className="ds-input" required inputMode="numeric" value={replaceYear}
@@ -754,7 +754,7 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
                       placeholder="T.ex. Omlagt av entreprenör" />
                   </label>
                 </div>
-                <div className="flex justify-end gap-2 pt-1">
+                <div className="flex flex-wrap justify-end gap-2 pt-1">
                   <button type="button" className="ds-btn-secondary px-3 py-2 text-sm" onClick={() => setReplaceTarget(null)}>Avbryt</button>
                   <button type="submit" className="ds-btn-primary px-3 py-2 text-sm" disabled={saving}>
                     {saving ? 'Sparar…' : 'Markera utbytt/renoverad'}
