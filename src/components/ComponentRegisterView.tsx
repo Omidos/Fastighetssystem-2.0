@@ -129,9 +129,10 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
     () => properties.filter((p) => !p.archived),
     [properties]
   );
+  const propertyNames = useMemo(() => new Map(properties.map(p => [p.id, p.name])), [properties]);
   const propertyName = useCallback(
-    (id: string) => properties.find((p) => p.id === id)?.name || 'Okänd fastighet',
-    [properties]
+    (id: string) => propertyNames.get(id) || 'Okänd fastighet',
+    [propertyNames]
   );
 
   const reload = useCallback(async () => {
@@ -154,7 +155,7 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const rows = components.filter((c) => {
+    const sorted = components.filter((c) => {
       if (propertyFilter !== 'all' && c.propertyId !== propertyFilter) return false;
       if (kindFilter !== 'all' && c.kind !== kindFilter) return false;
       if (statusFilter !== 'all' && componentDueStatus(c, currentYear) !== statusFilter) return false;
@@ -164,7 +165,6 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
         .toLowerCase()
         .includes(q);
     });
-    const sorted = [...rows];
     switch (sortKey) {
       case 'name':
         sorted.sort((a, b) => a.name.localeCompare(b.name, 'sv'));

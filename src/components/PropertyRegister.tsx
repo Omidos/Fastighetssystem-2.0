@@ -1,3 +1,4 @@
+import { indexPropertyStats } from '../utils/propertyStats.ts';
 import { PropertyEditConflict, type VersionedPropertyUpdate } from '../utils/propertyEditConflict';
 import { LinkedReminderButton } from './LinkedReminderButton.tsx';
 import { DetailDialogPanel } from './DetailDialogPanel.tsx';
@@ -1085,28 +1086,10 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
     [properties, selectedPropertyId]
   );
 
-  const propStatsByPropId = useMemo(() => {
-    const map = new Map<
-      string,
-      {
-        projectCount: number;
-        inst: Installation[];
-      }
-    >();
-    properties.forEach((p) => {
-      const projectCount = projects.filter(
-        (pr) => pr.propertyId === p.id && !pr.archived
-      ).length;
-      const inst = installations.filter(
-        (i) => i.propertyId === p.id && i.status !== 'Utbytt' && i.status !== 'Avvecklad'
-      );
-      map.set(p.id, {
-        projectCount,
-        inst,
-      });
-    });
-    return map;
-  }, [properties, projects, installations]);
+  const propStatsByPropId = useMemo(
+    () => indexPropertyStats(properties, projects, installations),
+    [properties, projects, installations]
+  );
 
   const [inlinePropId, setInlinePropId] = useState<string | null>(null);
   const [inlinePropSaving, setInlinePropSaving] = useState(false);

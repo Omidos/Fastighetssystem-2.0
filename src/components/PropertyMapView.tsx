@@ -81,6 +81,26 @@ export const PropertyMapView: React.FC<PropertyMapViewProps> = ({
   const placingRef = useRef<string | null>(null);
   placingRef.current = placingPropertyId;
 
+  const openWoCountByProp = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const w of workorders) {
+      if (w.status !== 'Klart' && w.status !== 'Stängd' && w.propertyId) {
+        map.set(w.propertyId, (map.get(w.propertyId) || 0) + 1);
+      }
+    }
+    return map;
+  }, [workorders]);
+
+  const activeProjectsByProp = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const pr of projects) {
+      if (pr.status !== 'Avslutat' && pr.propertyId) {
+        map.set(pr.propertyId, (map.get(pr.propertyId) || 0) + 1);
+      }
+    }
+    return map;
+  }, [projects]);
+
   const filteredProperties = useMemo(() => {
     const q = search.trim().toLowerCase();
     return properties.filter((p) => {
@@ -93,19 +113,17 @@ export const PropertyMapView: React.FC<PropertyMapViewProps> = ({
         return false;
       }
       if (mapFilter === 'arenden') {
-        return workorders.some(
-          (w) => w.propertyId === p.id && w.status !== 'Klart' && w.status !== 'Stängd'
-        );
+        return openWoCountByProp.has(p.id);
       }
       if (mapFilter === 'projekt') {
-        return projects.some((pr) => pr.propertyId === p.id && pr.status !== 'Avslutat');
+        return activeProjectsByProp.has(p.id);
       }
       if (mapFilter === 'utan-position') {
         return typeof p.lat !== 'number' || typeof p.lng !== 'number';
       }
       return true;
     });
-  }, [properties, search, mapFilter, workorders, projects]);
+  }, [properties, search, mapFilter, openWoCountByProp, activeProjectsByProp]);
 
   const placedProperties = useMemo(
     () =>
@@ -127,26 +145,6 @@ export const PropertyMapView: React.FC<PropertyMapViewProps> = ({
     () => properties.find((p) => p.id === selectedPropertyId) || null,
     [properties, selectedPropertyId]
   );
-
-  const openWoCountByProp = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const w of workorders) {
-      if (w.status !== 'Klart' && w.status !== 'Stängd' && w.propertyId) {
-        map.set(w.propertyId, (map.get(w.propertyId) || 0) + 1);
-      }
-    }
-    return map;
-  }, [workorders]);
-
-  const activeProjectsByProp = useMemo(() => {
-    const map = new Map<string, number>();
-    for (const pr of projects) {
-      if (pr.status !== 'Avslutat' && pr.propertyId) {
-        map.set(pr.propertyId, (map.get(pr.propertyId) || 0) + 1);
-      }
-    }
-    return map;
-  }, [projects]);
 
   const onUpdatePropertyCoordsRef = useRef(onUpdatePropertyCoords);
   onUpdatePropertyCoordsRef.current = onUpdatePropertyCoords;

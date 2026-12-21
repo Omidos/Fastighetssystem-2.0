@@ -64,7 +64,7 @@ export default defineConfig(() => {
             if (id.includes('motion') || id.includes('framer-motion')) return 'vendor-motion';
             if (id.includes('qrcode')) return 'vendor-qr';
             if (id.includes('react-dom') || id.includes('/react/')) return 'vendor-react';
-            return 'vendor';
+            return undefined;
           },
         },
       },

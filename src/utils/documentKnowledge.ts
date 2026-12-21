@@ -11,11 +11,33 @@ export const documentParent = (p: string) => p.replace(/\\/g, '/').split('/').sl
 export function inferApprovedFolderRule(path: string, links: ApprovedDocumentLink[]) {
   const dir = documentParent(path);
   const family = links.filter(r => documentParent(r.relativePath) === dir && r.relativePath !== path);
-  if (!dir || family.length < 1) return null;
+  return dir ? folderRule(family) : null;
+}
+
+// Only for new paths. Existing links must never be treated as evidence for themselves.
+export function indexNewFileRules(links: Iterable<ApprovedDocumentLink>) {
+  const folders = new Map<string, ApprovedDocumentLink[]>();
+  for (const link of links) {
+    const dir = documentParent(link.relativePath);
+    if (!dir) continue;
+    const family = folders.get(dir);
+    if (family) family.push(link);
+    else folders.set(dir, [link]);
+  }
+  const rules = new Map<string, NonNullable<ReturnType<typeof folderRule>>>();
+  for (const [dir, family] of folders) {
+    const rule = folderRule(family);
+    if (rule) rules.set(dir, rule);
+  }
+  return rules;
+}
+
+function folderRule(family: ApprovedDocumentLink[]) {
+  if (!family.length) return null;
   const propertyIds = new Set(family.map(r => r.entityId));
   const categories = new Set(family.map(r => r.folder));
   if (propertyIds.size !== 1) return null;
-  return {propertyId: family[0].entityId, category: family.length >= 2 && categories.size === 1 ? family[0].folder as DocumentCategory : undefined, evidence: family.map(r => r.fileName).slice(0,5), count: family.length};
+  return {propertyId: family[0].entityId, category: family.length >= 2 && categories.size === 1 ? family[0].folder as DocumentCategory : undefined, evidence: family.slice(0, 5).map(r => r.fileName), count: family.length};
 }
 
 export interface DocumentMetadataProposal {

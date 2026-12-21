@@ -84,25 +84,20 @@ import {
   isViewEnabled,
 } from './components/Navbar.tsx';
 import { DashboardOverview } from './components/DashboardOverview.tsx';
-import { WorkorderManager, WorkorderSubTab } from './components/WorkorderManager.tsx';
-import { ProjectList } from './components/ProjectList.tsx';
-import { ProjectDetail } from './components/ProjectDetail.tsx';
-import { PropertyRegister } from './components/PropertyRegister.tsx';
-import { EconomyDashboard } from './components/EconomyDashboard.tsx';
+import type { WorkorderSubTab } from './components/WorkorderManager.tsx';
 import { CustomerPortal } from './components/CustomerPortal.tsx';
 import { SupplierReportPortal } from './components/SupplierReportPortal.tsx';
 import { KeyReceiptPortal } from './components/KeyReceiptPortal.tsx';
 import { ProfileModal } from './components/ProfileModal.tsx';
 import { GuidedTour } from './components/GuidedTour.tsx';
 import { TOUR_CHAPTERS } from './utils/guidedTour.ts';
-import { ModuleManager } from './components/ModuleManager.tsx';
 import { CreateProjectModal } from './components/CreateProjectModal.tsx';
 import { ProjectTemplateManager } from './components/ProjectTemplateManager.tsx';
 import { TeamsNotifyModal } from './components/TeamsNotifyModal.tsx';
 import { GlobalSearchModal } from './components/GlobalSearchModal.tsx';
-import { PassageAlarmInventoryView } from './components/PassageAlarmInventoryView.tsx';
-import { ComponentRegisterView } from './components/ComponentRegisterView.tsx';
-import { PrivacyScrubberView } from './components/PrivacyScrubberView.tsx';
+
+
+
 import { usePdfBatch } from './utils/usePdfBatch.ts';
 import { approvedEmailsForOwner } from './utils/publicRoleContacts.ts';
 import { DbConnectionGuardModal } from './components/DbConnectionGuardModal.tsx';
@@ -133,6 +128,15 @@ import { PurgeAccess } from './components/PurgeAccess.tsx';
 import { AlertTriangle, Loader2, Lock, RefreshCw, X } from 'lucide-react';
 import { evaluateMaintenance } from './utils/maintenance.ts';
 
+const WorkorderManager = lazy(() => import('./components/WorkorderManager.tsx').then(module => ({ default: module.WorkorderManager })));
+const ProjectList = lazy(() => import('./components/ProjectList.tsx').then(module => ({ default: module.ProjectList })));
+const ProjectDetail = lazy(() => import('./components/ProjectDetail.tsx').then(module => ({ default: module.ProjectDetail })));
+const PropertyRegister = lazy(() => import('./components/PropertyRegister.tsx').then(module => ({ default: module.PropertyRegister })));
+const EconomyDashboard = lazy(() => import('./components/EconomyDashboard.tsx').then(module => ({ default: module.EconomyDashboard })));
+const PassageAlarmInventoryView = lazy(() => import('./components/PassageAlarmInventoryView.tsx').then(module => ({ default: module.PassageAlarmInventoryView })));
+const ComponentRegisterView = lazy(() => import('./components/ComponentRegisterView.tsx').then(module => ({ default: module.ComponentRegisterView })));
+const PrivacyScrubberView = lazy(() => import('./components/PrivacyScrubberView.tsx').then(module => ({ default: module.PrivacyScrubberView })));
+const ModuleManager = lazy(() => import('./components/ModuleManager.tsx').then(module => ({ default: module.ModuleManager })));
 const LbpView = lazy(() => import('./components/views/LbpView.tsx').then(module => ({ default: module.LbpView })));
 const ReuseView = lazy(() => import('./components/ReuseView.tsx').then(module => ({ default: module.ReuseView })));
 const GuidesView = lazy(() => import('./components/GuidesView.tsx').then(module => ({ default: module.GuidesView })));

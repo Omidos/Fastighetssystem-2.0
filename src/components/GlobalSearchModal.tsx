@@ -145,6 +145,8 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     };
   }, [isOpen]);
 
+  const propById = useMemo(() => new Map(isOpen ? properties.map(p => [p.id, p] as const) : []), [isOpen, properties]);
+  const projectIds = useMemo(() => new Set(isOpen ? projects.map(p => p.id) : []), [isOpen, projects]);
   const hits = useMemo<SearchHit[]>(() => {
     if (!isOpen) return [];
     const q = foldSearch(query.slice(0, 120));
@@ -162,7 +164,6 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         .filter(Boolean)
         .join(' · ');
 
-    const propById = new Map(properties.map((p) => [p.id, p]));
     const ranked = <T,>(items: T[], scoreItem: (row: T) => number, limit: number) => items
       .map((item) => ({ item, score: scoreItem(item) }))
       .filter(({ score }) => score > 0)
@@ -238,7 +239,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
         .forEach(({item:o,score})=>result.push({score,id:'occ-'+o.id,group:'Verksamheter',title:o.name,subtitle:joinMeta(propById.get(o.propertyId)?.name,propById.get(o.propertyId)?.address,o.kstl),icon:<Building2 className="w-4 h-4 text-blue-600"/>,onSelect:()=>{onSelectProperty(o.propertyId);onClose();}}));
       ranked(propDocs.filter((d) => !d.archived && propById.has(d.propertyId)), (d) => searchScore(q, [d.title, d.kind, propById.get(d.propertyId)?.name], [], [d.note, d.extractedText].filter(Boolean).join(" ")), 5)
         .forEach(({ item: d, score }) => {
-          const prop = properties.find((p) => p.id === d.propertyId);
+          const prop = propById.get(d.propertyId);
           result.push({
             score,
             id: `doc-${d.id}`,
@@ -256,7 +257,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
 
     if (q) {
       if (prjOn) {
-        ranked(tasks.filter((t) => projects.some((p) => p.id === t.projectId)), (t) => searchScore(q, [t.title, t.assignedTo]), 3)
+        ranked(tasks.filter((t) => projectIds.has(t.projectId)), (t) => searchScore(q, [t.title, t.assignedTo]), 3)
         .forEach(({ item: t, score }) =>
             result.push({
               score,
@@ -313,6 +314,8 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
     return result.sort((a, b) => b.score - a.score);
   }, [
     isOpen,
+    propById,
+    projectIds,
     query,
     activeUser,
     moduleConfig,

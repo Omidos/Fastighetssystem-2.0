@@ -1,4 +1,3 @@
-import { LocalCoordinator } from './LocalCoordinator.tsx';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -52,6 +51,10 @@ import type { ModuleKey } from '../types/index.ts';
 import { LanguageSwitcher } from './LanguageSwitcher.tsx';
 import { detectBrowserLanguage } from '../i18n/index.ts';
 import { FastigheterPilot } from './FastigheterPilot.tsx';
+
+const LocalCoordinator = React.lazy(() =>
+  import('./LocalCoordinator.tsx').then(module => ({ default: module.LocalCoordinator }))
+);
 
 const STANDALONE_SESSION_KEY = 'omni_standalone_session';
 const STANDALONE_SESSION_TTL_MS = 24 * 60 * 60 * 1000;
@@ -582,7 +585,14 @@ export const LoginGate: React.FC<LoginGateProps> = ({
   };
 
   if (!loadingStatus && sqliteLocalCoordinator && !showPilotAdmin) {
-    return <LocalCoordinator ready={localCoordinatorReady} onAdmin={() => { setErrorMsg(null); setShowPilotAdmin(true); }} />;
+    return (
+      <React.Suspense fallback={<div role="status">Laddar lokaler…</div>}>
+        <LocalCoordinator
+          ready={localCoordinatorReady}
+          onAdmin={() => { setErrorMsg(null); setShowPilotAdmin(true); }}
+        />
+      </React.Suspense>
+    );
   }
   if (!loadingStatus && fastigheterPilot && !showPilotAdmin) {
     return <FastigheterPilot onAdmin={() => { setErrorMsg(null); setShowPilotAdmin(true); }} />;

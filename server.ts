@@ -58,7 +58,7 @@ import {
 } from './server/sqlite/attachmentRegistry.ts';
 import { LocalKnowledge, knowledgeDirectory, hashContent, importFileVersion, ignoredImportRule } from './server/sqlite/localKnowledge.ts';
 import { pickNativeFolder } from './server/sqlite/nativeFolderPicker.ts';
-import { inferApprovedFolderRule, proposeDocumentMetadata, proposeDocumentContext, documentParent } from './src/utils/documentKnowledge.ts';
+import { indexNewFileRules, proposeDocumentMetadata, proposeDocumentContext, documentParent } from './src/utils/documentKnowledge.ts';
 import { DOCUMENT_CATEGORIES, matchDocumentToPropertyAndCategory } from './src/utils/documentMatcher.ts';
 import {
   checkForSelfUpdate,
@@ -1941,6 +1941,13 @@ async function startServer() {
       const ignoredRules = sqliteMode ? (()=>{scanIndex=openKnowledge(req,res);return scanIndex?.ignoredImports()||[];})() : [];
       if (sqliteMode && !scanIndex) return;
       const previousLinks = new Map(listAttachmentRecords().filter(r => r.linkMode === 'linked' && r.entityType === 'property').map(r => [r.relativePath, r]));
+      const folderRules = indexNewFileRules(previousLinks.values());
+      const propertyById = new Map(properties.map(p => [p.id, p]));
+      const attachmentByFile = new Map<string, typeof scannedAttachments[number]>();
+      for (const attachment of scannedAttachments) {
+        const id = attachment.registryFileId;
+        if (id && !attachmentByFile.has(id)) attachmentByFile.set(id, attachment);
+      }
       const matchedFiles = scanResult.files.map((file) => {
         const ruleIgnored=ignoredImportRule(file.relativePath,ignoredRules);
         const cached=(scanIndex as LocalKnowledge|null)?.importCache(file.relativePath,importFileVersion(file));
@@ -1952,7 +1959,7 @@ async function startServer() {
           properties,
         });
         const approved = previousLinks.get(file.relativePath);
-        const property = approved && properties.find(p => p.id === approved.entityId);
+        const property = approved && propertyById.get(approved.entityId);
         if (approved && property) {
           const suggestedId=match.propertyId;
           const conflict=Boolean(suggestedId && suggestedId!==property.id);
@@ -1968,8 +1975,8 @@ async function startServer() {
           }
         }
         if (!approved && match.classification !== 'exact') {
-          const rule = inferApprovedFolderRule(file.relativePath, [...previousLinks.values()]);
-          const learnedProperty = rule && properties.find(p => p.id === rule.propertyId);
+          const rule = folderRules.get(documentParent(file.relativePath));
+          const learnedProperty = rule && propertyById.get(rule.propertyId);
           if (rule && learnedProperty && (!match.propertyId || match.propertyId === rule.propertyId)) {
             match.propertyId = learnedProperty.id;
             match.propertyName = learnedProperty.name;
@@ -1979,7 +1986,7 @@ async function startServer() {
             match.classification = 'review';
           }
         }
-        const attached=file.existingFileId ? scannedAttachments.find(a=>a.registryFileId===file.existingFileId) : undefined;
+        const attached=file.existingFileId ? attachmentByFile.get(file.existingFileId) : undefined;
         const context=proposeDocumentContext({...file,extractedText:cached?.text,propertyId:match.propertyId,projects:availableProjects});
         return { ...file, match, ignored: Boolean(ruleIgnored), ignoredFolder: Boolean(ruleIgnored?.folder), cached: Boolean(cached),
           projectId: attached?.projectId || context.projectId, projectReason: context.projectReason, technicalArea: attached?.technicalArea || context.technicalArea };
