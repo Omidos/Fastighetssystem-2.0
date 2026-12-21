@@ -1500,6 +1500,210 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
             </div>
           )}
 
+          {/* Stamdata & Utförande — längst upp, det man ser direkt när ärendet öppnas */}
+          <div
+            className="p-4 sm:p-5 space-y-3.5"
+            style={{
+              backgroundColor: 'var(--ds-surface)',
+              border: '1px solid var(--ds-border)',
+              borderRadius: 'var(--ds-radius)',
+              boxShadow: 'var(--ds-shadow)',
+            }}
+          >
+            <h2
+              className="text-xs font-semibold uppercase tracking-wider"
+              style={{ color: 'var(--ds-muted)' }}
+            >
+              Stamdata &amp; Utförande
+            </h2>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+
+              <div>
+                <label
+                  className="block text-[11px] font-medium mb-1"
+                  style={{ color: 'var(--ds-muted)' }}
+                >
+                  Prioritet (intern)
+                </label>
+                <select
+                  disabled={!canEdit}
+                  value={selectedWo.priority}
+                  onChange={(e) =>
+                    onUpdateWorkOrder(selectedWo.id, {
+                      priority: Number(e.target.value) as 1 | 2 | 3,
+                    })
+                  }
+                  className="w-full px-2.5 py-1.5 text-xs font-medium rounded-lg cursor-pointer disabled:opacity-60"
+                  style={{
+                    backgroundColor: 'var(--ds-surface)',
+                    color: 'var(--ds-ink)',
+                    border: '1px solid var(--ds-border)',
+                  }}
+                >
+                  <option value={1}>Prio 1 · Akut</option>
+                  <option value={2}>Prio 2 · Normal</option>
+                  <option value={3}>Prio 3 · Låg</option>
+                </select>
+              </div>
+
+              <div>
+                <label
+                  className="block text-[11px] font-medium mb-1"
+                  style={{ color: 'var(--ds-muted)' }}
+                >
+                  Ansvarig
+                </label>
+                <PersonPicker
+                  compact
+                  users={users}
+                  workorders={workorders}
+                  disabled={!canEdit}
+                  value={selectedWo.assignedTo}
+                  onChange={(name) =>
+                    onUpdateWorkOrder(selectedWo.id, { assignedTo: name })
+                  }
+                  ariaLabel="Välj ansvarig"
+                />
+              </div>
+
+              <div>
+                <label
+                  className="block text-[11px] font-medium mb-1"
+                  style={{ color: 'var(--ds-muted)' }}
+                >
+                  Förfallodatum
+                </label>
+                <input
+                  type="date"
+                  disabled={!canEdit}
+                  value={selectedWo.dueDate || ''}
+                  onChange={(e) =>
+                    onUpdateWorkOrder(selectedWo.id, { dueDate: e.target.value })
+                  }
+                  className="w-full px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg disabled:opacity-60"
+                  style={{
+                    backgroundColor: 'var(--ds-surface)',
+                    color: 'var(--ds-ink)',
+                    border: '1px solid var(--ds-border)',
+                  }}
+                />
+              </div>
+
+              <div>
+                <label
+                  className="block text-[11px] font-medium mb-1"
+                  style={{ color: 'var(--ds-muted)' }}
+                >
+                  Kostnad (kr)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  disabled={!canEdit}
+                  value={selectedWo.costSek}
+                  onChange={(e) =>
+                    onUpdateWorkOrder(selectedWo.id, {
+                      costSek: Number(e.target.value) || 0,
+                      orderedBy:
+                        selectedWo.orderedBy ||
+                        activeUserName ||
+                        selectedWo.assignedTo,
+                    })
+                  }
+                  className="w-full px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg disabled:opacity-60"
+                  style={{
+                    backgroundColor: 'var(--ds-surface)',
+                    color: 'var(--ds-ink)',
+                    border: '1px solid var(--ds-border)',
+                  }}
+                />
+              </div>
+
+              <div>
+                <label
+                  className="block text-[11px] font-medium mb-1"
+                  style={{ color: 'var(--ds-muted)' }}
+                >
+                  Beställare
+                </label>
+                <input
+                  type="text"
+                  disabled={!canEdit}
+                  value={selectedWo.orderedBy ?? ''}
+                  placeholder={selectedWo.assignedTo || 'Vem som beställde'}
+                  onChange={(e) =>
+                    onUpdateWorkOrder(selectedWo.id, { orderedBy: e.target.value })
+                  }
+                  className="w-full px-2.5 py-1.5 text-xs rounded-lg disabled:opacity-60"
+                  style={{
+                    backgroundColor: 'var(--ds-surface)',
+                    color: 'var(--ds-ink)',
+                    border: '1px solid var(--ds-border)',
+                  }}
+                />
+              </div>
+
+              {onSetLinkedReminder && !selectedWo.archived && <div>
+                <p className="block text-[11px] font-medium mb-1" style={{color:'var(--ds-muted)'}}>Personlig påminnelse</p>
+                <LinkedReminderButton when={linkedReminderOf?.(selectedWo.id)} onClick={()=>onSetLinkedReminder(selectedWo)}/>
+              </div>}
+
+              <div>
+                <label
+                  className="block text-[11px] font-medium mb-1"
+                  style={{ color: 'var(--ds-muted)' }}
+                >
+                  Våning / Rum
+                </label>
+                <input
+                  type="text"
+                  disabled={!canEdit}
+                  value={selectedWo.floor || ''}
+                  placeholder="T.ex. Plan 2"
+                  onChange={(e) =>
+                    onUpdateWorkOrder(selectedWo.id, { floor: e.target.value })
+                  }
+                  className="w-full px-2.5 py-1.5 text-xs rounded-lg disabled:opacity-60"
+                  style={{
+                    backgroundColor: 'var(--ds-surface)',
+                    color: 'var(--ds-ink)',
+                    border: '1px solid var(--ds-border)',
+                  }}
+                />
+              </div>
+            </div>
+
+            <div>
+              <label
+                className="block text-[11px] font-medium mb-1"
+                style={{ color: 'var(--ds-muted)' }}
+              >
+                Inblandade
+              </label>
+              <input
+                type="text"
+                disabled={!canEdit}
+                value={(selectedWo.involved || []).join(', ')}
+                placeholder="Namn/roll (komma-separerat)..."
+                onChange={(e) =>
+                  onUpdateWorkOrder(selectedWo.id, {
+                    involved: e.target.value
+                      .split(',')
+                      .map((s) => s.trim())
+                      .filter(Boolean),
+                  })
+                }
+                className="w-full px-2.5 py-1.5 text-xs rounded-lg disabled:opacity-60"
+                style={{
+                  backgroundColor: 'var(--ds-surface)',
+                  color: 'var(--ds-ink)',
+                  border: '1px solid var(--ds-border)',
+                }}
+              />
+            </div>
+          </div>
+
           {/* Full-width Top Card: Case Identity + Felbeskrivning */}
           <div
             className="p-4 sm:p-5 space-y-2.5"
@@ -1692,7 +1896,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
 
           {/* 2-Column Workbench Grid */}
           <div className="grid grid-cols-1 xl:grid-cols-12 gap-4 items-start">
-            {/* LEFT COLUMN: Bilder & dokument → Stamdata */}
+            {/* LEFT COLUMN: Bilder & dokument → första linjen → Fastighetshjälpen */}
             <div className="xl:col-span-5 space-y-4">
               <EntityFilesPanel
                 scope="workorder"
@@ -1772,209 +1976,6 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                 }}
               />
 
-              {/* Stamdata & Metadata Form Card */}
-              <div
-                className="p-4 sm:p-5 space-y-3.5"
-                style={{
-                  backgroundColor: 'var(--ds-surface)',
-                  border: '1px solid var(--ds-border)',
-                  borderRadius: 'var(--ds-radius)',
-                  boxShadow: 'var(--ds-shadow)',
-                }}
-              >
-                <h2
-                  className="text-xs font-semibold uppercase tracking-wider"
-                  style={{ color: 'var(--ds-muted)' }}
-                >
-                  Stamdata &amp; Utförande
-                </h2>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-
-                  <div>
-                    <label
-                      className="block text-[11px] font-medium mb-1"
-                      style={{ color: 'var(--ds-muted)' }}
-                    >
-                      Prioritet (intern)
-                    </label>
-                    <select
-                      disabled={!canEdit}
-                      value={selectedWo.priority}
-                      onChange={(e) =>
-                        onUpdateWorkOrder(selectedWo.id, {
-                          priority: Number(e.target.value) as 1 | 2 | 3,
-                        })
-                      }
-                      className="w-full px-2.5 py-1.5 text-xs font-medium rounded-lg cursor-pointer disabled:opacity-60"
-                      style={{
-                        backgroundColor: 'var(--ds-surface)',
-                        color: 'var(--ds-ink)',
-                        border: '1px solid var(--ds-border)',
-                      }}
-                    >
-                      <option value={1}>Prio 1 · Akut</option>
-                      <option value={2}>Prio 2 · Normal</option>
-                      <option value={3}>Prio 3 · Låg</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label
-                      className="block text-[11px] font-medium mb-1"
-                      style={{ color: 'var(--ds-muted)' }}
-                    >
-                      Ansvarig
-                    </label>
-                    <PersonPicker
-                      compact
-                      users={users}
-                      workorders={workorders}
-                      disabled={!canEdit}
-                      value={selectedWo.assignedTo}
-                      onChange={(name) =>
-                        onUpdateWorkOrder(selectedWo.id, { assignedTo: name })
-                      }
-                      ariaLabel="Välj ansvarig"
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      className="block text-[11px] font-medium mb-1"
-                      style={{ color: 'var(--ds-muted)' }}
-                    >
-                      Förfallodatum
-                    </label>
-                    <input
-                      type="date"
-                      disabled={!canEdit}
-                      value={selectedWo.dueDate || ''}
-                      onChange={(e) =>
-                        onUpdateWorkOrder(selectedWo.id, { dueDate: e.target.value })
-                      }
-                      className="w-full px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg disabled:opacity-60"
-                      style={{
-                        backgroundColor: 'var(--ds-surface)',
-                        color: 'var(--ds-ink)',
-                        border: '1px solid var(--ds-border)',
-                      }}
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      className="block text-[11px] font-medium mb-1"
-                      style={{ color: 'var(--ds-muted)' }}
-                    >
-                      Kostnad (kr)
-                    </label>
-                    <input
-                      type="number"
-                      min={0}
-                      disabled={!canEdit}
-                      value={selectedWo.costSek}
-                      onChange={(e) =>
-                        onUpdateWorkOrder(selectedWo.id, {
-                          costSek: Number(e.target.value) || 0,
-                          orderedBy:
-                            selectedWo.orderedBy ||
-                            activeUserName ||
-                            selectedWo.assignedTo,
-                        })
-                      }
-                      className="w-full px-2.5 py-1.5 text-xs font-mono tabular-nums rounded-lg disabled:opacity-60"
-                      style={{
-                        backgroundColor: 'var(--ds-surface)',
-                        color: 'var(--ds-ink)',
-                        border: '1px solid var(--ds-border)',
-                      }}
-                    />
-                  </div>
-
-                  <div>
-                    <label
-                      className="block text-[11px] font-medium mb-1"
-                      style={{ color: 'var(--ds-muted)' }}
-                    >
-                      Beställare
-                    </label>
-                    <input
-                      type="text"
-                      disabled={!canEdit}
-                      value={selectedWo.orderedBy ?? ''}
-                      placeholder={selectedWo.assignedTo || 'Vem som beställde'}
-                      onChange={(e) =>
-                        onUpdateWorkOrder(selectedWo.id, { orderedBy: e.target.value })
-                      }
-                      className="w-full px-2.5 py-1.5 text-xs rounded-lg disabled:opacity-60"
-                      style={{
-                        backgroundColor: 'var(--ds-surface)',
-                        color: 'var(--ds-ink)',
-                        border: '1px solid var(--ds-border)',
-                      }}
-                    />
-                  </div>
-
-                  {onSetLinkedReminder && !selectedWo.archived && <div>
-                    <p className="block text-[11px] font-medium mb-1" style={{color:'var(--ds-muted)'}}>Personlig påminnelse</p>
-                    <LinkedReminderButton when={linkedReminderOf?.(selectedWo.id)} onClick={()=>onSetLinkedReminder(selectedWo)}/>
-                  </div>}
-
-                  <div>
-                    <label
-                      className="block text-[11px] font-medium mb-1"
-                      style={{ color: 'var(--ds-muted)' }}
-                    >
-                      Våning / Rum
-                    </label>
-                    <input
-                      type="text"
-                      disabled={!canEdit}
-                      value={selectedWo.floor || ''}
-                      placeholder="T.ex. Plan 2"
-                      onChange={(e) =>
-                        onUpdateWorkOrder(selectedWo.id, { floor: e.target.value })
-                      }
-                      className="w-full px-2.5 py-1.5 text-xs rounded-lg disabled:opacity-60"
-                      style={{
-                        backgroundColor: 'var(--ds-surface)',
-                        color: 'var(--ds-ink)',
-                        border: '1px solid var(--ds-border)',
-                      }}
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label
-                    className="block text-[11px] font-medium mb-1"
-                    style={{ color: 'var(--ds-muted)' }}
-                  >
-                    Inblandade
-                  </label>
-                  <input
-                    type="text"
-                    disabled={!canEdit}
-                    value={(selectedWo.involved || []).join(', ')}
-                    placeholder="Namn/roll (komma-separerat)..."
-                    onChange={(e) =>
-                      onUpdateWorkOrder(selectedWo.id, {
-                        involved: e.target.value
-                          .split(',')
-                          .map((s) => s.trim())
-                          .filter(Boolean),
-                      })
-                    }
-                    className="w-full px-2.5 py-1.5 text-xs rounded-lg disabled:opacity-60"
-                    style={{
-                      backgroundColor: 'var(--ds-surface)',
-                      color: 'var(--ds-ink)',
-                      border: '1px solid var(--ds-border)',
-                    }}
-                  />
-                </div>
-              </div>
             </div>
 
             {/* RIGHT COLUMN: Checklista → Meddelanden → Leverantörsbeställningar */}
