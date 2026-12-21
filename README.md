@@ -1,6 +1,6 @@
 # Fastighetssystem
 
-[English](README.en.md) · [Release v2026.12.20.1](RELEASE.md) · Svenska är standardspråk — systemet känner av språket automatiskt (Sverige → svenska, alla andra → engelska tillsvidare) och varje användare kan byta själv.
+[English](README.en.md) · [Release v2026.12.21.1](RELEASE.md) · Svenska är standardspråk — systemet känner av språket automatiskt (Sverige → svenska, alla andra → engelska tillsvidare) och varje användare kan byta själv.
 
 ![Fastighetssystem – syntetisk översikt](docs/assets/fastighet-overview-synthetic.svg)
 

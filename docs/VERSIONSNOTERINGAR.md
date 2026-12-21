@@ -1,5 +1,9 @@
 # Versionsnoteringar
 
+## v2026.12.21.1
+
+Separata demobyggen, rensning av äldre byggfiler och synkroniserade versionsnummer.
+
 ## v2026.12.20
 
 Release med första-gången-guide (Admin, förvaltning/stad, moduler per roll,

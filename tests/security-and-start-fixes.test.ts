@@ -49,7 +49,13 @@ describe('säkerhets- och startfixar', () => {
     expect(pkg.scripts['build:demo']).toContain('--demo');
     expect(read('scripts/build-standalone.mjs')).toContain('__FASTIGHET_DEMO__');
     expect(read('src/components/LoginGate.tsx')).toContain('startDemoApiSession');
-    expect(read('.github/workflows/demo-pages.yml')).toContain('deploy-pages');
+    expect(pkg.scripts['build:demo:pages']).toContain('scripts/build-demo-pages.mjs');
+    const pages = read('scripts/build-demo-pages.mjs');
+    expect(pages).toContain('window.__FASTIGHET_DEMO__=true');
+    expect(pages).toContain("path.join(root, 'dist-demo-pages')");
+    expect(pages).not.toContain("path.join(root, 'docs')");
+    expect(read('vite.demo-pages.config.ts')).toContain("outDir: 'dist-demo-pages'");
+    expect(read('vite.config.ts')).toContain('__FASTIGHET_DEMO_BUILD__: false');
   });
 
   it('den enda Windows-startfilen har CRLF, UTF-8-kodsida och svenska meddelanden', () => {

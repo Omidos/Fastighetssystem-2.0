@@ -1,4 +1,6 @@
-# Release v2026.12.20.1 (English summary)
+# Release v2026.12.21.1 (English summary)
+
+Maintenance release. Demo builds now use a separate output directory. No changes to the database format or user interface.
 
 Swedish primary release notes: [../../RELEASE.md](../../RELEASE.md).
 
