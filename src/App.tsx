@@ -84,6 +84,7 @@ import {
   isViewEnabled,
 } from './components/Navbar.tsx';
 import { DashboardOverview } from './components/DashboardOverview.tsx';
+import { isDemoRuntime } from './utils/standaloneMode.ts';
 import type { WorkorderSubTab } from './components/WorkorderManager.tsx';
 import { CustomerPortal } from './components/CustomerPortal.tsx';
 import { SupplierReportPortal } from './components/SupplierReportPortal.tsx';
@@ -297,7 +298,7 @@ export default function App() {
 
   const [currentView, setCurrentView] = useState<AppView>(initialNav.currentView || 'dashboard');
   const [workorderSubTab, setWorkorderSubTab] = useState<WorkorderSubTab>(
-    initialNav.workorderSubTab || 'assignments'
+    initialNav.workorderSubTab || (isDemoRuntime() ? 'list' : 'assignments')
   );
   const [lokalSection, setLokalSection] = useState<LokalSection>(initialNav.lokalSection || 'list');
   const [economySection, setEconomySection] = useState<EconomySubTab>(
@@ -1374,7 +1375,7 @@ export default function App() {
         setCurrentView('workorders');
         break;
       case 'workorders':
-        setWorkorderSubTab('assignments');
+        setWorkorderSubTab(isDemoRuntime() ? 'list' : 'assignments');
         setCurrentView('workorders');
         break;
       default:

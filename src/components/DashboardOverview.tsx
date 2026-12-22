@@ -1,3 +1,4 @@
+import { isDemoRuntime } from '../utils/standaloneMode.ts';
 import type { LinkedReminderRef } from '../utils/reminderTodoSync.ts';
 import React, { useMemo, useRef, useState } from 'react';
 import {
@@ -107,8 +108,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   onDeleteNews,
   ramImportNode,
 }) => {
-  const [woScope, setWoScope] = useState<'mine' | 'all'>('mine');
-  const [projScope, setProjScope] = useState<'mine' | 'all'>('mine');
+  const [woScope, setWoScope] = useState<'mine' | 'all'>(() => isDemoRuntime() ? 'all' : 'mine');
+  const [projScope, setProjScope] = useState<'mine' | 'all'>(() => isDemoRuntime() ? 'all' : 'mine');
 
   const propById = useMemo(() => {
     const map = new Map<string, Property>();

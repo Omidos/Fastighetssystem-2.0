@@ -1134,9 +1134,17 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
         return (
           <div className="min-w-0 max-w-md space-y-0.5">
             <div className="flex items-center gap-1.5 min-w-0">
-              <p className="text-xs sm:text-sm font-bold text-slate-900 group-hover:text-teal-800 line-clamp-1">
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  clearHoverPreview();
+                  setSelectedId(w.id);
+                }}
+                className="min-w-0 text-left text-xs sm:text-sm font-bold text-slate-900 group-hover:text-teal-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 line-clamp-1 cursor-pointer"
+              >
                 {w.title}
-              </p>
+              </button>
               {lock.locked && lock.lockedBy && (
                 <span
                   className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold border shrink-0 whitespace-nowrap"
@@ -1181,6 +1189,32 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
           </div>
         );
       },
+    });
+    cols.push({
+      key: 'status',
+      label: 'Status',
+      sortValue: (w) => w.status,
+      tdClassName: 'whitespace-nowrap',
+      render: (w) => (
+        <span
+          className={`text-[11px] font-medium px-2 py-0.5 rounded border ${getWorkOrderStatusStyle(
+            w.status
+          )}`}
+        >
+          {w.status}
+        </span>
+      ),
+    });
+    cols.push({
+      key: 'priority',
+      label: 'Prio',
+      sortValue: (w) => w.priority,
+      tdClassName: 'whitespace-nowrap',
+      render: (w) => (
+        <span className={w.priority === 1 ? 'font-semibold text-rose-700' : 'text-slate-600'}>
+          P{w.priority}
+        </span>
+      ),
     });
     cols.push({
       key: 'property',
@@ -1254,32 +1288,6 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
       });
     }
     cols.push({
-      key: 'priority',
-      label: 'Prio',
-      sortValue: (w) => w.priority,
-      tdClassName: 'whitespace-nowrap',
-      render: (w) => (
-        <span className={w.priority === 1 ? 'font-semibold text-rose-700' : 'text-slate-600'}>
-          P{w.priority}
-        </span>
-      ),
-    });
-    cols.push({
-      key: 'status',
-      label: 'Status',
-      sortValue: (w) => w.status,
-      tdClassName: 'whitespace-nowrap',
-      render: (w) => (
-        <span
-          className={`text-[11px] font-medium px-2 py-0.5 rounded border ${getWorkOrderStatusStyle(
-            w.status
-          )}`}
-        >
-          {w.status}
-        </span>
-      ),
-    });
-    cols.push({
       key: '_chevron',
       label: '',
       sortable: false,
@@ -1314,7 +1322,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
             <DetailDialogPanel
               key={selectedWo.id}
               helpTitle="Ärende"
-              helpText="Stamdata & Utförande ligger längst upp — prioritet, ansvarig och förfallodatum direkt. Fastighetshjälpen håller sig borta tills du tar fram honom här under ?."
+              helpText="Felbeskrivningen visas först. Prioritet, ansvarig och förfallodatum finns under Stamdata & Utförande. Fastighetshjälpen håller sig borta tills du tar fram honom här under ?."
               helpContent={(
               <FastighetshjalpenSuggestionPanel
                 workorder={selectedWo}
@@ -1520,7 +1528,197 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
             </div>
           )}
 
-          {/* Stamdata & Utförande — längst upp, det man ser direkt när ärendet öppnas */}
+          {/* Full-width Top Card: Case Identity + Felbeskrivning */}
+          <div
+            className="p-4 sm:p-5 space-y-2.5"
+            style={{
+              backgroundColor: 'var(--ds-surface)',
+              border: '1px solid var(--ds-border)',
+              borderRadius: 'var(--ds-radius)',
+              boxShadow: 'var(--ds-shadow)',
+            }}
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 min-w-0">
+                <span
+                  className="font-mono font-semibold tabular-nums"
+                  style={{ color: 'var(--ds-muted)' }}
+                >
+                  {selectedWo.caseNo}
+                </span>
+                <span className="font-semibold" style={{ color: 'var(--ds-accent)' }}>
+                  {propMap.get(selectedWo.propertyId)?.name || 'Okänd lokal'}
+                  {propMap.get(selectedWo.propertyId)?.facilityType
+                    ? ` · ${propMap.get(selectedWo.propertyId)?.facilityType}`
+                    : ''}
+                  {selectedWo.room ? ` · ${selectedWo.room}` : ''}
+                </span>
+                {propMap.get(selectedWo.propertyId)?.address && (
+                  <span style={{ color: 'var(--ds-muted)' }}>
+                    · {propMap.get(selectedWo.propertyId)?.address}
+                  </span>
+                )}
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {!editingHeader && (
+                  <span className="font-medium" style={{ color: 'var(--ds-muted)' }}>
+                    {selectedWo.faultCategory || selectedWo.type}
+                  </span>
+                )}
+                {canEdit && !editingHeader && (
+                  <button
+                    type="button"
+                    onClick={() => startEditHeader(selectedWo)}
+                    aria-label="Ändra rubrik och kategori"
+                    title="Ändra rubrik och kategori"
+                    data-tooltip="Ändra"
+                    className="ds-icon-btn ds-btn-secondary cursor-pointer"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+
+            {editError && <p role="alert" className="text-xs text-[var(--ds-danger)]">{editError}</p>}
+            {editingHeader ? (
+              <form
+                onSubmit={(e) => void handleSaveHeader(e)}
+                className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-0.5"
+              >
+                <input
+                  type="text"
+                  value={titleDraft}
+                  onChange={(e) => setTitleDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') setEditingHeader(false);
+                  }}
+                  aria-label="Rubrik"
+                  placeholder="Rubrik"
+                  autoFocus
+                  required
+                  className="ds-input flex-1 text-sm font-semibold"
+                />
+                <select
+                  value={categoryDraft}
+                  onChange={(e) => setCategoryDraft(e.target.value)}
+                  aria-label="Kategori"
+                  className="ds-input sm:w-52 text-xs font-medium cursor-pointer"
+                >
+                  {categoryDraft &&
+                    !FAULT_CATEGORIES.includes(categoryDraft as (typeof FAULT_CATEGORIES)[number]) && (
+                      <option value={categoryDraft}>{categoryDraft}</option>
+                    )}
+                  {FAULT_CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>
+                      {cat}
+                    </option>
+                  ))}
+                </select>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="submit"
+                    disabled={savingHeader || !titleDraft.trim()}
+                    aria-label="Spara"
+                    title="Spara"
+                    className="ds-icon-btn ds-btn-primary cursor-pointer disabled:opacity-60"
+                  >
+                    <Check className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    disabled={savingHeader}
+                    onClick={() => setEditingHeader(false)}
+                    aria-label="Avbryt"
+                    title="Avbryt"
+                    className="ds-icon-btn ds-btn-secondary cursor-pointer"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <h1
+                className="text-lg font-bold leading-snug"
+                style={{ color: 'var(--ds-ink)' }}
+              >
+                {selectedWo.title}
+              </h1>
+            )}
+
+            {selectedWo.mergedInto && (() => {
+              const targetWo = workorders.find((w) => w.id === selectedWo.mergedInto);
+              return (
+                <div
+                  className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs"
+                  style={{
+                    backgroundColor: 'var(--ds-accent-soft)',
+                    borderColor: 'var(--ds-border)',
+                  }}
+                >
+                  <span className="inline-flex items-center gap-1.5 font-medium">
+                    <Merge className="w-3.5 h-3.5 shrink-0" />
+                    <span>
+                      Sammanslaget in i{' '}
+                      <strong>{targetWo ? `${targetWo.caseNo} — ${targetWo.title}` : selectedWo.mergedInto}</strong>
+                    </span>
+                  </span>
+                  {targetWo && (
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(targetWo.id)}
+                      className="ds-btn-secondary text-xs cursor-pointer"
+                    >
+                      Öppna huvudärende
+                    </button>
+                  )}
+                </div>
+              );
+            })()}
+
+            <div
+              className="pt-2.5"
+              style={{ borderTop: '1px solid var(--ds-border-soft)' }}
+            >
+              <label
+                className="block text-[11px] font-semibold uppercase tracking-wider mb-1.5"
+                style={{ color: 'var(--ds-muted)' }}
+              >
+                Beskrivning av fel
+              </label>
+              <textarea
+                ref={descTextareaRef}
+                rows={1}
+                disabled={!canEdit}
+                value={descDraft}
+                onChange={(e) => setDescDraft(e.target.value)}
+                onFocus={() => {
+                  if (!descEditing.current) descVersion.current = selectedWo.updatedAt;
+                  descEditing.current = true;
+                  setEditError('');
+                }}
+                onBlur={() => {
+                  if (!canEdit) return;
+                  if (descDraft === (selectedWo.description || '')) {
+                    descEditing.current = false;
+                    return;
+                  }
+                  void onUpdateWorkOrder(selectedWo.id, { description: descDraft, expectedUpdatedAt: descVersion.current })
+                    .then(() => { descEditing.current = false; })
+                    .catch((error) => setEditError(error instanceof Error ? error.message : 'Beskrivningen kunde inte sparas.'));
+                }}
+                placeholder="Ingen felbeskrivning angiven."
+                className="w-full px-3 py-2.5 text-sm leading-relaxed rounded-lg overflow-hidden resize-none disabled:opacity-75 focus:outline-none"
+                style={{
+                  backgroundColor: 'var(--ds-surface-2)',
+                  color: 'var(--ds-ink)',
+                  border: '1px solid var(--ds-border-soft)',
+                }}
+              />
+            </div>
+          </div>
+
+          {/* Stamdata & Utförande */}
           <div
             className="p-4 sm:p-5 space-y-3.5"
             style={{
@@ -1719,196 +1917,6 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                   backgroundColor: 'var(--ds-surface)',
                   color: 'var(--ds-ink)',
                   border: '1px solid var(--ds-border)',
-                }}
-              />
-            </div>
-          </div>
-
-          {/* Full-width Top Card: Case Identity + Felbeskrivning */}
-          <div
-            className="p-4 sm:p-5 space-y-2.5"
-            style={{
-              backgroundColor: 'var(--ds-surface)',
-              border: '1px solid var(--ds-border)',
-              borderRadius: 'var(--ds-radius)',
-              boxShadow: 'var(--ds-shadow)',
-            }}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 min-w-0">
-                <span
-                  className="font-mono font-semibold tabular-nums"
-                  style={{ color: 'var(--ds-muted)' }}
-                >
-                  {selectedWo.caseNo}
-                </span>
-                <span className="font-semibold" style={{ color: 'var(--ds-accent)' }}>
-                  {propMap.get(selectedWo.propertyId)?.name || 'Okänd lokal'}
-                  {propMap.get(selectedWo.propertyId)?.facilityType
-                    ? ` · ${propMap.get(selectedWo.propertyId)?.facilityType}`
-                    : ''}
-                  {selectedWo.room ? ` · ${selectedWo.room}` : ''}
-                </span>
-                {propMap.get(selectedWo.propertyId)?.address && (
-                  <span style={{ color: 'var(--ds-muted)' }}>
-                    · {propMap.get(selectedWo.propertyId)?.address}
-                  </span>
-                )}
-              </div>
-              <div className="flex items-center gap-1.5 shrink-0">
-                {!editingHeader && (
-                  <span className="font-medium" style={{ color: 'var(--ds-muted)' }}>
-                    {selectedWo.faultCategory || selectedWo.type}
-                  </span>
-                )}
-                {canEdit && !editingHeader && (
-                  <button
-                    type="button"
-                    onClick={() => startEditHeader(selectedWo)}
-                    aria-label="Ändra rubrik och kategori"
-                    title="Ändra rubrik och kategori"
-                    data-tooltip="Ändra"
-                    className="ds-icon-btn ds-btn-secondary cursor-pointer"
-                  >
-                    <Pencil className="w-3.5 h-3.5" />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {editError && <p role="alert" className="text-xs text-[var(--ds-danger)]">{editError}</p>}
-            {editingHeader ? (
-              <form
-                onSubmit={(e) => void handleSaveHeader(e)}
-                className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-0.5"
-              >
-                <input
-                  type="text"
-                  value={titleDraft}
-                  onChange={(e) => setTitleDraft(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Escape') setEditingHeader(false);
-                  }}
-                  aria-label="Rubrik"
-                  placeholder="Rubrik"
-                  autoFocus
-                  required
-                  className="ds-input flex-1 text-sm font-semibold"
-                />
-                <select
-                  value={categoryDraft}
-                  onChange={(e) => setCategoryDraft(e.target.value)}
-                  aria-label="Kategori"
-                  className="ds-input sm:w-52 text-xs font-medium cursor-pointer"
-                >
-                  {categoryDraft &&
-                    !FAULT_CATEGORIES.includes(categoryDraft as (typeof FAULT_CATEGORIES)[number]) && (
-                      <option value={categoryDraft}>{categoryDraft}</option>
-                    )}
-                  {FAULT_CATEGORIES.map((cat) => (
-                    <option key={cat} value={cat}>
-                      {cat}
-                    </option>
-                  ))}
-                </select>
-                <div className="flex items-center gap-1.5 shrink-0">
-                  <button
-                    type="submit"
-                    disabled={savingHeader || !titleDraft.trim()}
-                    aria-label="Spara"
-                    title="Spara"
-                    className="ds-icon-btn ds-btn-primary cursor-pointer disabled:opacity-60"
-                  >
-                    <Check className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    disabled={savingHeader}
-                    onClick={() => setEditingHeader(false)}
-                    aria-label="Avbryt"
-                    title="Avbryt"
-                    className="ds-icon-btn ds-btn-secondary cursor-pointer"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-              </form>
-            ) : (
-              <h1
-                className="text-lg font-bold leading-snug"
-                style={{ color: 'var(--ds-ink)' }}
-              >
-                {selectedWo.title}
-              </h1>
-            )}
-
-            {selectedWo.mergedInto && (() => {
-              const targetWo = workorders.find((w) => w.id === selectedWo.mergedInto);
-              return (
-                <div
-                  className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-lg border text-xs"
-                  style={{
-                    backgroundColor: 'var(--ds-accent-soft)',
-                    borderColor: 'var(--ds-border)',
-                  }}
-                >
-                  <span className="inline-flex items-center gap-1.5 font-medium">
-                    <Merge className="w-3.5 h-3.5 shrink-0" />
-                    <span>
-                      Sammanslaget in i{' '}
-                      <strong>{targetWo ? `${targetWo.caseNo} — ${targetWo.title}` : selectedWo.mergedInto}</strong>
-                    </span>
-                  </span>
-                  {targetWo && (
-                    <button
-                      type="button"
-                      onClick={() => setSelectedId(targetWo.id)}
-                      className="ds-btn-secondary text-xs cursor-pointer"
-                    >
-                      Öppna huvudärende
-                    </button>
-                  )}
-                </div>
-              );
-            })()}
-
-            <div
-              className="pt-2.5"
-              style={{ borderTop: '1px solid var(--ds-border-soft)' }}
-            >
-              <label
-                className="block text-[11px] font-semibold uppercase tracking-wider mb-1.5"
-                style={{ color: 'var(--ds-muted)' }}
-              >
-                Beskrivning av fel
-              </label>
-              <textarea
-                ref={descTextareaRef}
-                rows={1}
-                disabled={!canEdit}
-                value={descDraft}
-                onChange={(e) => setDescDraft(e.target.value)}
-                onFocus={() => {
-                  if (!descEditing.current) descVersion.current = selectedWo.updatedAt;
-                  descEditing.current = true;
-                  setEditError('');
-                }}
-                onBlur={() => {
-                  if (!canEdit) return;
-                  if (descDraft === (selectedWo.description || '')) {
-                    descEditing.current = false;
-                    return;
-                  }
-                  void onUpdateWorkOrder(selectedWo.id, { description: descDraft, expectedUpdatedAt: descVersion.current })
-                    .then(() => { descEditing.current = false; })
-                    .catch((error) => setEditError(error instanceof Error ? error.message : 'Beskrivningen kunde inte sparas.'));
-                }}
-                placeholder="Ingen felbeskrivning angiven."
-                className="w-full px-3 py-2.5 text-sm leading-relaxed rounded-lg overflow-hidden resize-none disabled:opacity-75 focus:outline-none"
-                style={{
-                  backgroundColor: 'var(--ds-surface-2)',
-                  color: 'var(--ds-ink)',
-                  border: '1px solid var(--ds-border-soft)',
                 }}
               />
             </div>
@@ -2318,6 +2326,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
+                  aria-label="Sök ärenden"
                   placeholder="Sök ämnesrad, lokal, beskrivning, ärendenr..."
                   className="ds-input w-full text-sm"
                   style={{ paddingLeft: '2.25rem' }}
