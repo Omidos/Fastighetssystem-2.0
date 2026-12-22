@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { LayoutGrid, List } from 'lucide-react';
+import { LayoutGrid, List, Columns3 } from 'lucide-react';
 import { useUserPrefs } from '../utils/userPrefsContext.tsx';
 
 export type ListViewMode = 'list' | 'cards';
@@ -54,20 +54,22 @@ export function useViewMode(
 }
 
 interface ViewModeToggleProps {
-  mode: ListViewMode;
+  mode: ListViewMode | 'board';
+  onBoard?: () => void;
   onChange: (mode: ListViewMode) => void;
   className?: string;
 }
 
 export const ViewModeToggle: React.FC<ViewModeToggleProps> = ({
   mode,
+  onBoard,
   onChange,
   className = '',
 }) => {
   return (
     <div
       role="group"
-      aria-label="Växla mellan listvy och kortvy"
+      aria-label={onBoard ? 'Projektvy' : 'Växla mellan listvy och kortvy'}
       className={`ds-segmented ${className}`}
     >
       <button
@@ -93,6 +95,11 @@ export const ViewModeToggle: React.FC<ViewModeToggleProps> = ({
       >
         <LayoutGrid className="w-4 h-4" />
       </button>
+      {onBoard && <button type="button" onClick={onBoard}
+        aria-pressed={mode === 'board'} data-active={mode === 'board'} title="Kanban"
+        className="ds-segmented-btn ds-no-touch-min cursor-pointer">
+        <Columns3 className="w-4 h-4" aria-hidden /> Tavla
+      </button>}
     </div>
   );
 };

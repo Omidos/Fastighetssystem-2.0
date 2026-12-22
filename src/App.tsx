@@ -1461,10 +1461,10 @@ export default function App() {
     }
   };
 
-  const handleUpdateProject = async (updates: Partial<Project>) => {
-    if (!selectedProjectId) return;
-    const updated = await api.updateProject(selectedProjectId, updates);
-    setProjects((prev) => prev.map((p) => (p.id === selectedProjectId ? updated : p)));
+  const handleUpdateProject = async (updates: Partial<Project> & { expectedUpdatedAt?: string }, id = selectedProjectId) => {
+    if (!id) return;
+    const updated = await api.updateProject(id, updates);
+    setProjects((prev) => prev.map((p) => (p.id === id ? updated : p)));
     await refreshEconomy();
   };
 
@@ -2720,6 +2720,13 @@ export default function App() {
                 {currentView === 'projects' && (
                   <>
                     <ProjectList
+                      onMoveProject={async (project, status) => {
+                        if (!canAccess(activeUser, 'projects', 'edit') || project.archived || project.status === 'Avslutat' || status === 'Avslutat')
+                          throw new Error('Öppna projektet för att kontrollera behörighet och status.');
+                        const log = { id: `plog-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, at: new Date().toISOString().slice(0, 16),
+                          by: activeUser.name, text: 'Bytte projektfas från ' + project.status + ' till ' + status + '.' };
+                        await handleUpdateProject({ status, expectedUpdatedAt: project.updatedAt, logs: [log, ...(project.logs || [])] }, project.id);
+                      }}
                       projects={projects}
                       properties={properties}
                       meetings={meetings}

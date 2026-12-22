@@ -11,6 +11,7 @@ import {
   WorkOrder,
 } from '../types/index.ts';
 import { formatSEK, formatDate, getStatusBadgeClasses } from '../utils/formatters.ts';
+import { ProjectBoard } from './ProjectBoard.tsx';
 import { ProjectSection } from './Navbar.tsx';
 import { MasterTimeline } from './MasterTimeline.tsx';
 import { ProjectGanttInteractive } from './ProjectGanttInteractive.tsx';
@@ -54,6 +55,7 @@ interface ProjectListProps {
   subView?: ProjectSection;
   onSubViewChange?: (subView: ProjectSection) => void;
   canEdit?: boolean;
+  onMoveProject?: (project: Project, status: ProjectStatus) => Promise<void>;
   onSelectProject: (projectId: string) => void;
   onSelectWorkOrder?: (woId: string) => void;
   onUpdateTask?: (taskId: string, updates: Partial<ProjectTask>) => Promise<void>;
@@ -82,6 +84,7 @@ export const ProjectList: React.FC<ProjectListProps> = ({
   onSubViewChange,
   canEdit = true,
   onSelectProject,
+  onMoveProject,
   onSelectWorkOrder,
   onUpdateTask,
   onUpdateWorkOrder,
@@ -90,12 +93,14 @@ export const ProjectList: React.FC<ProjectListProps> = ({
 }) => {
   const [viewMode, setViewMode] = useViewMode('projects', 'list');
   const { profile, updateProfilePrefs } = useUserPrefs();
+  const board = profile?.viewModes?.['projects-board'] === 'on';
   const savedTimelineStyle = profile?.viewModes?.['project-timeline-style'];
   const timelineStyle: 'interactive' | 'master' =
     savedTimelineStyle === 'master' ? 'master' : 'interactive';
   const setTimelineStyle = (next: 'interactive' | 'master') => {
     updateProfilePrefs({ viewModes: { 'project-timeline-style': next } });
   };
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedPropertyId, setSelectedPropertyId] = useState<string>('all');
   const [selectedStatus, setSelectedStatus] = useState<string>('active');
   const [selectedType, setSelectedType] = useState<string>('all');
@@ -414,9 +419,9 @@ export const ProjectList: React.FC<ProjectListProps> = ({
         <>
       {/* Filter and Search Bar */}
       <div className="ds-card p-3.5">
-        <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <div className="flex flex-col md:flex-row md:flex-wrap gap-3 items-stretch md:items-center justify-between">
           {/* Search Box */}
-          <div className="relative flex-[1_1_13rem] min-w-[11rem]">
+          <div className="relative flex-auto min-w-[11rem]">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
@@ -428,7 +433,12 @@ export const ProjectList: React.FC<ProjectListProps> = ({
           </div>
 
           {/* Quick Filters */}
-          <div className="flex flex-wrap gap-2 items-center shrink-0">
+          <div className="flex flex-wrap gap-2 items-center">
+            {board && <button type="button" className="md:hidden ds-btn-secondary text-xs"
+              aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
+              Filter{[selectedPropertyId !== 'all', selectedType !== 'all', selectedStatus !== 'active'].filter(Boolean).length ? ' •' : ''}
+            </button>}
+            <div className={board && !filtersOpen ? 'hidden md:contents' : 'contents'}>
             <select
               value={selectedPropertyId}
               onChange={(e) => setSelectedPropertyId(e.target.value)}
@@ -484,11 +494,17 @@ export const ProjectList: React.FC<ProjectListProps> = ({
               </button>
             )}
 
+            </div>
             <ResetColumnOrderButton
-              visible={viewMode === 'list' && prjTable.isReordered}
+              visible={!board && viewMode === 'list' && prjTable.isReordered}
               onReset={prjTable.resetColOrder}
             />
-            <span className="shrink-0"><ViewModeToggle mode={viewMode} onChange={setViewMode} /></span>
+            <span className="shrink-0"><ViewModeToggle mode={board ? 'board' : viewMode}
+              onBoard={() => updateProfilePrefs({viewModes: {'projects-board':'on'}})}
+              onChange={mode => {
+                if (board) updateProfilePrefs({viewModes: {'projects-board':null}});
+                setViewMode(mode);
+              }} /></span>
           </div>
         </div>
       </div>
@@ -506,6 +522,9 @@ export const ProjectList: React.FC<ProjectListProps> = ({
             Testa att rensa sökningen eller ändra fastighet/status för att se fler projekt.
           </p>
         </div>
+      ) : board ? (
+        <ProjectBoard projects={filteredProjects} properties={propertyMap} statuses={statusOptions}
+          filter={selectedStatus} onOpen={onSelectProject} onMove={canEdit ? onMoveProject : undefined} />
       ) : viewMode === 'list' ? (
         <div className="ds-card overflow-hidden">
           <div className="overflow-x-auto">
