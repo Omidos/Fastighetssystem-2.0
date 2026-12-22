@@ -69,11 +69,16 @@ export const AdminHealthStrip: React.FC<AdminHealthStripProps> = ({
   const onUpdateSummaryChangeRef = useRef(onUpdateSummaryChange);
   onUpdateSummaryChangeRef.current = onUpdateSummaryChange;
 
+  const updatePanel = useRef<HTMLDivElement>(null);
+  const showUpdate = useCallback(() => {
+    setUpdateDrawerOpen(true);
+    requestAnimationFrame(() => updatePanel.current?.scrollIntoView({ block: 'nearest' }));
+  }, []);
   useEffect(() => {
-    if (expandUpdateInitially) {
-      setUpdateDrawerOpen(true);
-    }
-  }, [expandUpdateInitially]);
+    if (expandUpdateInitially) showUpdate();
+    window.addEventListener('fastighet:open-update', showUpdate);
+    return () => window.removeEventListener('fastighet:open-update', showUpdate);
+  }, [expandUpdateInitially, showUpdate]);
 
   const refreshHealth = useCallback(async () => {
     if (authMode !== 'express') {
@@ -235,10 +240,10 @@ export const AdminHealthStrip: React.FC<AdminHealthStripProps> = ({
               </span>
               <button
                 type="button"
-                onClick={() => setUpdateDrawerOpen(true)}
+                onClick={showUpdate}
                 className="ds-btn-primary !px-2.5 !py-0.5 text-[11px] shrink-0 cursor-pointer"
               >
-                Uppdatera nu
+                Visa uppdatering
               </button>
             </>
           ) : (
@@ -288,7 +293,7 @@ export const AdminHealthStrip: React.FC<AdminHealthStripProps> = ({
 
       {/* Expandable Update Details / Progress Drawer (only shown on demand or when clicked from Admin menu) */}
       {updateDrawerOpen && (
-        <div className="space-y-2">
+        <div className="space-y-2" ref={updatePanel}>
           <SystemUpdatePanel />
         </div>
       )}

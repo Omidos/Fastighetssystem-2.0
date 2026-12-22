@@ -1631,6 +1631,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     type="button"
                     onClick={() => {
                       (onOpenUpdate || onOpenDbSync)?.();
+                      window.dispatchEvent(new Event('fastighet:open-update'));
                       setUserMenuOpen(false);
                     }}
                     className="w-full px-2.5 py-2 text-xs font-semibold rounded-lg border text-left flex items-center justify-between gap-2 transition-colors cursor-pointer"

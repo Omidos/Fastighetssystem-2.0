@@ -97,8 +97,8 @@ export function resolvePortableRoot(cwd: string = process.cwd(), env: NodeJS.Pro
 
 export function readInstalledVersion(rootDir: string, appDir: string = process.cwd()): { version: string; tag: string } {
   const markerCandidates = [
-    path.join(rootDir, 'app', '.fastighet-sqlite-release'),
     path.join(appDir, '.fastighet-sqlite-release'),
+    path.join(rootDir, 'app', '.fastighet-sqlite-release'),
   ];
   for (const marker of markerCandidates) {
     try {
@@ -239,7 +239,7 @@ export function checkForSelfUpdate(options?: {
   const command = options?.runCommand || runGhCommand;
   const installed = readInstalledVersion(rootDir, appDir);
   const assetName = getExpectedAssetName(platform, arch);
-  const launcherPath = path.join(rootDir, 'fastighet-start.cjs');
+  const launcherPath = path.join(process.env.FASTIGHET_LAUNCHER_DIR || rootDir, 'fastighet-start.cjs');
   const launcherFound = fs.existsSync(launcherPath);
   const status = readUpdateStatus(rootDir, installed.version);
   const gh = resolveGhBinary(rootDir, platform);
@@ -434,7 +434,7 @@ export function launchDetachedSelfUpdate(options?: {
 }): { ok: boolean; status?: SelfUpdateStatusRecord; error?: string } {
   const rootDir = options?.rootDir || resolvePortableRoot();
   const appDir = options?.appDir || process.cwd();
-  const launcherPath = path.join(rootDir, 'fastighet-start.cjs');
+  const launcherPath = path.join(process.env.FASTIGHET_LAUNCHER_DIR || rootDir, 'fastighet-start.cjs');
 
   if (!fs.existsSync(launcherPath)) {
     return {
@@ -476,7 +476,7 @@ export function launchDetachedSelfUpdate(options?: {
       stdio: 'ignore',
       windowsHide: true,
       shell: false,
-      env: process.env,
+      env: { ...process.env, FASTIGHET_UPDATE_TARGET: options?.targetTag || '' },
     });
     child.once('error', () => {
       const message = 'Uppdateringshjälpen kunde inte starta. Kontrollera data/runtime och starta via den lokala startfilen.';
@@ -500,7 +500,7 @@ export function launchDetachedSelfUpdate(options?: {
 }
 
 /** Publikt repo: versionskoll helt utan användarnamn/lösenord/token. */
-export interface PublicRelease { tagName: string; name: string | null; body: string | null; publishedAt: string | null; url: string | null; assetNames: string[]; }
+export interface PublicRelease { tagName: string; name: string | null; body: string | null; publishedAt: string | null; url: string | null; assetNames: string[]; verifiedNames: string[]; }
 
 export function parsePublicReleases(payload: unknown): PublicRelease[] {
   if (!Array.isArray(payload)) return [];
@@ -512,6 +512,7 @@ export function parsePublicReleases(payload: unknown): PublicRelease[] {
       body: typeof r.body === 'string' ? r.body : null,
       publishedAt: typeof r.published_at === 'string' ? r.published_at : null,
       url: typeof r.html_url === 'string' ? r.html_url : null,
+      verifiedNames: Array.isArray(r.assets) ? r.assets.filter((a: any) => /^sha256:[a-f0-9]{64}$/i.test(a?.digest) && a.size > 0 && a.size <= 256 * 1024 ** 2).map((a: any) => a.name) : [],
       assetNames: Array.isArray(r.assets) ? r.assets.map((a: any) => String(a?.name || '')) : [],
     }))
     .sort((a, b) => compareReleaseTags(b.tagName, a.tagName));
@@ -528,8 +529,9 @@ export async function checkForSelfUpdatePublic(options?: {
   const platform = options?.platform || process.platform;
   const arch = options?.arch || process.arch;
   const installed = readInstalledVersion(rootDir, appDir);
-  const assetName = getExpectedAssetName(platform, arch);
-  const launcherFound = fs.existsSync(path.join(rootDir, 'fastighet-start.cjs'));
+  const dir = process.env.FASTIGHET_LAUNCHER_DIR || rootDir;
+  const portable = fs.existsSync(path.join(dir, 'runtime', 'node.exe')) && fs.existsSync(path.join(dir, 'runtime', 'node'));
+  const launcherFound = fs.existsSync(path.join(process.env.FASTIGHET_LAUNCHER_DIR || rootDir, 'fastighet-start.cjs'));
   try {
     const fetchFn = options?.fetchFn || fetch;
     const res = await fetchFn(`https://api.github.com/repos/${repo}/releases?per_page=20`, {
@@ -540,7 +542,10 @@ export async function checkForSelfUpdatePublic(options?: {
     const latest = parsePublicReleases(await res.json())[0];
     if (!latest) return null;
     const updateAvailable = installed.tag ? compareReleaseTags(latest.tagName, installed.tag) > 0 : true;
-    const hasMatchingAsset = latest.assetNames.includes(assetName) && latest.assetNames.includes(`${assetName}.sha256`);
+    const assetName = portable ? `Fastighetssystem-${latest.tagName}-${arch}.zip` : getExpectedAssetName(platform, arch);
+    const hasMatchingAsset = portable
+      ? arch === 'x64' && fs.existsSync(path.join(dir, 'runtime', 'portable-update.cjs')) && latest.verifiedNames.includes(assetName)
+      : latest.assetNames.includes(assetName) && latest.assetNames.includes(`${assetName}.sha256`);
     return {
       currentVersion: installed.version, currentTag: installed.tag,
       latestVersion: stripVersionPrefix(latest.tagName), latestTag: latest.tagName,

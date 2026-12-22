@@ -29,3 +29,9 @@ Utan befintlig databas kan du skapa en ny fastighet.db.
 Befintliga JSON-filer och teaminstallationer importeras inte automatiskt.
 Vid lokal start sparar du hela mappen. Databasfilen, data och backup hör till din installation.
 Stäng servern och säkerhetskopiera hela mappen före en uppdatering.
+
+Från version 2026.12.22-2027 kan Admin välja Visa uppdatering och Uppdatera nu.
+Spara arbetet först. Den gemensamma ZIP-filen kontrolleras mot GitHubs SHA-256.
+Endast appen uppdateras. Startfiler och Node.js byts vid manuell installation.
+Vid OneDrive-start uppdateras appen på den aktuella datorn för den inloggade
+användaren. Andra användares installationer och OneDrive-originalet lämnas kvar.

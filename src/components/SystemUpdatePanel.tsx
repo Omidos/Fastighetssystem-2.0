@@ -30,9 +30,9 @@ type UpdateCheckResponse = Awaited<ReturnType<typeof api.checkSelfUpdate>>;
 
 const UPDATE_STEPS: Array<{ step: number; label: string; detail: string }> = [
   { step: 1, label: 'Kontrollerar version', detail: 'Läser senaste publika release från GitHub — inget konto behövs' },
-  { step: 2, label: 'Laddar ner paket', detail: 'Hämtar plattformspaket och SHA-256-kontrollsumma' },
+  { step: 2, label: 'Laddar ner paket', detail: 'Hämtar uppdateringen från GitHub' },
   { step: 3, label: 'Verifierar SHA-256', detail: 'Kontrollerar kontrollsumma och arkivinnehåll innan något ändras' },
-  { step: 4, label: 'Säkerhetskopierar', detail: 'Stoppar servern säkert och tar backup av fastighet.db till backup/' },
+  { step: 4, label: 'Säkerhetskopierar', detail: 'Stoppar servern säkert och tar backup av vald databas till backup/' },
   { step: 5, label: 'Byter applikationsfiler', detail: 'Ersätter enbart app/ — fastighet.db, data/ och backup/ lämnas orörda' },
   { step: 6, label: 'Startar om & verifierar', detail: 'Startar lokal server och laddar om webbläsaren vid /api/health' },
 ];
@@ -177,7 +177,7 @@ export const SystemUpdatePanel: React.FC = () => {
 
   const handleApplyUpdate = async () => {
     if (!checkData?.canAutoUpdate || updating) return;
-    if (!window.confirm('Spara ditt arbete. Meddela kollegorna via Teams att de ska spara, kontrollera synken och stänga Fastighetssystem. Fortsätt först när alla är klara. Starta uppdateringen nu?')) return;
+    if (!window.confirm('Spara ditt arbete. Meddela kollegorna via Teams att de ska spara, kontrollera synken och stänga Fastighetssystem. Fortsätt först när alla är klara. Programmet uppdateras på den här datorn. Starta uppdateringen nu?')) return;
     const targetTag = checkData.latestTag;
     const startedAt = Date.now();
     setErrorMsg(null);
@@ -238,9 +238,11 @@ export const SystemUpdatePanel: React.FC = () => {
                 <p className="mt-1 text-sm font-medium">Installerad: {currentVersion} · Ny version: {latestTag}</p>
               </div>
             </div>
-            <button type="button" onClick={handleApplyUpdate} disabled={!checkData?.canAutoUpdate} className="ds-btn-primary inline-flex justify-center items-center gap-2 text-base font-semibold min-h-11 shrink-0 disabled:opacity-50">
+            {!checkData?.canAutoUpdate && checkData?.releaseUrl ? (
+              <a href={checkData.releaseUrl} className="ds-btn-secondary" target="_blank" rel="noopener noreferrer">Öppna releasen</a>
+            ) : <button type="button" onClick={handleApplyUpdate} disabled={!checkData?.canAutoUpdate} className="ds-btn-primary inline-flex justify-center items-center gap-2 text-base font-semibold min-h-11 shrink-0 disabled:opacity-50">
               <Download className="w-5 h-5" /> Uppdatera nu
-            </button>
+            </button>}
           </div>
         ) : (
           <div className="flex items-center gap-2 text-sm" role="status" aria-live="polite">
@@ -250,7 +252,7 @@ export const SystemUpdatePanel: React.FC = () => {
         )}
 
         {!updating && updateReady && !checkData?.canAutoUpdate && (
-          <p className="text-sm" role="alert">{!checkData?.launcherFound ? 'Startfilen fastighet-start.cjs saknas. Starta från det portabla paketet.' : !checkData?.hasMatchingAsset ? 'Komplett uppdateringspaket saknas för den här datorn.' : 'Kontrollera nätverket.'}</p>
+          <p className="text-sm" role="alert">{!checkData?.launcherFound ? 'Startfilen fastighet-start.cjs saknas. Starta från det portabla paketet.' : !checkData?.hasMatchingAsset ? 'Paket eller kontrollsumma saknas. Öppna releasen för manuell uppdatering.' : 'Kontrollera nätverket.'}</p>
         )}
 
         {/* GitHub CLI Web Login fallback */}

@@ -8,6 +8,7 @@ const { pipeline } = require('node:stream/promises');
 // The caller has already checked and staged the shared app, excluding user data.
 module.exports = async function portable(app, dir, tag) {
   const zip = new JSZip();
+  const helper = await require('esbuild').build({ entryPoints: [path.join(__dirname,'portable-update.cjs')], bundle: true, platform: 'node', target: 'node24', write: false });
   const base = zip.folder('Fastighetssystem');
   const executable = { unixPermissions: 0o100755 };
   for (const [key, file, magic] of [
@@ -26,6 +27,7 @@ module.exports = async function portable(app, dir, tag) {
   base.file('runtime/NODE-LICENSE', fs.readFileSync(process.env.FASTIGHET_PACK_NODE_LICENSE));
   const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8').replace(/\r\n/g, '\n');
   base.file('runtime/windows-start.cjs', read('windows-start.cjs'));
+  base.file('runtime/portable-update.cjs', helper.outputFiles[0].contents);
   base.file('Starta-Fastighetssystem.bat', read('windows.bat.in').replace(/\n/g, '\r\n'));
   base.file('Starta-Fastighetssystem.sh', read('linux.sh.in'), executable);
   base.file('fastighet-start.cjs', read('fastighet-start.cjs'));

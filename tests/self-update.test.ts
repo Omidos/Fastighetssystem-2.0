@@ -157,3 +157,21 @@ describe('publik uppgradering utan konto', () => {
     expect(JSON.stringify(seenHeaders).toLowerCase()).not.toContain('authorization');
   });
 });
+
+it.each(['win32','linux'] as const)('checks the shared ZIP and its GitHub digest on %s', async platform => {
+  const {checkForSelfUpdatePublic} = await import('../server/selfUpdate.ts');
+  const rootDir = fs.mkdtempSync(path.join(os.tmpdir(), 'shared-zip-'));
+  try {
+    fs.mkdirSync(path.join(rootDir,'runtime'));
+    for (const file of ['fastighet-start.cjs','runtime/node','runtime/node.exe','runtime/portable-update.cjs'])
+      fs.writeFileSync(path.join(rootDir,file),'');
+    fs.writeFileSync(path.join(rootDir,'.fastighet-sqlite-release'),'v2026.12.22-1353');
+    const name = 'Fastighetssystem-v2026.12.22-2027-x64.zip';
+    const check = (digest: string) => checkForSelfUpdatePublic({
+      rootDir, appDir: rootDir, platform, arch: 'x64',
+      fetchFn: async () => Response.json([{tag_name:'v2026.12.22-2027',draft:false,prerelease:false,assets:[{name,size:100,digest}]}]),
+    });
+    expect(await check('sha256:'+'1'.repeat(64))).toMatchObject({assetName:name,canAutoUpdate:true});
+    expect((await check(''))?.canAutoUpdate).toBe(false);
+  } finally { fs.rmSync(rootDir,{recursive:true,force:true}); }
+});

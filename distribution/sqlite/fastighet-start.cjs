@@ -42,10 +42,10 @@ const localUrl = () => 'http://127.0.0.1:' + port + '/';
 const tagPattern = /^v(\d{4})\.(\d{2})\.(\d{2})(?:\.(\d+))?(?:-(\d{4}))?$/;
 const localTag = tag => tagPattern.test(tag);
 const repo = 'Omidos/Fastighetssystem-2.0';
-const app = path.join(source, 'app');
+let app = path.join(source, 'app');
 const data = path.join(root, 'data');
 const backup = path.join(root, 'backup');
-const db = path.join(root, 'fastighet.db');
+let db = path.join(root, 'fastighet.db');
 const statePath = path.join(data, 'local-run.json');
 const updateStatusPath = path.join(data, 'update-status.json');
 const launcherLog = path.join(data, 'launcher-last-error.txt');
@@ -84,7 +84,7 @@ function checkLocalRoot() {
 
 function prepareLocalWorkspace(args) {
   checkLocalRoot();
-  if (args.includes('--update')) throw Error('Stäng servern och uppdatera programfilerna i samma OneDrive-mapp.');
+
   if (!args.includes('--stop') && ['data/fastighet-databas.json', 'fastighet-databas.json', 'shared-data']
       .some(name => fs.existsSync(path.join(source, name)))) {
     throw Error('Befintliga data i OneDrive. Ingen ny databas skapades. Använd den befintliga installationen eller teamstarten.');
@@ -820,6 +820,7 @@ function serviceEnv() {
   for (const name of Object.keys(env)) {
     if (/^(?:GH_.+|GITHUB_TOKEN|NODE_OPTIONS|TRUST_PROXY|FASTIGHET_(?:DATA_DIR|DB_FILE|SQLITE_ROOT|WINDOWS_CONTROL_DIR|MANAGED_SHUTDOWN))$/i.test(name)) delete env[name];
   }
+  delete env.FASTIGHET_UPDATE_TARGET;
   env.HOST = '127.0.0.1';
   return env;
 }
@@ -840,7 +841,7 @@ async function start(tag) {
     child = spawn(process.execPath, [path.join(app, 'fastighet-local.cjs'),
       '--sqlite-root', root, '--port', port, '--no-browser'], {
       cwd: app,
-      env: { ...serviceEnv(), FASTIGHET_WINDOWS_CONTROL_DIR: dir },
+      env: { ...serviceEnv(), FASTIGHET_WINDOWS_CONTROL_DIR: dir, FASTIGHET_LAUNCHER_DIR: source },
       stdio: ['ignore', log, log],
       detached: true,
       windowsHide: true,
@@ -995,7 +996,20 @@ async function main() {
       }
       return;
     }
+    // A OneDrive launch may have a newer app on this device. Never rename shared files.
+    const installDir = path.join(root, 'app');
+    const localVersion = redirected && ownedTag(installDir);
+    if (localVersion && localVersion > (ownedTag(app) || '')) app = installDir;
     const tag = ownedTag(app);
+    if (portable && updateMode) {
+      if (!state || state.tag !== tag) throw Error('Starta om programmet innan du uppdaterar.');
+      const name = state.database || 'fastighet.db';
+      if (!/^(?:data[\\/])?[^\\/:]+\.db$/i.test(name)) throw Error('Ogiltigt databasnamn.');
+      process.env.FASTIGHET_SQLITE_NAME = name;
+      db = path.join(root, name);
+      checkLocalRoot();
+      ensureRegular(db, false);
+    }
     if (!tag && ensureRegular(app, true, true)) throw Error('app-mappen tillhör inte en verifierad SQLite-release. Ingen fil ersattes.');
 
     if (portable && !updateMode) {
@@ -1044,7 +1058,9 @@ async function main() {
     if (!check) console.log('Kontrollerar senaste versionen på GitHub…');
     report('checking', 1, 'Söker efter senaste versionen på GitHub…', { currentVersion: tag || null, targetVersion: null });
     const gh = ghPath();
-    const remote = latestRelease(gh, !check && !tag && !updateMode);
+    const updater = portable && updateMode ? require('./runtime/portable-update.cjs') : null;
+    const remote = updater ? await updater.latest(process.env.FASTIGHET_UPDATE_TARGET)
+      : latestRelease(gh, !check && !tag && !updateMode);
     if (check) {
       console.log('Installerad: ' + (tag || 'ingen') + '. Senaste publicerade SQLite-release: ' +
         (remote.tag || (remote.reachable ? 'ingen' : 'kunde inte läsas')) + '.');
@@ -1084,7 +1100,11 @@ async function main() {
     try {
       let stagedApp;
       try {
-        stagedApp = await stageRelease(stage, gh, remote.tag, (st, stepNum, msg) => report(st, stepNum, msg, { currentVersion: tag || null, targetVersion: remote.tag }));
+        if (updater) {
+          stagedApp = await updater.stage(stage, remote, (state, step, msg) =>
+            report(state, step, msg, {currentVersion: tag, targetVersion: remote.tag}));
+          fs.writeFileSync(path.join(stagedApp,seal), await packageDigest(stagedApp), {flag:'wx',mode:0o600});
+        } else stagedApp = await stageRelease(stage, gh, remote.tag, (st, stepNum, msg) => report(st, stepNum, msg, { currentVersion: tag || null, targetVersion: remote.tag }));
       } catch (error) {
         if (updateMode) throw error;
         if (!tag) throw error;
@@ -1094,8 +1114,10 @@ async function main() {
         launchBrowser();
         return;
       }
-      report('backing_up', 4, 'Stoppar lokal server och tar säkerhetskopia av fastighet.db till backup/…', { currentVersion: tag || null, targetVersion: remote.tag });
+      report('backing_up', 4, 'Stoppar lokal server och tar säkerhetskopia av vald databas till backup/…', { currentVersion: tag || null, targetVersion: remote.tag });
       const activeBeforeSwap = await runningState();
+      if (updater && (activeBeforeSwap?.id !== state.id || !fs.existsSync(db)))
+        throw Error('Sessionen eller databasen har ändrats. Ingen uppdatering gjordes.');
       if (activeBeforeSwap) await stop(activeBeforeSwap);
       await stopFolderNodeProcesses();
       await choosePort();
@@ -1115,15 +1137,18 @@ async function main() {
         }
       }
       report('replacing', 5, 'Ersätter applikationsfiler i app/ (fastighet.db, data/ och backup/ lämnas orörda)…', { currentVersion: tag || null, targetVersion: remote.tag });
-      if (tag) {
-        try { fs.renameSync(app, previous); }
+      const oldApp = app;
+      const moveExisting = tag && (!redirected || localVersion);
+      if (moveExisting) {
+        try { fs.renameSync(installDir, previous); }
         catch (error) {
           if (ownedTag(app) === tag && await fingerprint() === oldHash) await start(tag);
           throw Error('Appmappen är låst. Stäng öppna programfiler och försök igen med Starta-Fastighetssystem.bat eller Starta-Fastighetssystem.sh. Ingen databas skrevs tillbaka.');
         }
       }
       try {
-        fs.renameSync(stagedApp, app);
+        fs.renameSync(stagedApp, installDir);
+        app = installDir;
         swapped = true;
         report('restarting', 6, 'Startar om lokal server med ' + remote.tag + '…', { currentVersion: tag || null, targetVersion: remote.tag });
         await start(remote.tag);
@@ -1132,7 +1157,8 @@ async function main() {
         if (!stillRunning && await fingerprint() === oldHash) {
           if (swapped) fs.renameSync(app, path.join(stage, 'failed-app'));
           if (tag) {
-            fs.renameSync(previous, app);
+            if (moveExisting) fs.renameSync(previous, installDir);
+            app = oldApp;
             await start(tag);
             launchBrowser();
             const rollbackMsg = 'Föregående programversion återställdes. Databasen ändrades inte. ' + (error.message.startsWith('Fastighetssystem kunde inte bekräfta') ? error.message : 'Kontrollera den lokala startloggen.');
@@ -1147,10 +1173,10 @@ async function main() {
         }
         throw Error(error.message + (tag ? ' Föregående app finns kvar i data/' + path.basename(previous) + '/. Ingen databas skrevs tillbaka.' : ''));
       }
-      if (tag) await pruneVerifiedApps(previous);
-      if (tag) console.log('Föregående verifierade app behölls i data/' + path.basename(previous) + '/.');
+      if (moveExisting) await pruneVerifiedApps(previous);
+      if (moveExisting) console.log('Föregående verifierade app behölls i data/' + path.basename(previous) + '/.');
       // Best-effort refresh of launcher scripts if published alongside the release (never touches fastighet.db/data/backup).
-      try {
+      if (!portable) try {
         const launcherStage = path.join(stage, 'launcher');
         fs.mkdirSync(launcherStage, { recursive: true });
         const scriptName = win ? 'Starta-Fastighetssystem.bat' : 'Starta-Fastighetssystem.sh';

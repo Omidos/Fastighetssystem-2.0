@@ -1,3 +1,10 @@
+# Fastighetssystem v2026.12.22-2027
+
+- Admin kan uppdatera appen från den gemensamma ZIP-filen för Windows och Linux x64. Uppdateringen verifierar GitHubs SHA-256 och tar backup av vald SQLite-databas.
+- Vid OneDrive-start sker uppdateringen lokalt per användare och dator.
+- Installera den här versionen manuellt om du använder det tidigare gemensamma paketet. Stäng programmet, säkerhetskopiera arbetsmappen och ersätt programfilerna på samma sökväg. Behåll databaser, data och backup.
+- Publika demot körs separat från gh-pages och börjar som lokalsamordnare.
+
 # Fastighetssystem v2026.12.22 — release
 
 Local-first verksamhetsstöd för fastighets- och lokalsamordning.
