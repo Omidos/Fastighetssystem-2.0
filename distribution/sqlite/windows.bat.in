@@ -1,0 +1,19 @@
+@echo off
+setlocal EnableExtensions DisableDelayedExpansion
+chcp 65001 >nul 2>&1
+set "ROOT=%~dp0"
+if not exist "%ROOT%runtime\node.exe" goto incomplete
+if not exist "%ROOT%fastighet-start.cjs" goto incomplete
+if not exist "%ROOT%app\dist\index.html" goto incomplete
+echo Fastighetssystem - startar direkt från den uppackade mappen.
+"%ROOT%runtime\node.exe" "%ROOT%fastighet-start.cjs" %*
+set "RESULT=%ERRORLEVEL%"
+if "%RESULT%"=="0" exit /b 0
+goto failed
+
+:incomplete
+echo Hela ZIP-filen måste packas upp. Välj Extrahera alla och öppna sedan mappen på datorn.
+set "RESULT=2"
+:failed
+if "%~1"=="" pause
+exit /b %RESULT%

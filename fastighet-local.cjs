@@ -240,7 +240,16 @@ async function start(db, port, browser, fastigheterPilot) {
     child.once('exit', (code, signal) => { ended = true; resolve(shutdown ? 0 : (code ?? (signal ? 1 : 0))); });
   });
   const stopPoll = managed ? setInterval(() => {
-    if (fs.existsSync(path.join(control, 'stop'))) halt();
+    if (fs.existsSync(path.join(control, 'stop'))) return halt();
+    const probe = path.join(control, 'probe');
+    if (fs.existsSync(probe)) {
+      try {
+        const nonce = fs.readFileSync(probe, 'utf8');
+        if (/^[a-f0-9]{32}$/.test(nonce)) {
+          fs.writeFileSync(path.join(control, 'reply-' + nonce), String(process.pid), { flag: 'wx', mode: 0o600 });
+        }
+      } catch { /* The requester may already have removed the probe or received the reply. */ }
+    }
   }, 300) : null;
   void exit.then(() => {
     if (stopPoll) clearInterval(stopPoll);

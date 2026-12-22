@@ -1,0 +1,16 @@
+Fastighetssystem för Windows och Linux, x64
+
+Packa upp hela ZIP-filen i en lokal, skrivbar mapp utanför OneDrive.
+Öppna mappen Fastighetssystem. Behåll alla filer och mappar tillsammans.
+
+Windows: Dubbelklicka på Starta-Fastighetssystem.bat i den uppackade mappen.
+Linux: Kör bash Starta-Fastighetssystem.sh i mappen.
+
+Node.js ingår. Starten kräver varken installation, GitHub-konto eller en ny uppackning.
+Webbläsaren öppnas på http://127.0.0.1:3086/ eller på reservport 3087.
+För att stänga servern, kör samma startfil med --stop. Med --check kontrollerar du paketet.
+
+Det här är lokal SQLite-drift. En ny mapp startar med en ny databas.
+Befintliga JSON-filer och teaminstallationer importeras inte automatiskt.
+Spara hela mappen. fastighet.db, data och backup hör till din installation.
+Stäng servern och säkerhetskopiera hela mappen före en uppdatering.

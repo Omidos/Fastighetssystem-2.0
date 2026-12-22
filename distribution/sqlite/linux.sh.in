@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -eu
+root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)"
+if [[ ! -f "$root/runtime/node" || ! -f "$root/fastighet-start.cjs" || ! -f "$root/app/dist/index.html" ]]; then
+  echo "Packa upp hela ZIP-filen först. Programfiler saknas." >&2
+  exit 2
+fi
+if [[ ! -x "$root/runtime/node" ]]; then chmod u+x "$root/runtime/node"; fi
+exec "$root/runtime/node" "$root/fastighet-start.cjs" "$@"

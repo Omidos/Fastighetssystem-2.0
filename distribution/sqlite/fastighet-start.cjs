@@ -10,6 +10,8 @@ const { setTimeout: sleep } = require('node:timers/promises');
 
 const team = process.env.FASTIGHET_TEAM_WORK && process.env.FASTIGHET_TEAM_DATA && fs.existsSync(path.join(__dirname,'team.cjs'));
 const root = fs.realpathSync(team ? process.env.FASTIGHET_TEAM_WORK : __dirname);
+const portable = !team && fs.existsSync(path.join(root, 'runtime', 'node.exe')) &&
+  fs.existsSync(path.join(root, 'runtime', 'node'));
 const win = process.platform === 'win32';
 const preferredPort = '3086';
 const reservePort = '3087';
@@ -363,7 +365,29 @@ function controlDir(state) {
   return dir;
 }
 
-function runningState() {
+// A fresh reply from the managed launcher identifies a portable session without
+// a system-wide PowerShell process scan. A stale PID alone is never sufficient.
+async function portableSession(state) {
+  const dir = controlDir(state);
+  const nonce = id();
+  const request = path.join(dir, 'probe');
+  const reply = path.join(dir, 'reply-' + nonce);
+  if (ensureRegular(request, false, true)) fs.unlinkSync(request);
+  fs.writeFileSync(request, nonce, { flag: 'wx', mode: 0o600 });
+  try {
+    for (let i = 0; i < 50; i++) {
+      await sleep(100);
+      if (ensureRegular(reply, false, true) && fs.readFileSync(reply, 'utf8') === String(state.pid)) return true;
+      if (!isRunning(state.pid)) return false;
+    }
+    throw Error('Den lokala startaren svarar inte. Ingen annan process har stoppats eller startats.');
+  } finally {
+    fs.rmSync(request, { force: true });
+    fs.rmSync(reply, { force: true });
+  }
+}
+
+async function runningState() {
   if (!ensureRegular(statePath, false, true)) return null;
   let state;
   try { state = JSON.parse(fs.readFileSync(statePath, 'utf8')); } catch { throw Error('Lokal körinformation kan inte läsas. Ingen process stoppades.'); }
@@ -372,8 +396,8 @@ function runningState() {
   }
   // The file may have been left by another machine or a previous boot.
   // Never wait on or terminate a PID without verifying its actual program.
-  if (!isRunning(state.pid) || !findFolderNodePids().includes(state.pid) ||
-      !ensureRegular(path.join(data, 'run-' + state.id), true, true)) {
+  if (!isRunning(state.pid) || !ensureRegular(path.join(data, 'run-' + state.id), true, true) ||
+      !(portable ? await portableSession(state) : findFolderNodePids().includes(state.pid))) {
     fs.unlinkSync(statePath);
     console.log('Ignorerar föråldrad lokal körstatus.');
     return null;
@@ -612,7 +636,7 @@ function findFolderNodePids() {
 }
 
 async function stopFolderNodeProcesses() {
-  if (team) return; // Sharing a program path does not imply ownership of other processes.
+  if (team || portable) return; // Sharing a program path does not imply ownership of other processes.
   const pids = findFolderNodePids();
   if (!pids.length) return;
   for (const pid of pids) {
@@ -802,7 +826,7 @@ async function main() {
   }
   try {
     const check = args.includes('--check');
-    const state = runningState();
+    const state = await runningState();
     if (args.includes('--stop')) {
       if (state) await stop(state);
       await stopFolderNodeProcesses();
@@ -817,6 +841,18 @@ async function main() {
     const tag = ownedTag(app);
     if (!tag && ensureRegular(app, true, true)) throw Error('app-mappen tillhör inte en verifierad SQLite-release. Ingen fil ersattes.');
 
+    if (portable && !updateMode) {
+      if (!tag) throw Error('Ofullständig installation. Packa upp hela ZIP-filen i en lokal mapp.');
+      for (const file of ['server.bundle.cjs', 'preUpdateBackup.bundle.cjs', 'package.json']) {
+        ensureRegular(path.join(app, file), false);
+      }
+      if (check) return console.log('Fastighetssystem ' + tag + ' lokalt, ' + process.platform + ' x64.');
+      if (state && state.tag === tag && ready(state)) {
+        port = String(state.port);
+        launchBrowser();
+        return;
+      }
+    }
     if (team && !check && state && state.tag === tag && ready(state)) {
       port = String(state.port);
       launchBrowser();
@@ -845,6 +881,12 @@ async function main() {
       launchBrowser();
       return;
     }
+    if (portable && !updateMode) {
+      console.log('Startar den lokala servern…');
+      await start(tag);
+      launchBrowser();
+      return;
+    }
     if (!check) console.log('Kontrollerar senaste versionen på GitHub…');
     report('checking', 1, 'Söker efter senaste versionen på GitHub…', { currentVersion: tag || null, targetVersion: null });
     const gh = ghPath();
@@ -868,7 +910,7 @@ async function main() {
         writeUpdateStatus({state:'error',step:1,totalSteps:6,message:remote.error,currentVersion:tag,targetVersion:null,error:remote.error});
       }
       if (updateMode) {
-        const currentState = runningState();
+        const currentState = await runningState();
         if (!currentState) { await stopFolderNodeProcesses(); await choosePort(); await start(tag); }
       } else {
         await start(tag);
@@ -899,7 +941,7 @@ async function main() {
         return;
       }
       report('backing_up', 4, 'Stoppar lokal server och tar säkerhetskopia av fastighet.db till backup/…', { currentVersion: tag || null, targetVersion: remote.tag });
-      const activeBeforeSwap = runningState();
+      const activeBeforeSwap = await runningState();
       if (activeBeforeSwap) await stop(activeBeforeSwap);
       await stopFolderNodeProcesses();
       await choosePort();
@@ -932,7 +974,7 @@ async function main() {
         report('restarting', 6, 'Startar om lokal server med ' + remote.tag + '…', { currentVersion: tag || null, targetVersion: remote.tag });
         await start(remote.tag);
       } catch (error) {
-        const stillRunning = runningState();
+        const stillRunning = await runningState();
         if (!stillRunning && await fingerprint() === oldHash) {
           if (swapped) fs.renameSync(app, path.join(stage, 'failed-app'));
           if (tag) {

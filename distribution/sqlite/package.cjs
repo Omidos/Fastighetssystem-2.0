@@ -90,6 +90,10 @@ async function main() {
     if (fs.existsSync(path.join(project,'public'))) copy(path.join(project,'public'),path.join(app,'public'));
     fs.writeFileSync(path.join(app, '.fastighet-sqlite-release'), tag + '\n', { flag: 'wx' });
     fs.writeFileSync(path.join(app, 'dist', '.fastighet-start-build'), tag + '\n', { flag: 'wx' });
+    if (targetPlatform === 'portable') {
+      await require('./portable.cjs')(app, dir, tag);
+      return;
+    }
     const asset = path.join(stage, 'fastighet-sqlite-' + platform + '-x64' + ext);
     archive(stage, 'app', asset, win);
     const final = path.join(dir, path.basename(asset));

@@ -77,13 +77,16 @@ Designprincip: [visuellt först, text i andra hand](docs/DESIGN.md).
 
 ## Kom igång (release)
 
-Alla filer som behövs finns i repot. Krav: Node.js 20 eller senare
-(startfilen kan installera portabel Node).
+För den gemensamma ZIP-filen för Windows och Linux x64 ingår Node.js.
+Packa upp hela arkivet i en lokal mapp utanför OneDrive och öppna mappen Fastighetssystem.
 
-- **Windows:** dubbelklicka `Starta-Fastighetssystem.bat`
-- **Linux:** kör `./Starta-Fastighetssystem.sh`
+- **Windows** Dubbelklicka på `Starta-Fastighetssystem.bat`.
+- **Linux** Kör `bash Starta-Fastighetssystem.sh`.
 
-Öppna sedan http://localhost:3000. Första gången visas en guide i tre
+Webbläsaren öppnas på port 3086 eller 3087. En ny mapp börjar utan användardata.
+Se [portabel SQLite-start](distribution/sqlite/README.md) för detaljer.
+
+Vid första konfigurationen visas en guide i tre
 steg: **Admin-lösenord** → **förvaltning, stad, kontakt och
 standardspråk** → **aktiva moduler, moduler synliga för lokalsamordnare,
 avstängda moduler och om lokalsamordnare får logga in utan lösenord**.

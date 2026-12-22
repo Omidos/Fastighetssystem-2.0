@@ -1,5 +1,23 @@
 # Portabel SQLite-start för Fastighetssystem
 
+## Gemensam ZIP för Windows och Linux x64
+
+Packa upp hela ZIP-filen lokalt utanför OneDrive. Kör
+`Starta-Fastighetssystem.bat` på Windows eller `bash Starta-Fastighetssystem.sh` på Linux.
+Båda använder samma app och varsin medföljande Node 24. Normal start och
+`--check` fungerar utan GitHub. Använd `--stop` för att stänga servern.
+En ny mapp innehåller inga användardata. Skapa ett administratörskonto vid första start.
+Äldre JSON-filer och teaminstallationer flyttas inte automatiskt.
+
+Bygg från en ren granskad arbetskopia med `npm ci`, `npm run build:server`
+och `npm run build`. Ange sökvägar till granskade Node 24 x64-binärer och deras
+licens i `FASTIGHET_PACK_WINDOWS_NODE`, `FASTIGHET_PACK_LINUX_NODE` och
+`FASTIGHET_PACK_NODE_LICENSE`. Sätt `FASTIGHET_PACK_TARGET=portable` och kör
+`node distribution/sqlite/package.cjs vYYYY.MM.DD-HHMM UTMAPP --granskad`
+med byggversionen som tagg. Bara en ZIP skapas.
+
+## Äldre separata paket med nätbaserad uppdatering
+
 Kopiera mappen `fastighetfastighet` till en **lokal arbetsmapp** med skrivrätt. För Team-Synk används en separat godkänd delad OneDrive-mapp.
 Kör `Starta-Fastighetssystem.bat` på Windows x64 eller
 `./Starta-Fastighetssystem.sh` på Linux x64. Bredvid `fastighet-start.cjs`
