@@ -1,0 +1,3 @@
+(function(){var e=new URL(`lamejs-Ce7aZpYC.js`,self.location.href).href;self.onmessage=async({data:t})=>{try{let{Mp3Encoder:n}=await import(
+/* @vite-ignore */
+new URL(e,self.location.href).href),{channels:r,rate:i}=t,a=new n(1,i,48),o=[],s=/* @__PURE__ */ new Int16Array(1152),c=e=>{e.length&&o.push(Uint8Array.from(e).buffer)};for(let e=0;e<r[0].length;e+=s.length){let t=Math.min(s.length,r[0].length-e);for(let n=0;n<t;n++){let t=0;for(let i of r)t+=i[e+n];s[n]=Math.max(-1,Math.min(1,t/r.length))*32767}c(a.encodeBuffer(s.subarray(0,t)))}if(c(a.flush()),!o.length)throw Error(`Empty MP3`);self.postMessage({audio:new Blob(o,{type:`audio/mpeg`})})}catch{self.postMessage({error:!0})}}})();
