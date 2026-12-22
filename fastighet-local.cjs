@@ -273,7 +273,7 @@ async function start(db, port, browser, fastigheterPilot) {
     return 1;
   }
   if (health && !ended && !shutdown) {
-    console.log('\nFASTIGHET kör lokalt: ' + url + '\nDatabas: ' + (db.sqliteRoot ? path.join(db.sqliteRoot,'fastighet.db') : db.file) +
+    console.log('\nFASTIGHET kör lokalt: ' + url + '\nDatabas: ' + (db.sqliteRoot ? path.join(db.sqliteRoot,process.env.FASTIGHET_SQLITE_NAME || 'fastighet.db') : db.file) +
       (managed ? '\nAppen kör i bakgrunden.' : '\nHåll fönstret öppet. Ctrl+C stoppar servern.'));
     if (db.count > 0 && health.properties === 0) {
       console.warn('Varning: filen har lokaler men servern rapporterar noll. Spara inga ändringar förrän datakällan är kontrollerad.');

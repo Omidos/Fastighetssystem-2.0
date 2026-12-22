@@ -8,6 +8,7 @@ const https = require('node:https');
 const { spawn, spawnSync } = require('node:child_process');
 const { setTimeout: sleep } = require('node:timers/promises');
 
+delete process.env.FASTIGHET_SQLITE_NAME;
 const team = process.env.FASTIGHET_TEAM_WORK && process.env.FASTIGHET_TEAM_DATA && fs.existsSync(path.join(__dirname,'team.cjs'));
 const source = fs.realpathSync(__dirname);
 const portable = !team && fs.existsSync(path.join(source, 'runtime', 'node.exe')) &&
@@ -84,14 +85,96 @@ function checkLocalRoot() {
 function prepareLocalWorkspace(args) {
   checkLocalRoot();
   if (args.includes('--update')) throw Error('Stäng servern och uppdatera programfilerna i samma OneDrive-mapp.');
-  if (!args.includes('--stop') && ['fastighet.db', 'fastighet.db-wal', 'fastighet.db-journal',
-      'data/fastighet-local.db', 'data/fastighet-databas.json', 'fastighet-databas.json', 'shared-data']
+  if (!args.includes('--stop') && ['data/fastighet-databas.json', 'fastighet-databas.json', 'shared-data']
       .some(name => fs.existsSync(path.join(source, name)))) {
     throw Error('Befintliga data i OneDrive. Ingen ny databas skapades. Använd den befintliga installationen eller teamstarten.');
   }
   fs.mkdirSync(root, { recursive: true, mode: 0o700 });
   checkLocalRoot();
   console.log('Start från OneDrive. Databasen är lokal för denna dator och användare. Arbetsmapp: ' + root);
+}
+
+// Look only beside the launcher and in data/. Never activate caches or backups.
+function candidates(dir) {
+  const found = [];
+  for (const prefix of ['', 'data']) {
+    const folder = path.join(dir, prefix);
+    if (!ensureRegular(folder, true, true)) continue;
+    for (const name of fs.readdirSync(folder)) {
+      if (!/\.db$/i.test(name) || /^(fastighet-local|knowledge|local-knowledge)\.db$/i.test(name) ||
+          /(^|[._ -])(backup|bak|snapshot|kopia|conflict|conflicted)([._ -]|$)/i.test(name)) continue;
+      const file = path.join(folder, name);
+      ensureRegular(file, false);
+      if (fs.lstatSync(file).nlink !== 1) throw Error('Databas med flera länkar kan inte väljas.');
+      found.push({ file, name: path.relative(dir, file), preferred: /^hvof\.db$/i.test(name) });
+    }
+  }
+  return found;
+}
+
+function verifyDatabase(file) {
+  const { DatabaseSync } = require('node:sqlite');
+  let conn;
+  try {
+    conn = new DatabaseSync(file, { readOnly: true, allowExtension: false });
+    conn.exec('PRAGMA trusted_schema=OFF; PRAGMA query_only=ON;');
+    if (conn.prepare('PRAGMA application_id').get().application_id !== 0x46415354 ||
+        conn.prepare('PRAGMA user_version').get().user_version !== 1 ||
+        !conn.prepare('SELECT generation FROM fastighet_meta WHERE singleton=1').get()) throw Error();
+    const admin = conn.prepare('SELECT raw_json FROM users ORDER BY position').all()
+      .some(row => {
+        const u = JSON.parse(row.raw_json);
+        return (u.role === 'admin' || u.username === 'admin') && u.passwordHash && u.passwordSalt;
+      });
+    if (!admin) throw Error();
+  } catch {
+    throw Error('Befintliga data kunde inte öppnas som en kompatibel Fastighetssystem-databas med aktiverad admin. Ingen ny databas skapades.');
+  } finally { conn?.close(); }
+}
+
+function importClosedDatabase(from, to, check) {
+  function stable() {
+    for (const ext of ['-wal', '-journal', '-shm']) {
+      const file = from + ext;
+      if (fs.existsSync(file) && fs.statSync(file).size) throw Error('Stäng databasen och låt OneDrive synka färdigt först.');
+    }
+    return crypto.createHash('sha256').update(fs.readFileSync(from)).digest('hex');
+  }
+  const temp = path.join(root, '.import-' + id());
+  try {
+    const before = stable();
+    fs.copyFileSync(from, temp, fs.constants.COPYFILE_EXCL);
+    if (before !== stable() || before !== crypto.createHash('sha256').update(fs.readFileSync(temp)).digest('hex'))
+      throw Error('Databasen ändrades under kopiering. Vänta tills synken är klar.');
+    verifyDatabase(temp);
+    if (!check) fs.copyFileSync(temp, to, fs.constants.COPYFILE_EXCL);
+  } finally { fs.rmSync(temp, { force: true }); }
+}
+
+function selectDatabase(check, state) {
+  const local = candidates(root);
+  const remote = redirected ? candidates(source) : [];
+  const all = [...local, ...remote.filter(r => !local.some(l => l.name === r.name))];
+  const preferred = all.filter(item => item.preferred);
+  const choices = preferred.length ? preferred : all;
+  if (choices.length > 1) throw Error('Flera databaser hittades. Låt endast rätt databas ligga i startmappen eller döp den till hvof.db.');
+  const selected = choices[0];
+  const marker = path.join(data, 'selected-database.txt');
+  const previous = ensureRegular(marker, false, true) ? fs.readFileSync(marker, 'utf8') : null;
+  if (previous && !local.some(item => item.name === previous))
+    throw Error('Den tidigare databasen saknas: ' + previous + '. Återställ den innan du startar.');
+  const name = selected?.name || 'fastighet.db';
+  if (state && (state.database || 'fastighet.db') !== name)
+    throw Error('Stäng den befintliga servern med --stop innan du byter databas.');
+  process.env.FASTIGHET_SQLITE_NAME = name;
+  if (!selected) return;
+  const file = path.join(root, name);
+  if (remote.includes(selected)) {
+    importClosedDatabase(selected.file, file, check);
+    console.log(check ? 'Tillgänglig i OneDrive: ' + selected.name : 'Lokal kopia skapad. Originalet i OneDrive är oförändrat.');
+  } else verifyDatabase(file);
+  if (!check && previous !== name) fs.writeFileSync(marker, name, {mode:0o600});
+  if (!check || !remote.includes(selected)) console.log('Vald databas: ' + file);
 }
 
 // Called under launcher.lock only after checking that no managed server remains.
@@ -710,7 +793,7 @@ function writeState(state) {
 async function start(tag) {
   await requireFreePort();
   cleanStartLogs();
-  const state = { id: id(), tag, port };
+  const state = { id: id(), tag, port, database: process.env.FASTIGHET_SQLITE_NAME };
   const dir = path.join(data, 'run-' + state.id);
   safeDirectory(dir);
   const log = fs.openSync(path.join(dir, 'start.log'), 'wx', 0o600);
@@ -879,6 +962,7 @@ async function main() {
       for (const file of ['server.bundle.cjs', 'preUpdateBackup.bundle.cjs', 'package.json']) {
         ensureRegular(path.join(app, file), false);
       }
+      selectDatabase(check, state);
       if (check) return console.log('Fastighetssystem ' + tag + ' lokalt, ' + process.platform + ' x64.');
       if (state && state.tag === tag && ready(state)) {
         port = String(state.port);

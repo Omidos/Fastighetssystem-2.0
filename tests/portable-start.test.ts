@@ -65,6 +65,11 @@ it('keeps portable OneDrive sessions local and refuses to hide existing data', (
     fs.writeFileSync(path.join(src, 'fastighet.db'), 'test');
     expect(check().stderr).toContain('Befintliga data');
     expect(fs.readFileSync(path.join(src, 'fastighet.db'), 'utf8')).toBe('test');
+    fs.writeFileSync(path.join(src, 'annan.db'), 'test');
+    expect(check().stderr).toContain('Flera databaser');
+    fs.writeFileSync(path.join(src, 'hvof.db'), 'test');
+    expect(check().stderr).toContain('Befintliga data');
+    expect(fs.readdirSync(local, {recursive:true}).some(name => String(name).endsWith('.db'))).toBe(false);
   } finally {
     fs.rmSync(temp, {recursive: true, force: true});
   }

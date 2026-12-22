@@ -58,7 +58,7 @@ export function sqliteRoot() {
   if (host !== '127.0.0.1' && host !== '::1') throw new Error('Fastighetssystem SQLite får bara lyssna på lokal loopback-adress.');
   localPath(join(root, 'data'));
   localPath(join(root, 'backup'));
-  localPath(join(root, 'fastighet.db'));
+  localPath(sqliteDbFile(root));
   return localPath(root);
 }
 
@@ -85,7 +85,11 @@ function subdirectory(root: string, name: 'data' | 'backup') {
   return resolved;
 }
 export function sqliteRuntimeDir(root: string) { return subdirectory(root, 'data'); }
-export function sqliteDbFile(root: string) { return join(root, 'fastighet.db'); }
+export function sqliteDbFile(root: string) {
+  const name = process.env.FASTIGHET_SQLITE_NAME || 'fastighet.db';
+  if (!/^(?:data[\\/])?[^\\/:]+\.db$/i.test(name)) throw Error('Ogiltigt databasnamn.');
+  return join(root, name);
+}
 
 function fileMeta(file: string) {
   const s = lstatSync(file, { bigint: true });
@@ -189,7 +193,7 @@ export function getSqliteDbInfo(root: string) {
     engine: 'sqlite' as const,
     connected: !detached && fileExists,
     detached,
-    fileName: 'fastighet.db',
+    fileName: process.env.FASTIGHET_SQLITE_NAME || 'fastighet.db',
     fileExists,
     lastSavedAt,
     backupCount,

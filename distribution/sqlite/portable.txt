@@ -15,7 +15,12 @@ Node.js ingår. Starten kräver varken installation, GitHub-konto eller en ny up
 Webbläsaren öppnas på http://127.0.0.1:3086/ eller på reservport 3087.
 För att stänga servern, kör samma startfil med --stop. Med --check kontrollerar du paketet.
 
-Det här är lokal SQLite-drift. En ny mapp startar med en ny databas.
+Startaren prioriterar hvof.db bredvid startfilen eller i data. Annars används
+en ensam kompatibel .db-fil. Vid flera möjliga val stannar starten.
+Stäng databasen och låt OneDrive synka färdigt före första starten.
+En databas i OneDrive kopieras en gång till arbetsmappen. Därefter används
+den lokala kopian. Ändringar skickas inte tillbaka till OneDrive.
+Utan befintlig databas kan du skapa en ny fastighet.db.
 Befintliga JSON-filer och teaminstallationer importeras inte automatiskt.
-Vid lokal start sparar du hela mappen. fastighet.db, data och backup hör till din installation.
+Vid lokal start sparar du hela mappen. Databasfilen, data och backup hör till din installation.
 Stäng servern och säkerhetskopiera hela mappen före en uppdatering.

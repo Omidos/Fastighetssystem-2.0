@@ -11,7 +11,11 @@ Packa upp hela ZIP-filen lokalt eller i OneDrive. Kör
 `Starta-Fastighetssystem.bat` på Windows eller `bash Starta-Fastighetssystem.sh` på Linux.
 Båda använder samma app och varsin medföljande Node 24. Normal start och
 `--check` fungerar utan GitHub. Använd `--stop` för att stänga servern.
-En ny mapp innehåller inga användardata. Skapa ett administratörskonto vid första start.
+Befintlig hvof.db i startmappen eller i data prioriteras, annars väljs en ensam
+kompatibel .db-fil. Vid flera möjliga val avbryts starten. Stäng databasen
+och låt OneDrive synka färdigt före första start. I OneDrive skapas en lokal
+kopia en gång. Senare ändringar i filerna synkas inte mellan kopiorna.
+Skapa ett nytt administratörskonto endast vid nyinstallation utan databas.
 Äldre JSON-filer och teaminstallationer flyttas inte automatiskt.
 
 Bygg från en ren granskad arbetskopia med `npm ci`, `npm run build:server`

@@ -16,7 +16,7 @@ import { basename, extname, isAbsolute, join, relative, resolve, sep } from 'nod
 import type { DatabaseSync } from 'node:sqlite';
 import type { BackupBundle } from '../../src/types/index.ts';
 import { withBundleDb } from './bundleStore.ts';
-import { sqliteRoot } from './localRuntime.ts';
+import { sqliteDbFile, sqliteRoot } from './localRuntime.ts';
 import { withLocalWriteLock } from './localWriteLock.ts';
 
 export const DEFAULT_ATTACHMENT_FOLDERS = [
@@ -250,7 +250,7 @@ function normalizeLinkMode(raw: unknown): AttachmentLinkMode {
 
 function readRegistry(customRoot?: string): AttachmentRegistryRecord[] {
   const { root, attachmentsDir, isSqlite } = attachmentsBaseRoot(customRoot);
-  const dbPath = join(root, 'fastighet.db');
+  const dbPath = isSqlite ? sqliteDbFile(root) : join(root, 'fastighet.db');
   if (isSqlite && existsSync(dbPath)) {
     return withBundleDb(dbPath, (db) => {
       ensureAttachmentRegistryTable(db);
@@ -292,7 +292,7 @@ function readRegistry(customRoot?: string): AttachmentRegistryRecord[] {
 
 function mutateRegistry<T>(customRoot: string | undefined, fn: (db: DatabaseSync | null, fallbackRows: AttachmentRegistryRecord[]) => { nextRows?: AttachmentRegistryRecord[]; result: T }): T {
   const { root, attachmentsDir, isSqlite } = attachmentsBaseRoot(customRoot);
-  const dbPath = join(root, 'fastighet.db');
+  const dbPath = isSqlite ? sqliteDbFile(root) : join(root, 'fastighet.db');
   const run = () => {
     if (isSqlite && existsSync(dbPath)) {
       return withBundleDb(dbPath, (db) => {
