@@ -74,3 +74,36 @@ it('keeps portable OneDrive sessions local and refuses to hide existing data', (
     fs.rmSync(temp, {recursive: true, force: true});
   }
 });
+
+it('checks HVOF version 1 on a private copy and rejects unsupported versions', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'portable-format-'));
+  try {
+    const launcher = path.join(dir, 'fastighet-start.cjs');
+    fs.copyFileSync('distribution/sqlite/fastighet-start.cjs', launcher);
+    for (const file of ['runtime/node', 'runtime/node.exe', 'app/dist/index.html', 'app/package.json',
+      'app/server.bundle.cjs', 'app/preUpdateBackup.bundle.cjs', 'app/fastighet-local.cjs']) {
+      const target = path.join(dir, file);
+      fs.mkdirSync(path.dirname(target), {recursive: true});
+      fs.writeFileSync(target, 'FASTIGHET_SQLITE_NAME');
+    }
+    fs.writeFileSync(path.join(dir, 'app/.fastighet-sqlite-release'), 'v2026.12.22-1335');
+    const file = path.join(dir, 'hvof.db');
+    const db = new DatabaseSync(file);
+    db.exec(`PRAGMA application_id=0x48564f46; PRAGMA user_version=1;
+      CREATE TABLE hvof_meta(singleton INTEGER, generation INTEGER, arrays_json TEXT);
+      INSERT INTO hvof_meta VALUES(1,2,'{"keys":["users"]}');
+      CREATE TABLE users(position INTEGER,raw_json TEXT);
+      INSERT INTO users VALUES(0,'{"role":"admin","passwordHash":"test","passwordSalt":"test"}');`);
+    db.close();
+    const before = fs.readFileSync(file);
+    const check = () => spawnSync(process.execPath, [launcher, '--check'], {encoding:'utf8',timeout:5000});
+    expect(check().status).toBe(0);
+    expect(fs.readFileSync(file)).toEqual(before);
+    const newer = new DatabaseSync(file);
+    newer.exec('PRAGMA user_version=2');
+    newer.close();
+    expect(check().stderr).toContain('version 2');
+    expect(fs.existsSync(path.join(dir, 'fastighet.db'))).toBe(false);
+  } finally { fs.rmSync(dir, {recursive:true, force:true}); }
+});

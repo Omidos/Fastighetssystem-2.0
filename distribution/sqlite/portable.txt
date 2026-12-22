@@ -1,5 +1,9 @@
 Fastighetssystem för Windows och Linux, x64
 
+Vid ny start stängs den tidigare servern för samma installation först.
+HVOF-databaser i format 1 konverteras en gång till en separat lokal arbetskopia.
+Originalet lämnas kvar. Säkerhetskopiera arbetskopian som visas vid start.
+
 Vid start från OneDrive ligger databasen, loggarna och säkerhetskopiorna lokalt
 på varje dator per användare. Detta ger ingen delad databas. Startaren visar
 arbetsmappens sökväg. Säkerhetskopiera den mappen. Behåll programmappens namn

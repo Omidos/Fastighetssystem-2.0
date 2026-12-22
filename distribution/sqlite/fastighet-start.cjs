@@ -115,21 +115,46 @@ function candidates(dir) {
 function verifyDatabase(file) {
   const { DatabaseSync } = require('node:sqlite');
   let conn;
+  let problem = 'Filen går inte att läsa som SQLite.';
   try {
     conn = new DatabaseSync(file, { readOnly: true, allowExtension: false });
     conn.exec('PRAGMA trusted_schema=OFF; PRAGMA query_only=ON;');
-    if (conn.prepare('PRAGMA application_id').get().application_id !== 0x46415354 ||
-        conn.prepare('PRAGMA user_version').get().user_version !== 1 ||
-        !conn.prepare('SELECT generation FROM fastighet_meta WHERE singleton=1').get()) throw Error();
+    const format = conn.prepare('PRAGMA application_id').get().application_id;
+    const version = conn.prepare('PRAGMA user_version').get().user_version;
+    const legacy = format === 0x48564f46;
+    problem = 'Okänt databasformat eller version (ID ' + format + ', version ' + version + ').';
+    if ((!legacy && format !== 0x46415354) || version !== 1) throw Error();
+    problem = 'Databasens metadata saknas eller är ofullständiga.';
+    const meta = legacy ? 'hvof_meta' : 'fastighet_meta';
+    const row = conn.prepare('SELECT generation, arrays_json FROM ' + meta + ' WHERE singleton=1').get();
+    if (!row || !JSON.parse(row.arrays_json).keys.includes('users')) throw Error();
+    problem = 'Användartabellen kunde inte läsas.';
     const admin = conn.prepare('SELECT raw_json FROM users ORDER BY position').all()
       .some(row => {
         const u = JSON.parse(row.raw_json);
         return (u.role === 'admin' || u.username === 'admin') && u.passwordHash && u.passwordSalt;
       });
+    problem = 'Ingen aktiverad administratör hittades i databasen.';
     if (!admin) throw Error();
+    return legacy;
   } catch {
-    throw Error('Befintliga data kunde inte öppnas som en kompatibel Fastighetssystem-databas med aktiverad admin. Ingen ny databas skapades.');
+    throw Error('Befintliga data kunde inte öppnas. ' + problem + ' Ingen ny databas skapades.');
   } finally { conn?.close(); }
+}
+
+// Only ever called on a temporary local copy. Preserve the original and its user records.
+function convertLegacyCopy(temp) {
+  const { DatabaseSync } = require('node:sqlite');
+  const conn = new DatabaseSync(temp, { allowExtension: false });
+  try {
+    conn.exec('PRAGMA trusted_schema=OFF; PRAGMA journal_mode=DELETE; BEGIN IMMEDIATE;');
+    conn.exec('ALTER TABLE hvof_meta RENAME TO fastighet_meta; PRAGMA application_id=0x46415354;');
+    if (conn.prepare('PRAGMA quick_check').get().quick_check !== 'ok') throw Error();
+    conn.exec('COMMIT');
+  } catch {
+    throw Error('HVOF-kopian kunde inte konverteras säkert. Originalet är orört.');
+  } finally { conn.close(); }
+  if (verifyDatabase(temp)) throw Error('Kopian har fel format.');
 }
 
 function importClosedDatabase(from, to, check) {
@@ -144,15 +169,17 @@ function importClosedDatabase(from, to, check) {
   try {
     const before = stable();
     fs.copyFileSync(from, temp, fs.constants.COPYFILE_EXCL);
+    fs.chmodSync(temp, 0o600);
     if (before !== stable() || before !== crypto.createHash('sha256').update(fs.readFileSync(temp)).digest('hex'))
       throw Error('Databasen ändrades under kopiering. Vänta tills synken är klar.');
-    verifyDatabase(temp);
+    if (verifyDatabase(temp)) convertLegacyCopy(temp);
     if (!check) fs.copyFileSync(temp, to, fs.constants.COPYFILE_EXCL);
   } finally { fs.rmSync(temp, { force: true }); }
 }
 
-function selectDatabase(check, state) {
-  const local = candidates(root);
+function selectDatabase(check) {
+  const files = candidates(root);
+  const local = files.filter(item => !/^converted-[a-f0-9]{20}\.db$/i.test(path.basename(item.name)));
   const remote = redirected ? candidates(source) : [];
   const all = [...local, ...remote.filter(r => !local.some(l => l.name === r.name))];
   const preferred = all.filter(item => item.preferred);
@@ -161,18 +188,26 @@ function selectDatabase(check, state) {
   const selected = choices[0];
   const marker = path.join(data, 'selected-database.txt');
   const previous = ensureRegular(marker, false, true) ? fs.readFileSync(marker, 'utf8') : null;
-  if (previous && !local.some(item => item.name === previous))
+  if (previous && (!files.some(item => item.name === previous) || !selected))
     throw Error('Den tidigare databasen saknas: ' + previous + '. Återställ den innan du startar.');
-  const name = selected?.name || 'fastighet.db';
-  if (state && (state.database || 'fastighet.db') !== name)
-    throw Error('Stäng den befintliga servern med --stop innan du byter databas.');
-  process.env.FASTIGHET_SQLITE_NAME = name;
+  let name = selected?.name || 'fastighet.db';
   if (!selected) return;
-  const file = path.join(root, name);
-  if (remote.includes(selected)) {
+  let file = path.join(root, name);
+  if (!remote.includes(selected) && verifyDatabase(file)) {
+    const key = crypto.createHash('sha256').update(name).digest('hex').slice(0, 20);
+    name = path.join('data', 'converted-' + key + '.db');
+    file = path.join(root, name);
+    if (!ensureRegular(file, false, true)) importClosedDatabase(selected.file, file, check);
+    else if (verifyDatabase(file)) throw Error('Fel format på arbetskopian.');
+    console.log('HVOF-format. Originalet bevaras och arbetet sker i en separat lokal kopia.');
+  } else if (remote.includes(selected)) {
     importClosedDatabase(selected.file, file, check);
     console.log(check ? 'Tillgänglig i OneDrive: ' + selected.name : 'Lokal kopia skapad. Originalet i OneDrive är oförändrat.');
-  } else verifyDatabase(file);
+  }
+  if (name !== 'fastighet.db' && !fs.readFileSync(path.join(app, 'fastighet-local.cjs'), 'utf8').includes('FASTIGHET_SQLITE_NAME')) {
+    throw Error('Den installerade servern kräver hela paketet från version 1335 för detta databasnamn.');
+  }
+  process.env.FASTIGHET_SQLITE_NAME = name;
   if (!check && previous !== name) fs.writeFileSync(marker, name, {mode:0o600});
   if (!check || !remote.includes(selected)) console.log('Vald databas: ' + file);
 }
@@ -538,6 +573,9 @@ async function stop(state) {
     console.log('Tidigare Fastighetssystem svarade inte på stopp. Kontrollerar kvarvarande programprocesser.');
     await stopFolderNodeProcesses();
     if (isRunning(state.pid)) throw Error('Den lokala servern rapporterade inte att den stängts. Ingen oidentifierad process stoppades.');
+  }
+  if (portable && [preferredPort, reservePort].includes(String(state.port)) && !(await waitForFreePort(state.port))) {
+    throw Error('Den tidigare serverporten är fortfarande upptagen. Ingen ny server startades.');
   }
   fs.unlinkSync(statePath);
 }
@@ -962,13 +1000,8 @@ async function main() {
       for (const file of ['server.bundle.cjs', 'preUpdateBackup.bundle.cjs', 'package.json']) {
         ensureRegular(path.join(app, file), false);
       }
-      selectDatabase(check, state);
+      if (check) selectDatabase(true);
       if (check) return console.log('Fastighetssystem ' + tag + ' lokalt, ' + process.platform + ' x64.');
-      if (state && state.tag === tag && ready(state)) {
-        port = String(state.port);
-        launchBrowser();
-        return;
-      }
     }
     if (team && !check && state && state.tag === tag && ready(state)) {
       port = String(state.port);
@@ -999,6 +1032,7 @@ async function main() {
       return;
     }
     if (portable && !updateMode) {
+      selectDatabase(false);
       console.log('Startar den lokala servern…');
       await start(tag);
       launchBrowser();
