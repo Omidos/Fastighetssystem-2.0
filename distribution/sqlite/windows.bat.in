@@ -5,15 +5,18 @@ set "ROOT=%~dp0"
 if not exist "%ROOT%runtime\node.exe" goto incomplete
 if not exist "%ROOT%fastighet-start.cjs" goto incomplete
 if not exist "%ROOT%app\dist\index.html" goto incomplete
-echo Fastighetssystem - startar direkt från den uppackade mappen.
+if not "%~1"=="" goto cli
+if not exist "%ROOT%runtime\windows-start.cjs" goto incomplete
+"%ROOT%runtime\node.exe" "%ROOT%runtime\windows-start.cjs"
+if not errorlevel 1 exit /b 0
+pause >nul
+exit /b 1
+
+:cli
 "%ROOT%runtime\node.exe" "%ROOT%fastighet-start.cjs" %*
-set "RESULT=%ERRORLEVEL%"
-if "%RESULT%"=="0" exit /b 0
-goto failed
+exit /b %ERRORLEVEL%
 
 :incomplete
-echo Hela ZIP-filen måste packas upp. Välj Extrahera alla och öppna sedan mappen på datorn.
-set "RESULT=2"
-:failed
-if "%~1"=="" pause
-exit /b %RESULT%
+echo Programfiler saknas. Packa upp hela ZIP-filen innan du startar.
+if "%~1"=="" pause >nul
+exit /b 2

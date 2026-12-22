@@ -25,6 +25,7 @@ module.exports = async function portable(app, dir, tag) {
   if (!process.env.FASTIGHET_PACK_NODE_LICENSE) throw Error('Ange FASTIGHET_PACK_NODE_LICENSE.');
   base.file('runtime/NODE-LICENSE', fs.readFileSync(process.env.FASTIGHET_PACK_NODE_LICENSE));
   const read = name => fs.readFileSync(path.join(__dirname, name), 'utf8').replace(/\r\n/g, '\n');
+  base.file('runtime/windows-start.cjs', read('windows-start.cjs'));
   base.file('Starta-Fastighetssystem.bat', read('windows.bat.in').replace(/\n/g, '\r\n'));
   base.file('Starta-Fastighetssystem.sh', read('linux.sh.in'), executable);
   base.file('fastighet-start.cjs', read('fastighet-start.cjs'));

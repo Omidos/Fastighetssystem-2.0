@@ -891,7 +891,10 @@ function launchBrowser() {
   console.log('Fastighetssystem kör lokalt: ' + localUrl());
   if (process.argv.includes('--no-browser') || process.argv.includes('--update') || (!win && !process.env.DISPLAY && !process.env.WAYLAND_DISPLAY)) return;
   const child = spawn(win ? 'explorer.exe' : 'xdg-open', [localUrl()], { detached: true, stdio: 'ignore', windowsHide: true, shell: false });
-  child.on('error', () => console.log('Öppna adressen ovan i webbläsaren.'));
+  child.on('error', () => {
+    console.error('Webbläsaren kunde inte öppnas. Öppna ' + localUrl());
+    process.exitCode = 1;
+  });
   child.unref();
 }
 

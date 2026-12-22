@@ -13,6 +13,7 @@ Packa upp hela ZIP-filen i en lokal mapp eller i OneDrive.
 Öppna mappen Fastighetssystem. Behåll alla filer och mappar tillsammans.
 
 Windows: Dubbelklicka på Starta-Fastighetssystem.bat i den uppackade mappen.
+Startfönstret stängs automatiskt. Vid fel visas orsaken tills du trycker på en tangent.
 Linux: Kör bash Starta-Fastighetssystem.sh i mappen.
 
 Node.js ingår. Starten kräver varken installation, GitHub-konto eller en ny uppackning.

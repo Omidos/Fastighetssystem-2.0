@@ -1,4 +1,5 @@
-import { it, expect } from 'vitest';
+import { it, expect, vi } from 'vitest';
+import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -106,4 +107,37 @@ it('checks HVOF version 1 on a private copy and rejects unsupported versions', a
     expect(check().stderr).toContain('version 2');
     expect(fs.existsSync(path.join(dir, 'fastighet.db'))).toBe(false);
   } finally { fs.rmSync(dir, {recursive:true, force:true}); }
+});
+
+it('keeps the normal Windows release start silent and preserves command-line output', () => {
+  const script = fs.readFileSync('distribution/sqlite/windows.bat.in', 'utf8');
+  expect(script).toContain('if not "%~1"=="" goto cli');
+  expect(script).toContain('runtime\\windows-start.cjs');
+  expect(script).toContain('if not errorlevel 1 exit /b 0');
+  expect(script.split('\n:incomplete')[0]).not.toMatch(/^echo /m);
+  const { runHidden } = createRequire(import.meta.url)('../distribution/sqlite/windows-start.cjs');
+  const calls: unknown[] = [];
+  runHidden('/test', (...args: unknown[]) => {
+    calls.push(args);
+    return { status: 0, stderr: 'irrelevant warning' };
+  });
+  expect(calls).toHaveLength(1);
+  expect(calls[0]).toMatchObject({ 2: { windowsHide: true, stdio: ['ignore', 'ignore', 'pipe'] } });
+});
+
+it('shows only the failure and never inserts filenames into the Windows command', () => {
+  const { runHidden } = createRequire(import.meta.url)('../distribution/sqlite/windows-start.cjs');
+  const detail = 'Databasen A & B (test).db kunde inte öppnas.';
+  const calls: unknown[][] = [];
+  vi.stubEnv('SystemRoot', 'C:\\Windows');
+  try {
+    runHidden('/test', (...args: unknown[]) => {
+      calls.push(args);
+      return { status: 1, stderr: 'Warning\r\nFastighetssystem: ' + detail + '\r\nFelinformation sparad lokalt.' };
+    });
+    expect(calls).toHaveLength(2);
+    expect(calls[1][2]).toMatchObject({ env: { FASTIGHET_ERROR: detail } });
+    expect(JSON.stringify(calls[1][1])).not.toContain(detail);
+    expect(JSON.stringify(calls[1][1])).toContain('pause >nul');
+  } finally { vi.unstubAllEnvs(); }
 });
