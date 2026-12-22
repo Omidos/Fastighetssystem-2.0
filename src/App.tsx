@@ -2407,7 +2407,10 @@ export default function App() {
           onViewChange={(view) => {
             setCurrentView(view);
             setSelectedProjectId(null);
-            if (view === 'workorders') setSelectedWorkOrderId(null);
+            if (view === 'workorders') {
+              setSelectedWorkOrderId(null);
+              if (isDemoRuntime()) setWorkorderSubTab('list');
+            }
             if (view !== 'properties') {
               setSelectedPropertyId(null);
             } else {
