@@ -134,8 +134,11 @@ npm run build:demo        # publik demo (påhittade data) till dist-demo/
 **Testa live: https://omidos.github.io/Fastighetssystem-2.0/**
 
 Bygg med `npm run build:demo:pages`. Resultatet hamnar i den ignorerade
-mappen `dist-demo-pages/`. GitHub Pages ska använda `gh-pages` och
-`/ (root)`. Behåll den tidigare kopian i `main/docs` tills bytet är verifierat.
+mappen `dist-demo-pages/`. GitHub Pages publiceras från `gh-pages`,
+`/ (root)`. Lägg inga byggda demofiler i `main/docs`.
+
+Demon startar som lokalsamordnare med egna ärenden och projekt.
+Välj profilen LS och sedan Admin under Byt testroll för att testa administration.
 
 Publicera från repots rot med Git och Node.js, utan ett eget Actions-flöde.
 Använd en ny arbetsmapp för varje publicering. Då tas utgångna filer bort

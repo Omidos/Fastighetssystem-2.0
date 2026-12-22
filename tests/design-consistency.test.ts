@@ -35,10 +35,12 @@ describe('enhetligt tema & modalordning', () => {
       expect(body.indexOf(field)).toBeGreaterThan(stamdata);
   });
   it('visar demoärenden från start och lägger status/prio före lokal', () => {
-    expect(app).toContain("setWorkorderSubTab(isDemoRuntime() ? 'list' : 'assignments')");
+    expect(readFileSync(new URL("../src/components/LoginGate.tsx", import.meta.url), "utf8")).toContain("startDemoApiSession('usr-demo-coord')");
+    expect(overview.match(/activeUser.role !== 'coordinator' \? 'all' : 'mine'/g)).toHaveLength(2);
+    expect(app).toContain("setWorkorderSubTab(isDemoRuntime() && activeUser.role !== 'coordinator' ? 'list' : 'assignments')");
     const sidebarStart = app.indexOf('<WorkspaceSidebar');
     const sidebar = app.slice(sidebarStart, app.indexOf('activeProjectsCount=', sidebarStart));
-    expect(sidebar).toContain("if (isDemoRuntime()) setWorkorderSubTab('list')");
+    expect(sidebar).toContain("if (isDemoRuntime()) setWorkorderSubTab(activeUser.role === 'coordinator' ? 'assignments' : 'list')");
     const cols = workorders.slice(workorders.indexOf('const woColumns'), workorders.indexOf('const woTable'));
     const keys = [...cols.matchAll(/key: '([^']+)'/g)].map((match) => match[1]);
     expect(keys.slice(0, 6)).toEqual(['_batch', 'caseNo', 'title', 'status', 'priority', 'property']);

@@ -12,18 +12,6 @@
     <meta name="theme-color" content="#0f766e" />
     <link rel="apple-touch-icon" href="/icon.svg" />
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
-    <script>
-      // GitHub Pages kan vara inställd på repo-roten i stället för /docs.
-      // Då serveras den här utvecklingssidan (som pekar på /src/main.tsx)
-      // och demon i docs/ nås aldrig. Skicka besökaren vidare till demon,
-      // men bara på github.io och bara om docs/ verkligen finns där —
-      // serveras sidan redan från /docs saknas docs/docs/ och inget händer.
-      if (location.hostname.endsWith('.github.io')) {
-        fetch('./docs/index.html', { method: 'HEAD' })
-          .then(function (r) { if (r.ok) location.replace('./docs/'); })
-          .catch(function () {});
-      }
-    </script>
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased">
     <div id="root"><p id="app-loading" style="text-align:center;font-family:system-ui,sans-serif;padding:3rem 1rem;color:#334155">🏠 Laddar Fastighetssystem…</p></div>

@@ -108,8 +108,8 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   onDeleteNews,
   ramImportNode,
 }) => {
-  const [woScope, setWoScope] = useState<'mine' | 'all'>(() => isDemoRuntime() ? 'all' : 'mine');
-  const [projScope, setProjScope] = useState<'mine' | 'all'>(() => isDemoRuntime() ? 'all' : 'mine');
+  const [woScope, setWoScope] = useState<'mine' | 'all'>(() => isDemoRuntime() && activeUser.role !== 'coordinator' ? 'all' : 'mine');
+  const [projScope, setProjScope] = useState<'mine' | 'all'>(() => isDemoRuntime() && activeUser.role !== 'coordinator' ? 'all' : 'mine');
 
   const propById = useMemo(() => {
     const map = new Map<string, Property>();

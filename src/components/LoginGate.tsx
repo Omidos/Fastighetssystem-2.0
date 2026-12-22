@@ -232,7 +232,7 @@ export const LoginGate: React.FC<LoginGateProps> = ({
     if (isDemoRuntime()) {
       // Publik demo: gå direkt in med påhittade exempeldata, utan inloggning
       // eller server. Ändringar lever bara i webbläsarens minne.
-      const demoUser = startDemoApiSession();
+      const demoUser = startDemoApiSession('usr-demo-coord');
       await onAuthenticated({
         mode: 'demo',
         user: demoUser,

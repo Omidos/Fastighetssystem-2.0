@@ -1608,7 +1608,7 @@ export function buildDemoBundle(): import('../types/index.ts').BackupBundle {
       floor: 'Plan 1',
       priority: 2,
       type: 'Anpassning',
-      status: 'Tilldelad',
+      status: 'Pågår',
       costResponsibility: 'fastighet',
       kstl: DEFAULT_KSTL,
       assignedTo: 'Lokalsamordnare',
@@ -1619,6 +1619,7 @@ export function buildDemoBundle(): import('../types/index.ts').BackupBundle {
       costSek: 14200,
       checklist: [],
       logs: [
+        { id: 'demo-wo-2-start', at: today, by: 'Lokalsamordnare', kind: 'status', text: 'Pågår, leverans och montering samordnas med receptionen.' },
         { id: 'l2', at: ago2Days, by: 'Admin', kind: 'status', text: 'Beställning förberedd mot ramavtal' },
       ],
       orders: [],

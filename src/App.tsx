@@ -1375,7 +1375,7 @@ export default function App() {
         setCurrentView('workorders');
         break;
       case 'workorders':
-        setWorkorderSubTab(isDemoRuntime() ? 'list' : 'assignments');
+        setWorkorderSubTab(isDemoRuntime() && activeUser.role !== 'coordinator' ? 'list' : 'assignments');
         setCurrentView('workorders');
         break;
       default:
@@ -2409,7 +2409,7 @@ export default function App() {
             setSelectedProjectId(null);
             if (view === 'workorders') {
               setSelectedWorkOrderId(null);
-              if (isDemoRuntime()) setWorkorderSubTab('list');
+              if (isDemoRuntime()) setWorkorderSubTab(activeUser.role === 'coordinator' ? 'assignments' : 'list');
             }
             if (view !== 'properties') {
               setSelectedPropertyId(null);
