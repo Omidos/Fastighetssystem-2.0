@@ -1,3 +1,4 @@
+import type { ProjectSelection } from './ProjectPicker.tsx';
 import React, { useState, useMemo } from 'react';
 import { Project, Property, ProjectMeeting, ProjectMilestone } from '../types/index.ts';
 import { formatDate } from '../utils/formatters.ts';
@@ -14,6 +15,7 @@ import {
 } from 'lucide-react';
 
 interface CalendarMonthViewProps {
+  selection: ProjectSelection;
   projects: Project[];
   properties: Property[];
   meetings: ProjectMeeting[];
@@ -31,6 +33,7 @@ const PROJECT_COLORS = [
 ];
 
 export const CalendarMonthView: React.FC<CalendarMonthViewProps> = ({
+  selection,
   projects,
   properties,
   meetings,
@@ -40,7 +43,7 @@ export const CalendarMonthView: React.FC<CalendarMonthViewProps> = ({
   const [currentYear, setCurrentYear] = useState<number>(2026);
   const [currentMonth, setCurrentMonth] = useState<number>(8); // 8 = September (0-indexed)
   const [selectedDayDate, setSelectedDayDate] = useState<string | null>('2026-09-24');
-  const [enabledProjectIds, setEnabledProjectIds] = useState<string[]>(projects.map(p => p.id));
+  const { ids: enabledProjectIds, setIds: setEnabledProjectIds } = selection;
   const [selectedPropertyFilter, setSelectedPropertyFilter] = useState<string>('all');
 
   const propertyMap = useMemo(() => {
@@ -209,7 +212,7 @@ export const CalendarMonthView: React.FC<CalendarMonthViewProps> = ({
     // 3. Meetings on this date
     const dayMeetings = meetings.filter(m => {
       if (m.meetingDate !== dateStr) return false;
-      return enabledProjectIds.includes(m.projectId);
+      return activeProjects.some(p => p.id === m.projectId);
     });
 
     return { dayProjects, dayMilestones, dayMeetings };
@@ -287,10 +290,10 @@ export const CalendarMonthView: React.FC<CalendarMonthViewProps> = ({
             </button>
             <span className="text-slate-300">•</span>
             <button
-              onClick={() => setEnabledProjectIds(projects.slice(0, 2).map(p => p.id))}
+              onClick={() => setEnabledProjectIds([])}
               className="text-[11px] font-medium text-slate-500 hover:text-slate-800 cursor-pointer"
             >
-              Jämför 2 st
+              Rensa val
             </button>
           </div>
         </div>
@@ -300,7 +303,7 @@ export const CalendarMonthView: React.FC<CalendarMonthViewProps> = ({
       <div className="bg-white p-3 rounded-xl border border-slate-200 shadow-xs flex flex-wrap items-center gap-2 text-xs">
         <span className="font-semibold text-slate-600 text-[11px] mr-1 flex items-center gap-1">
           <Layers className="w-3.5 h-3.5 text-teal-600" />
-          <span>Projekt i kalendern (Klicka för att tända/släcka):</span>
+          <span>Välj projekt att visa i kalendern</span>
         </span>
 
         {projects.map(p => {
@@ -309,6 +312,7 @@ export const CalendarMonthView: React.FC<CalendarMonthViewProps> = ({
           return (
             <button
               key={p.id}
+              aria-pressed={isEnabled}
               onClick={() => {
                 setEnabledProjectIds(prev => 
                   prev.includes(p.id) ? prev.filter(id => id !== p.id) : [...prev, p.id]

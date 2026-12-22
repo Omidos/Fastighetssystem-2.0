@@ -11,6 +11,7 @@ import {
   WorkOrder,
 } from '../types/index.ts';
 import { formatSEK, formatDate, getStatusBadgeClasses } from '../utils/formatters.ts';
+import { ProjectPicker } from './ProjectPicker.tsx';
 import { ProjectBoard } from './ProjectBoard.tsx';
 import { ProjectSection } from './Navbar.tsx';
 import { MasterTimeline } from './MasterTimeline.tsx';
@@ -100,6 +101,10 @@ export const ProjectList: React.FC<ProjectListProps> = ({
   const setTimelineStyle = (next: 'interactive' | 'master') => {
     updateProfilePrefs({ viewModes: { 'project-timeline-style': next } });
   };
+  const [listIds, setListIds] = useState<string[]>([]);
+  const [calendarIds, setCalendarIds] = useState<string[]>([]);
+  const calendarSelection = { ids: calendarIds, setIds: setCalendarIds };
+  const calendarProjects = useMemo(() => projects.filter(p => calendarIds.includes(p.id)), [projects, calendarIds]);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedPropertyId, setSelectedPropertyId] = useState<string>('all');
   const [selectedStatus, setSelectedStatus] = useState<string>('active');
@@ -116,7 +121,7 @@ export const ProjectList: React.FC<ProjectListProps> = ({
     return new Map(properties.map(p => [p.id, p]));
   }, [properties]);
 
-  const filteredProjects = useMemo(() => {
+  const matchingProjects = useMemo(() => {
     return projects.filter(p => {
       if (selectedPropertyId !== 'all' && p.propertyId !== selectedPropertyId) return false;
       if (selectedStatus === 'archived') {
@@ -139,6 +144,9 @@ export const ProjectList: React.FC<ProjectListProps> = ({
       return true;
     });
   }, [projects, selectedPropertyId, selectedStatus, selectedType, searchQuery, propertyMap]);
+
+  const filteredProjects = useMemo(() => listIds.length
+    ? matchingProjects.filter(p => listIds.includes(p.id)) : matchingProjects, [matchingProjects, listIds]);
 
   const prjColumns = useMemo<TableColumnDef<Project>[]>(
     () => [
@@ -293,7 +301,7 @@ export const ProjectList: React.FC<ProjectListProps> = ({
               className="ds-segmented-btn cursor-pointer"
             >
               <FolderKanban className="w-3.5 h-3.5" style={{ color: 'var(--ds-accent)' }} />
-              <span>Mina projekt</span>
+              <span>Alla projekt</span>
             </button>
             <button
               type="button"
@@ -395,8 +403,10 @@ export const ProjectList: React.FC<ProjectListProps> = ({
           </div>
 
           {timelineStyle === 'interactive' && onUpdateTask ? (
+            <>
+            <ProjectPicker projects={projects} selection={calendarSelection} />
             <ProjectGanttInteractive
-              projects={projects}
+              projects={calendarProjects}
               properties={properties}
               tasks={tasks}
               workorders={workorders}
@@ -406,8 +416,10 @@ export const ProjectList: React.FC<ProjectListProps> = ({
               onUpdateTask={onUpdateTask}
               onUpdateWorkOrder={onUpdateWorkOrder}
             />
+            </>
           ) : (
             <MasterTimeline
+              selection={calendarSelection}
               projects={projects}
               properties={properties}
               meetings={meetings}
@@ -436,7 +448,7 @@ export const ProjectList: React.FC<ProjectListProps> = ({
           <div className="flex flex-wrap gap-2 items-center">
             {board && <button type="button" className="md:hidden ds-btn-secondary text-xs"
               aria-expanded={filtersOpen} onClick={() => setFiltersOpen(!filtersOpen)}>
-              Filter{[selectedPropertyId !== 'all', selectedType !== 'all', selectedStatus !== 'active'].filter(Boolean).length ? ' •' : ''}
+              Filter{[selectedPropertyId !== 'all', selectedType !== 'all', selectedStatus !== 'active', listIds.length > 0].filter(Boolean).length ? ' •' : ''}
             </button>}
             <div className={board && !filtersOpen ? 'hidden md:contents' : 'contents'}>
             <select
@@ -479,9 +491,11 @@ export const ProjectList: React.FC<ProjectListProps> = ({
                 ))}
             </select>
 
-            {(selectedPropertyId !== 'all' || selectedStatus !== 'active' || selectedType !== 'all' || searchQuery) && (
+            <ProjectPicker projects={matchingProjects} selection={{ ids: listIds, setIds: setListIds }} portfolio />
+            {(listIds.length > 0 || selectedPropertyId !== 'all' || selectedStatus !== 'active' || selectedType !== 'all' || searchQuery) && (
               <button
                 onClick={() => {
+                  setListIds([]);
                   setSelectedPropertyId('all');
                   setSelectedStatus('active');
                   setSelectedType('all');

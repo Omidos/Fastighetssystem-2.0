@@ -159,8 +159,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   );
 
   const visibleProjects = useMemo(() => {
-    const list = projScope === 'mine' ? myProjects : activeProjects;
-    return list.slice(0, 8);
+    return projScope === 'mine' ? myProjects.slice(0, 8) : activeProjects;
   }, [projScope, myProjects, activeProjects]);
 
   const firstName = (activeUser.name || 'Användare').split(/\s+/)[0];
@@ -401,7 +400,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
         </section>
     ),
     projects: (
-<section className="ds-workspace-panel" aria-label="Mina projekt">
+<section className="ds-workspace-panel" aria-label={projScope === 'mine' ? 'Mina projekt' : 'Alla aktiva projekt'}>
           <div className="ds-workspace-header flex-wrap">
             <div className="flex items-center gap-2.5 min-w-0">
               <span
@@ -410,7 +409,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               >
                 <FolderKanban className="w-4 h-4" />
               </span>
-              <h2 className="text-sm font-bold tracking-tight">Mina projekt</h2>
+              <h2 className="text-sm font-bold tracking-tight">{projScope === 'mine' ? 'Mina projekt' : 'Alla aktiva projekt'}</h2>
             </div>
 
             <div className="ds-segmented">

@@ -2720,6 +2720,7 @@ export default function App() {
                 {currentView === 'projects' && (
                   <>
                     <ProjectList
+                      key={activeUser.id}
                       onMoveProject={async (project, status) => {
                         if (!canAccess(activeUser, 'projects', 'edit') || project.archived || project.status === 'Avslutat' || status === 'Avslutat')
                           throw new Error('Öppna projektet för att kontrollera behörighet och status.');

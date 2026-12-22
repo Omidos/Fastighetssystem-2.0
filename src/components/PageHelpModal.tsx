@@ -33,9 +33,9 @@ export const PAGE_HELP: Record<string, PageHelpEntry> = {
   },
   projects: {
     title: 'Projekt, Kalender & Årshjul',
-    what: 'Större lokalanpassningar, IT-/teknikutbyggnad, OVK, säkerhetsprojekt och ombyggnation med Mina projekt, Kalender och Årshjul.',
+    what: 'Större lokalanpassningar, IT-/teknikutbyggnad, OVK, säkerhetsprojekt och ombyggnation med Alla projekt, Kalender och Årshjul.',
     how: [
-      'Växla överst mellan "Mina projekt", "Kalender" (Gantt och månadsvy) samt "Årshjul".',
+      'Växla överst mellan "Alla projekt", "Kalender" (Gantt och månadsvy) samt "Årshjul".',
       'Klicka på ett projekt för att öppna projektets arbetsyta med Översikt, Milstolpar, Kanban, Checklistor, Dokumentmappar och Möten & Protokoll.',
       'Projekt med budget följs automatiskt upp i Ekonomi → Beställningslista och Investeringsunderlag.',
     ],

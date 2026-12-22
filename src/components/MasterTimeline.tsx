@@ -1,6 +1,7 @@
 import React, { useEffect, useState, useMemo } from 'react';
 import { Project, Property, ProjectMeeting, ProjectMilestone } from '../types/index.ts';
 import { formatDate, formatSEK, getStatusBadgeClasses } from '../utils/formatters.ts';
+import { ProjectPicker, type ProjectSelection } from './ProjectPicker.tsx';
 import { CalendarMonthView } from './CalendarMonthView.tsx';
 import { useUserPrefs } from '../utils/userPrefsContext.tsx';
 import { 
@@ -25,6 +26,7 @@ import {
 } from 'lucide-react';
 
 interface MasterTimelineProps {
+  selection: ProjectSelection;
   projects: Project[];
   properties: Property[];
   meetings: ProjectMeeting[];
@@ -32,6 +34,7 @@ interface MasterTimelineProps {
 }
 
 export const MasterTimeline: React.FC<MasterTimelineProps> = ({
+  selection,
   projects,
   properties,
   meetings,
@@ -70,9 +73,12 @@ export const MasterTimeline: React.FC<MasterTimelineProps> = ({
   // Current system date for calculations
   const today = useMemo(() => new Date('2026-09-24T00:00:00'), []);
 
+  const scopedProjects = useMemo(() => viewMode === 'sideBySide' || viewMode === 'calendar'
+    ? projects : projects.filter(p => selection.ids.includes(p.id)), [projects, selection.ids, viewMode]);
+
   // Calculate detailed day metrics for each project
   const projectMetrics = useMemo(() => {
-    return projects.map(p => {
+    return scopedProjects.map(p => {
       const start = new Date(p.startDate);
       const end = new Date(p.endDate);
       const now = today.getTime();
@@ -128,7 +134,7 @@ export const MasterTimeline: React.FC<MasterTimelineProps> = ({
         endDateObj: end,
       };
     });
-  }, [projects, today, propertyMap]);
+  }, [scopedProjects, today, propertyMap]);
 
   // Filtered and sorted project metrics
   const filteredMetrics = useMemo(() => {
@@ -146,10 +152,10 @@ export const MasterTimeline: React.FC<MasterTimelineProps> = ({
 
   // Overall timeline bounds (earliest start to latest end)
   const timelineBounds = useMemo(() => {
-    if (projects.length === 0) return { start: new Date('2026-01-01'), end: new Date('2027-01-01'), totalDays: 365 };
+    if (scopedProjects.length === 0) return { start: new Date('2026-01-01'), end: new Date('2027-01-01'), totalDays: 365 };
 
-    const startTimes = projects.map(p => new Date(p.startDate).getTime());
-    const endTimes = projects.map(p => new Date(p.endDate).getTime());
+    const startTimes = scopedProjects.map(p => new Date(p.startDate).getTime());
+    const endTimes = scopedProjects.map(p => new Date(p.endDate).getTime());
     
     // Pad by 15 days before and after for visual buffer
     const minTime = Math.min(...startTimes) - (15 * 86400000);
@@ -160,7 +166,7 @@ export const MasterTimeline: React.FC<MasterTimelineProps> = ({
     const totalDays = Math.max(1, Math.round((maxTime - minTime) / 86400000));
 
     return { start: minDate, end: maxDate, totalDays };
-  }, [projects]);
+  }, [scopedProjects]);
 
   // Helper to calculate percentage position on the global timeline
   const getTimelinePosition = (dateStr: string) => {
@@ -184,12 +190,7 @@ export const MasterTimeline: React.FC<MasterTimelineProps> = ({
     });
   };
 
-  const comparisonMetrics = useMemo(() => {
-    const ids = selectedForComparison.length > 0 
-      ? selectedForComparison 
-      : filteredMetrics.slice(0, 3).map(m => m.project.id);
-    return projectMetrics.filter(m => ids.includes(m.project.id));
-  }, [selectedForComparison, filteredMetrics, projectMetrics]);
+  const comparisonMetrics = filteredMetrics.filter(m => selectedForComparison.includes(m.project.id));
 
   return (
     <div className="space-y-6">
@@ -341,10 +342,14 @@ export const MasterTimeline: React.FC<MasterTimelineProps> = ({
         </div>
       </div>
 
+      {(viewMode === 'gantt' || viewMode === 'milestonesList') && (
+        <ProjectPicker projects={projects} selection={selection} />
+      )}
       {/* VIEW 0: REAL 7-COLUMN MONTH CALENDAR */}
       {viewMode === 'calendar' && (
         <CalendarMonthView
-          projects={projects}
+          selection={selection}
+          projects={projects.filter(p => selectedPropertyId === 'all' || p.propertyId === selectedPropertyId)}
           properties={properties}
           meetings={meetings}
           onSelectProject={onSelectProject}
@@ -525,6 +530,8 @@ export const MasterTimeline: React.FC<MasterTimelineProps> = ({
                 return (
                   <button
                     key={m.project.id}
+                    aria-pressed={isSelected}
+                    title={m.project.name}
                     onClick={() => toggleCompare(m.project.id)}
                     className={`px-2.5 py-1 rounded-md text-[11px] font-semibold border transition-all cursor-pointer ${
                       isSelected
