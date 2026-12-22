@@ -1,6 +1,8 @@
+import { isProjectLeader } from '../utils/projectScope.ts';
 import React, { useState, useMemo } from 'react';
 import { getRecordLockState } from '../utils/omniIndexedDb.ts';
 import {
+  AppUser,
   PlannedAction,
   Project,
   ProjectMeeting,
@@ -36,6 +38,7 @@ import {
 } from 'lucide-react';
 
 interface ProjectListProps {
+  activeUser: AppUser;
   projects: Project[];
   properties: Property[];
   meetings?: ProjectMeeting[];
@@ -66,6 +69,7 @@ interface ProjectListProps {
 }
 
 export const ProjectList: React.FC<ProjectListProps> = ({
+  activeUser,
   projects,
   properties,
   meetings = [],
@@ -101,7 +105,8 @@ export const ProjectList: React.FC<ProjectListProps> = ({
   const setTimelineStyle = (next: 'interactive' | 'master') => {
     updateProfilePrefs({ viewModes: { 'project-timeline-style': next } });
   };
-  const [listIds, setListIds] = useState<string[]>([]);
+  const mineSelection = useState<string[]>([]);
+  const teamSelection = useState<string[]>([]);
   const [calendarIds, setCalendarIds] = useState<string[]>([]);
   const calendarSelection = { ids: calendarIds, setIds: setCalendarIds };
   const calendarProjects = useMemo(() => projects.filter(p => calendarIds.includes(p.id)), [projects, calendarIds]);
@@ -112,6 +117,7 @@ export const ProjectList: React.FC<ProjectListProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [localSubView, setLocalSubView] = useState<ProjectSection>(subView);
   const activeSubView = onSubViewChange ? subView : localSubView;
+  const [listIds, setListIds] = activeSubView === 'portfolio' ? mineSelection : teamSelection;
   const setSubView = (next: ProjectSection) => {
     if (onSubViewChange) onSubViewChange(next);
     else setLocalSubView(next);
@@ -123,6 +129,7 @@ export const ProjectList: React.FC<ProjectListProps> = ({
 
   const matchingProjects = useMemo(() => {
     return projects.filter(p => {
+      if (activeSubView === 'portfolio' && !isProjectLeader(p, activeUser)) return false;
       if (selectedPropertyId !== 'all' && p.propertyId !== selectedPropertyId) return false;
       if (selectedStatus === 'archived') {
         if (!p.archived) return false;
@@ -143,7 +150,7 @@ export const ProjectList: React.FC<ProjectListProps> = ({
       }
       return true;
     });
-  }, [projects, selectedPropertyId, selectedStatus, selectedType, searchQuery, propertyMap]);
+  }, [projects, activeSubView, activeUser, selectedPropertyId, selectedStatus, selectedType, searchQuery, propertyMap]);
 
   const filteredProjects = useMemo(() => listIds.length
     ? matchingProjects.filter(p => listIds.includes(p.id)) : matchingProjects, [matchingProjects, listIds]);
@@ -297,7 +304,19 @@ export const ProjectList: React.FC<ProjectListProps> = ({
               aria-selected={activeSubView === 'portfolio'}
               data-active={activeSubView === 'portfolio' ? 'true' : 'false'}
               onClick={() => setSubView('portfolio')}
-              title="Visa projektportfölj, budget och progress"
+              title="Visa projekt där du är projektledare"
+              className="ds-segmented-btn cursor-pointer"
+            >
+              <FolderKanban className="w-3.5 h-3.5" style={{ color: 'var(--ds-accent)' }} />
+              <span>Mina projekt</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeSubView === 'all'}
+              data-active={activeSubView === 'all' ? 'true' : 'false'}
+              onClick={() => setSubView('all')}
+              title="Visa hela teamets projekt"
               className="ds-segmented-btn cursor-pointer"
             >
               <FolderKanban className="w-3.5 h-3.5" style={{ color: 'var(--ds-accent)' }} />

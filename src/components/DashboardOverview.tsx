@@ -1,3 +1,4 @@
+import { isUserMatch, isProjectLeader } from '../utils/projectScope.ts';
 import { isDemoRuntime } from '../utils/standaloneMode.ts';
 import type { LinkedReminderRef } from '../utils/reminderTodoSync.ts';
 import React, { useMemo, useRef, useState } from 'react';
@@ -78,15 +79,6 @@ function formatTodaySwedish(): string {
   }
 }
 
-function isUserMatch(candidate: string | undefined, user: AppUser): boolean {
-  if (!candidate) return false;
-  const c = candidate.trim().toLowerCase();
-  const full = (user.name || '').trim().toLowerCase();
-  const first = full.split(/\s+/)[0] || '';
-  const uname = (user.username || '').trim().toLowerCase();
-  return c === full || (first.length > 2 && c.includes(first)) || (uname.length > 1 && c === uname);
-}
-
 export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   activeUser,
   onSaveOverview,
@@ -148,13 +140,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
 
   const myProjects = useMemo(
     () =>
-      activeProjects.filter(
-        (p) =>
-          isUserMatch(p.projectLeader, activeUser) ||
-          (activeUser.email &&
-            p.projectLeaderEmail &&
-            p.projectLeaderEmail.toLowerCase() === activeUser.email.toLowerCase())
-      ),
+      activeProjects.filter(p => isProjectLeader(p, activeUser)),
     [activeProjects, activeUser]
   );
 

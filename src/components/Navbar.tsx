@@ -109,7 +109,7 @@ export type DeepNavTarget =
 
 export type LokalSection = 'list' | 'map' | 'compare' | 'passage' | 'boundaries' | 'drawings';
 export type EconomySubTab = 'ledger' | 'annual' | 'budget' | 'investments' | 'suppliers' | 'outcome';
-export type ProjectSection = 'portfolio' | 'timeline' | 'annual';
+export type ProjectSection = 'portfolio' | 'all' | 'timeline' | 'annual';
 export type SettingsSubTab =
   | 'appearance'
   | 'modules'
