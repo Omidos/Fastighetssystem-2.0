@@ -78,7 +78,12 @@ Designprincip: [visuellt först, text i andra hand](docs/DESIGN.md).
 ## Kom igång (release)
 
 För den gemensamma ZIP-filen för Windows och Linux x64 ingår Node.js.
-Packa upp hela arkivet i en lokal mapp utanför OneDrive och öppna mappen Fastighetssystem.
+Vid start från OneDrive ligger databasen, loggarna och säkerhetskopiorna lokalt
+på varje dator per användare. Detta ger ingen delad databas. Startaren visar
+arbetsmappens sökväg. Säkerhetskopiera den mappen. Behåll programmappens namn
+och sökväg vid uppdatering, eftersom en annan sökväg ger en separat arbetsmapp.
+
+Packa upp hela arkivet i en lokal mapp eller i OneDrive och öppna mappen Fastighetssystem.
 
 - **Windows** Dubbelklicka på `Starta-Fastighetssystem.bat`.
 - **Linux** Kör `bash Starta-Fastighetssystem.sh`.

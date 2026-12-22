@@ -9,10 +9,31 @@ const { spawn, spawnSync } = require('node:child_process');
 const { setTimeout: sleep } = require('node:timers/promises');
 
 const team = process.env.FASTIGHET_TEAM_WORK && process.env.FASTIGHET_TEAM_DATA && fs.existsSync(path.join(__dirname,'team.cjs'));
-const root = fs.realpathSync(team ? process.env.FASTIGHET_TEAM_WORK : __dirname);
-const portable = !team && fs.existsSync(path.join(root, 'runtime', 'node.exe')) &&
-  fs.existsSync(path.join(root, 'runtime', 'node'));
+const source = fs.realpathSync(__dirname);
+const portable = !team && fs.existsSync(path.join(source, 'runtime', 'node.exe')) &&
+  fs.existsSync(path.join(source, 'runtime', 'node'));
 const win = process.platform === 'win32';
+const syncRoots = ['OneDrive', 'OneDriveCommercial', 'OneDriveConsumer', 'FASTIGHET_ONEDRIVE_ROOT', 'FASTIGHET_SYNC_DIR'];
+function synced(target) {
+  return target.split(path.sep).some(segment => /^onedrive(?:$| - )/i.test(segment)) ||
+    syncRoots.some(key => {
+      const dir = process.env[key]?.trim();
+      if (!dir) return false;
+      const rel = path.relative(dir, target);
+      return !path.isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + path.sep);
+    });
+}
+const redirected = portable && synced(source);
+function workDirectory() {
+  if (team) return fs.realpathSync(process.env.FASTIGHET_TEAM_WORK);
+  if (!redirected) return source;
+  const home = require('node:os').homedir();
+  const base = win ? process.env.LOCALAPPDATA || path.join(home, 'AppData', 'Local')
+    : process.env.XDG_DATA_HOME || path.join(home, '.local', 'share');
+  const key = crypto.createHash('sha256').update(win ? source.toLowerCase() : source).digest('hex').slice(0, 20);
+  return path.resolve(base, 'Fastighetssystem', 'OneDriveStart', key);
+}
+const root = workDirectory();
 const preferredPort = '3086';
 const reservePort = '3087';
 let port = preferredPort;
@@ -20,7 +41,7 @@ const localUrl = () => 'http://127.0.0.1:' + port + '/';
 const tagPattern = /^v(\d{4})\.(\d{2})\.(\d{2})(?:\.(\d+))?(?:-(\d{4}))?$/;
 const localTag = tag => tagPattern.test(tag);
 const repo = 'Omidos/Fastighetssystem-2.0';
-const app = path.join(team ? __dirname : root, 'app');
+const app = path.join(source, 'app');
 const data = path.join(root, 'data');
 const backup = path.join(root, 'backup');
 const db = path.join(root, 'fastighet.db');
@@ -50,16 +71,27 @@ function writeUpdateStatus(patch) {
 }
 
 function checkLocalRoot() {
-  const roots = [process.env.OneDrive, process.env.OneDriveCommercial, process.env.OneDriveConsumer, process.env.FASTIGHET_ONEDRIVE_ROOT, process.env.FASTIGHET_SYNC_DIR];
   for (const item of [root, data, backup, db]) {
-    const target = fs.existsSync(item) ? fs.realpathSync(item) : item;
-    if (target.startsWith('\\\\') || target.split(path.sep).some(segment => /^onedrive(?:$| - )/i.test(segment)) ||
-        roots.some(dir => {
-          if (!dir) return false;
-          const rel = path.relative(dir, target);
-          return !path.isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + path.sep);
-        })) throw Error('Starten stoppades före uppdatering. Arbetsfilerna finns i OneDrive. Kör den lokala startfilen. Vid övergång från 1432, följ guiden för Starta-Fastighetssystem.bat --lokal-overgang. Inga data flyttades.');
+    let parent = item;
+    while (!fs.existsSync(parent) && parent !== path.dirname(parent)) parent = path.dirname(parent);
+    const target = path.resolve(fs.realpathSync(parent), path.relative(parent, item));
+    if (target.startsWith('\\') || synced(target)) {
+      throw Error('Arbetsmappen måste ligga lokalt utanför OneDrive. Inga data flyttades.');
+    }
   }
+}
+
+function prepareLocalWorkspace(args) {
+  checkLocalRoot();
+  if (args.includes('--update')) throw Error('Stäng servern och uppdatera programfilerna i samma OneDrive-mapp.');
+  if (!args.includes('--stop') && ['fastighet.db', 'fastighet.db-wal', 'fastighet.db-journal',
+      'data/fastighet-local.db', 'data/fastighet-databas.json', 'fastighet-databas.json', 'shared-data']
+      .some(name => fs.existsSync(path.join(source, name)))) {
+    throw Error('Befintliga data i OneDrive. Ingen ny databas skapades. Använd den befintliga installationen eller teamstarten.');
+  }
+  fs.mkdirSync(root, { recursive: true, mode: 0o700 });
+  checkLocalRoot();
+  console.log('Start från OneDrive. Databasen är lokal för denna dator och användare. Arbetsmapp: ' + root);
 }
 
 // Called under launcher.lock only after checking that no managed server remains.
@@ -788,6 +820,7 @@ async function watchLoop() {
 
 async function main() {
   const args = process.argv.slice(2);
+  if (redirected) prepareLocalWorkspace(args);
   if (args.includes('--watch')) { checkLocalRoot(); await watchLoop(); return; }
   const updateMode = args.includes('--update');
   const loginMode = args.includes('--login');

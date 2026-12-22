@@ -1,6 +1,11 @@
 Fastighetssystem för Windows och Linux, x64
 
-Packa upp hela ZIP-filen i en lokal, skrivbar mapp utanför OneDrive.
+Vid start från OneDrive ligger databasen, loggarna och säkerhetskopiorna lokalt
+på varje dator per användare. Detta ger ingen delad databas. Startaren visar
+arbetsmappens sökväg. Säkerhetskopiera den mappen. Behåll programmappens namn
+och sökväg vid uppdatering, eftersom en annan sökväg ger en separat arbetsmapp.
+
+Packa upp hela ZIP-filen i en lokal mapp eller i OneDrive.
 Öppna mappen Fastighetssystem. Behåll alla filer och mappar tillsammans.
 
 Windows: Dubbelklicka på Starta-Fastighetssystem.bat i den uppackade mappen.
@@ -12,5 +17,5 @@ För att stänga servern, kör samma startfil med --stop. Med --check kontroller
 
 Det här är lokal SQLite-drift. En ny mapp startar med en ny databas.
 Befintliga JSON-filer och teaminstallationer importeras inte automatiskt.
-Spara hela mappen. fastighet.db, data och backup hör till din installation.
+Vid lokal start sparar du hela mappen. fastighet.db, data och backup hör till din installation.
 Stäng servern och säkerhetskopiera hela mappen före en uppdatering.

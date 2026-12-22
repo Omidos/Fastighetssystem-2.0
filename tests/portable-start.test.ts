@@ -38,3 +38,34 @@ it('uses only the bundled runtimes without a second extraction', () => {
     expect(script).not.toMatch(/Expand-Archive|powershell|curl|https?:|tar -|unzip/i);
   }
 });
+
+it('keeps portable OneDrive sessions local and refuses to hide existing data', () => {
+  const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'portable-test-'));
+  const src = path.join(temp, 'Sync', 'Fastighetssystem');
+  const local = path.join(temp, 'local');
+  try {
+    for (const file of ['runtime/node', 'runtime/node.exe', 'app/dist/index.html', 'app/package.json',
+      'app/server.bundle.cjs', 'app/preUpdateBackup.bundle.cjs', 'app/fastighet-local.cjs']) {
+      const target = path.join(src, file);
+      fs.mkdirSync(path.dirname(target), {recursive: true});
+      fs.writeFileSync(target, '');
+    }
+    fs.writeFileSync(path.join(src, 'app/.fastighet-sqlite-release'), 'v2026.12.22-1327');
+    const script = path.join(src, 'fastighet-start.cjs');
+    fs.copyFileSync('distribution/sqlite/fastighet-start.cjs', script);
+    const check = (base = local) => spawnSync(process.execPath, [script, '--check'], {
+      env: { ...process.env, OneDriveCommercial: path.dirname(src), XDG_DATA_HOME: base, LOCALAPPDATA: base },
+      encoding: 'utf8', timeout: 5000,
+    });
+    expect(check(path.join(src, 'nested')).status).toBe(1);
+    expect(fs.existsSync(path.join(src, 'nested'))).toBe(false);
+    expect(check().status).toBe(0);
+    expect(check().stdout).toContain(local);
+    expect(fs.existsSync(path.join(src, 'data'))).toBe(false);
+    fs.writeFileSync(path.join(src, 'fastighet.db'), 'test');
+    expect(check().stderr).toContain('Befintliga data');
+    expect(fs.readFileSync(path.join(src, 'fastighet.db'), 'utf8')).toBe('test');
+  } finally {
+    fs.rmSync(temp, {recursive: true, force: true});
+  }
+});

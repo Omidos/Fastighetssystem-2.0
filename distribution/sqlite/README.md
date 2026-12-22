@@ -2,7 +2,12 @@
 
 ## Gemensam ZIP för Windows och Linux x64
 
-Packa upp hela ZIP-filen lokalt utanför OneDrive. Kör
+Vid start från OneDrive ligger databasen, loggarna och säkerhetskopiorna lokalt
+på varje dator per användare. Detta ger ingen delad databas. Startaren visar
+arbetsmappens sökväg. Säkerhetskopiera den mappen. Behåll programmappens namn
+och sökväg vid uppdatering, eftersom en annan sökväg ger en separat arbetsmapp.
+
+Packa upp hela ZIP-filen lokalt eller i OneDrive. Kör
 `Starta-Fastighetssystem.bat` på Windows eller `bash Starta-Fastighetssystem.sh` på Linux.
 Båda använder samma app och varsin medföljande Node 24. Normal start och
 `--check` fungerar utan GitHub. Använd `--stop` för att stänga servern.
