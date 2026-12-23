@@ -333,15 +333,7 @@ export function FastighetshjalpenFolderImportPanel(props: { properties: Property
   };
 
   return (
-    <section aria-label="Fastighetshjälpen: importera mapp" className="p-4 space-y-3" style={box}>
-      <h2 className="text-sm font-semibold flex items-center gap-2" style={{ color: 'var(--ds-ink-strong)' }}>
-        <FolderOpen size={16} aria-hidden="true" /> Fastighetshjälpen sorterar mapp (avtal, ritningar, dokument)
-      </h2>
-      <p className="text-xs" style={{ color: 'var(--ds-muted)' }}>
-        Välj en mapp (t.ex. OneDrive-synkad). All tolkning sker i RAM — inga cache- eller
-        tempfiler skrivs, källmappen ändras aldrig. Fastighetshjälpen föreslår placering per fastighet
-        och kategori; du bekräftar, och varje placering kan ångras.
-      </p>
+    <section aria-label="Importera mapp" className="min-w-0 max-w-full space-y-2">
       <input
         ref={inputRef}
         type="file"
@@ -350,9 +342,9 @@ export function FastighetshjalpenFolderImportPanel(props: { properties: Property
         webkitdirectory=""
         onChange={(e) => void onFiles(e.target.files)}
       />
-      <button type="button" disabled={busy} className="ds-btn-primary px-3 py-1.5 text-xs"
+      <button type="button" disabled={busy} className="ds-btn-secondary px-3 py-1.5 text-xs"
         onClick={() => inputRef.current?.click()}>
-        {busy ? 'Bearbetar i minnet…' : 'Välj mapp att tolka'}
+        {busy ? 'Bearbetar i minnet…' : 'Välj mapp'}
       </button>
       {status && <p className="text-xs" role="status" style={{ color: 'var(--ds-muted)' }}>{status}</p>}
       {plan.length > 0 && (

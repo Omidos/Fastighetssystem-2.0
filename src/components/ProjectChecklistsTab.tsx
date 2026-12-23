@@ -13,6 +13,7 @@ import {
   ClipboardList,
   FolderPlus,
   Plus,
+  X,
   Trash2,
 } from 'lucide-react';
 
@@ -250,10 +251,11 @@ export const ProjectChecklistsTab: React.FC<ProjectChecklistsTabProps> = ({
           <button
             type="button"
             onClick={() => setShowCustomForm((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-800 cursor-pointer self-start md:self-auto"
+            aria-label={showCustomForm ? 'Stäng formulär' : 'Ny egen checklista'}
+            title={showCustomForm ? 'Stäng formulär' : 'Ny egen checklista'}
+            className="ds-btn-secondary ds-icon-btn shrink-0 cursor-pointer"
           >
-            <Plus className="w-3.5 h-3.5" />
-            <span>{showCustomForm ? 'Stäng formulär' : 'Ny egen checklista'}</span>
+            {showCustomForm ? <X className="w-4 h-4" aria-hidden="true" /> : <Plus className="w-4 h-4" aria-hidden="true" />}
           </button>
         </div>
       )}
@@ -491,10 +493,11 @@ export const ProjectChecklistsTab: React.FC<ProjectChecklistsTabProps> = ({
                       type="button"
                       disabled={saving || !(newItemDrafts[cl.id] || '').trim()}
                       onClick={() => handleAddItem(cl.id)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white cursor-pointer disabled:opacity-40"
+                      aria-label="Lägg till checklistpunkt"
+                      title="Lägg till checklistpunkt"
+                      className="ds-btn-secondary ds-icon-btn shrink-0 cursor-pointer"
                     >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>Lägg till</span>
+                      <Plus className="w-4 h-4" aria-hidden="true" />
                     </button>
                   </div>
                 )}

@@ -513,14 +513,6 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
 
   return (
     <div className="space-y-4">
-      <ProjectModulePanel
-        project={project}
-        properties={properties.length ? properties : property ? [property] : []}
-        workorders={workorders}
-        canEdit={canEdit}
-        onUpdateProject={onUpdateProject}
-        onSwitchTab={onSwitchTab ? () => onSwitchTab('checklists') : undefined}
-      />
       {saveMessage && (
         <div
           className="px-4 py-2.5 rounded-xl flex items-center justify-between gap-2 text-xs"
@@ -543,6 +535,155 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
           </button>
         </div>
       )}
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* Kontakter */}
+        <div className="ds-card p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <User className="w-4 h-4 shrink-0" style={{ color: 'var(--ds-accent)' }} />
+              <h3 className="text-xs font-bold leading-snug break-words" style={{ color: 'var(--ds-ink-strong)' }}>
+                Projektkontakter ({(project.contacts || []).length})
+              </h3>
+            </div>
+            {canEdit && (
+              <button
+                type="button"
+                onClick={() => setContactModalOpen(true)}
+                aria-label="Lägg till projektkontakt"
+                title="Lägg till projektkontakt"
+                className="ds-btn-secondary ds-icon-btn shrink-0 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          {project.diaryNumber && (
+            <div className="text-xs flex items-center gap-2">
+              <span style={{ color: 'var(--ds-muted)' }}>Diarienummer:</span>
+              <span className="font-mono font-semibold tabular-nums" style={{ color: 'var(--ds-ink-strong)' }}>
+                {project.diaryNumber}
+              </span>
+            </div>
+          )}
+
+          {(project.contacts || []).length === 0 ? (
+            <p className="text-xs" style={{ color: 'var(--ds-muted)' }}>
+              Inga projektkontakter inlagda ännu.
+            </p>
+          ) : (
+            <div className="divide-y" style={{ borderColor: 'var(--ds-border-soft)' }}>
+              {(project.contacts || []).map((c) => (
+                <div key={c.id} className="py-2 flex items-start justify-between gap-2 text-xs">
+                  <div className="min-w-0">
+                    <div className="font-semibold" style={{ color: 'var(--ds-ink-strong)' }}>
+                      {c.name}
+                      {c.role && (
+                        <span className="font-normal ml-1.5" style={{ color: 'var(--ds-muted)' }}>
+                          · {c.role}
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] mt-0.5" style={{ color: 'var(--ds-muted)' }}>
+                      {c.organization && <span>{c.organization}</span>}
+                      {c.phone && <span className="font-mono tabular-nums">{c.phone}</span>}
+                      {c.email && <span>{c.email}</span>}
+                    </div>
+                  </div>
+                  {canEdit && (
+                    <PurgeOnly><button
+                      type="button"
+                      onClick={() => handleDeleteContact(c.id)}
+                      className="p-1 rounded hover:bg-rose-500/10 cursor-pointer shrink-0"
+                      style={{ color: 'var(--ds-muted)' }}
+                      aria-label={`Ta bort ${c.name}`}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button></PurgeOnly>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Flytt & avveckling */}
+        <div className="ds-card p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2 min-w-0">
+              <ArrowRightLeft className="w-4 h-4 shrink-0" style={{ color: 'var(--ds-accent)' }} />
+              <h3 className="text-xs font-bold leading-snug break-words" style={{ color: 'var(--ds-ink-strong)' }}>
+                Flytt &amp; avveckling ({(project.relocations || []).length})
+              </h3>
+            </div>
+            {canEdit && (
+              <button
+                type="button"
+                onClick={() => setRelocModalOpen(true)}
+                aria-label="Lägg till flytt"
+                title="Lägg till flytt"
+                className="ds-btn-secondary ds-icon-btn shrink-0 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" aria-hidden="true" />
+              </button>
+            )}
+          </div>
+
+          {(project.relocations || []).length === 0 ? (
+            <p className="text-xs" style={{ color: 'var(--ds-muted)' }}>
+              Inga flytt- eller avvecklingskopplingar registrerade.
+            </p>
+          ) : (
+            <div className="divide-y" style={{ borderColor: 'var(--ds-border-soft)' }}>
+              {(project.relocations || []).map((r) => (
+                <div key={r.id} className="py-2 flex items-start justify-between gap-2 text-xs">
+                  <div className="min-w-0">
+                    <div className="font-semibold" style={{ color: 'var(--ds-ink-strong)' }}>
+                      {r.fromAddress} → {r.toAddress}
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2 text-[11px] mt-0.5" style={{ color: 'var(--ds-muted)' }}>
+                      {r.responsibility && <span>Ansvar: {r.responsibility}</span>}
+                      {r.dismantle && (
+                        <span
+                          className="px-1.5 py-0.5 rounded font-semibold border"
+                          style={{
+                            borderColor: 'var(--ds-border)',
+                            color: 'var(--ds-warn)',
+                          }}
+                        >
+                          Nedmontering
+                        </span>
+                      )}
+                      {r.notes && <span>{r.notes}</span>}
+                    </div>
+                  </div>
+                  {canEdit && (
+                    <PurgeOnly><button
+                      type="button"
+                      onClick={() => handleDeleteRelocation(r.id)}
+                      className="p-1 rounded hover:bg-rose-500/10 cursor-pointer shrink-0"
+                      style={{ color: 'var(--ds-muted)' }}
+                      aria-label="Ta bort flyttkoppling"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button></PurgeOnly>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      <ProjectModulePanel
+        project={project}
+        properties={properties.length ? properties : property ? [property] : []}
+        workorders={workorders}
+        canEdit={canEdit}
+        onUpdateProject={onUpdateProject}
+        onSwitchTab={onSwitchTab ? () => onSwitchTab('checklists') : undefined}
+      />
 
       {/* Nästa steg, öppna uppgifter & snabblänkar — allt viktigt samlat direkt på första fliken */}
       <div
@@ -1317,9 +1458,9 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
           </div>
         </div>
 
-        {/* Fördjupning: tidslinje, kontakter och flytt */}
+        {/* Tidslinje */}
         <details className="order-3 xl:col-span-12 ds-card p-4">
-          <summary className="cursor-pointer text-sm font-semibold">Tidslinje och fler projektdetaljer</summary>
+          <summary className="cursor-pointer text-sm font-semibold">Tidslinje</summary>
           <div className="mt-4 space-y-4">
           <StageTimeline
             stages={projectStages}
@@ -1343,144 +1484,6 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
             }
           />
 
-          {/* Projektkontakter, Diarienummer & Flytt/Avveckling */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            {/* Kontakter */}
-            <div className="ds-card p-4 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <User className="w-4 h-4 shrink-0" style={{ color: 'var(--ds-accent)' }} />
-                  <h3 className="text-xs font-bold uppercase tracking-wide" style={{ color: 'var(--ds-ink-strong)' }}>
-                    Projektkontakter ({(project.contacts || []).length})
-                  </h3>
-                </div>
-                {canEdit && (
-                  <button
-                    type="button"
-                    onClick={() => setContactModalOpen(true)}
-                    className="ds-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-xs cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Kontakt</span>
-                  </button>
-                )}
-              </div>
-
-              {project.diaryNumber && (
-                <div className="text-xs flex items-center gap-2">
-                  <span style={{ color: 'var(--ds-muted)' }}>Diarienummer:</span>
-                  <span className="font-mono font-semibold tabular-nums" style={{ color: 'var(--ds-ink-strong)' }}>
-                    {project.diaryNumber}
-                  </span>
-                </div>
-              )}
-
-              {(project.contacts || []).length === 0 ? (
-                <p className="text-xs" style={{ color: 'var(--ds-muted)' }}>
-                  Inga projektkontakter inlagda ännu.
-                </p>
-              ) : (
-                <div className="divide-y" style={{ borderColor: 'var(--ds-border-soft)' }}>
-                  {(project.contacts || []).map((c) => (
-                    <div key={c.id} className="py-2 flex items-start justify-between gap-2 text-xs">
-                      <div className="min-w-0">
-                        <div className="font-semibold" style={{ color: 'var(--ds-ink-strong)' }}>
-                          {c.name}
-                          {c.role && (
-                            <span className="font-normal ml-1.5" style={{ color: 'var(--ds-muted)' }}>
-                              · {c.role}
-                            </span>
-                          )}
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2 text-[11px] mt-0.5" style={{ color: 'var(--ds-muted)' }}>
-                          {c.organization && <span>{c.organization}</span>}
-                          {c.phone && <span className="font-mono tabular-nums">{c.phone}</span>}
-                          {c.email && <span>{c.email}</span>}
-                        </div>
-                      </div>
-                      {canEdit && (
-                        <PurgeOnly><button
-                          type="button"
-                          onClick={() => handleDeleteContact(c.id)}
-                          className="p-1 rounded hover:bg-rose-500/10 cursor-pointer shrink-0"
-                          style={{ color: 'var(--ds-muted)' }}
-                          aria-label={`Ta bort ${c.name}`}
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button></PurgeOnly>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Flytt & avveckling */}
-            <div className="ds-card p-4 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2 min-w-0">
-                  <ArrowRightLeft className="w-4 h-4 shrink-0" style={{ color: 'var(--ds-accent)' }} />
-                  <h3 className="text-xs font-bold uppercase tracking-wide" style={{ color: 'var(--ds-ink-strong)' }}>
-                    Flytt &amp; avveckling ({(project.relocations || []).length})
-                  </h3>
-                </div>
-                {canEdit && (
-                  <button
-                    type="button"
-                    onClick={() => setRelocModalOpen(true)}
-                    className="ds-btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-xs cursor-pointer"
-                  >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Flytt</span>
-                  </button>
-                )}
-              </div>
-
-              {(project.relocations || []).length === 0 ? (
-                <p className="text-xs" style={{ color: 'var(--ds-muted)' }}>
-                  Inga flytt- eller avvecklingskopplingar registrerade.
-                </p>
-              ) : (
-                <div className="divide-y" style={{ borderColor: 'var(--ds-border-soft)' }}>
-                  {(project.relocations || []).map((r) => (
-                    <div key={r.id} className="py-2 flex items-start justify-between gap-2 text-xs">
-                      <div className="min-w-0">
-                        <div className="font-semibold" style={{ color: 'var(--ds-ink-strong)' }}>
-                          {r.fromAddress} → {r.toAddress}
-                        </div>
-                        <div className="flex flex-wrap items-center gap-2 text-[11px] mt-0.5" style={{ color: 'var(--ds-muted)' }}>
-                          {r.responsibility && <span>Ansvar: {r.responsibility}</span>}
-                          {r.dismantle && (
-                            <span
-                              className="px-1.5 py-0.5 rounded font-semibold border"
-                              style={{
-                                borderColor: 'var(--ds-border)',
-                                color: 'var(--ds-warn)',
-                              }}
-                            >
-                              Nedmontering
-                            </span>
-                          )}
-                          {r.notes && <span>{r.notes}</span>}
-                        </div>
-                      </div>
-                      {canEdit && (
-                        <PurgeOnly><button
-                          type="button"
-                          onClick={() => handleDeleteRelocation(r.id)}
-                          className="p-1 rounded hover:bg-rose-500/10 cursor-pointer shrink-0"
-                          style={{ color: 'var(--ds-muted)' }}
-                          aria-label="Ta bort flyttkoppling"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button></PurgeOnly>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          </div>
           </div>
         </details>
 

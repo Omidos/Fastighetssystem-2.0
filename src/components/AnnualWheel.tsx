@@ -70,6 +70,7 @@ import {
 
 interface AnnualWheelProps {
   year: number;
+  navigation?: React.ReactNode;
   onYearChange: (year: number) => void;
   actions: PlannedAction[];
   properties: Property[];
@@ -162,6 +163,7 @@ function klusterBadgeClasses(kluster: WheelKluster): string {
 }
 
 export const AnnualWheel: React.FC<AnnualWheelProps> = ({
+  navigation,
   year,
   onYearChange,
   actions,
@@ -756,117 +758,10 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
 
   return (
     <div className="space-y-3">
-      {/* Header & Action Bar */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2.5">
-<h1 className="sr-only">Årshjul &amp; Projekthantering</h1>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Year Switcher */}
-          <div className="inline-flex items-center border border-slate-200 rounded-lg bg-white">
-            <button
-              type="button"
-              onClick={() => changeYear(year - 1)}
-              title="Föregående år"
-              className="p-2 text-slate-600 hover:text-slate-900 cursor-pointer"
-              aria-label="Föregående år"
-            >
-              <ChevronLeft className="w-4 h-4" />
-            </button>
-            <span className="px-2 font-mono text-xs font-semibold text-slate-900 tabular-nums">
-              {year}
-            </span>
-            <button
-              type="button"
-              onClick={() => changeYear(year + 1)}
-              title="Nästa år"
-              className="p-2 text-slate-600 hover:text-slate-900 cursor-pointer"
-              aria-label="Nästa år"
-            >
-              <ChevronRight className="w-4 h-4" />
-            </button>
-          </div>
-
-          {/* Excel/CSV Import */}
-          <button
-            type="button"
-            onClick={() => {
-              setImportError('');
-              setIsImportOpen(true);
-            }}
-            title="Importera Excel (.xlsx, .xls) eller CSV-fil direkt till årshjulet"
-            className="ds-btn-secondary text-xs cursor-pointer"
-          >
-            <Upload className="w-3.5 h-3.5 text-indigo-600" />
-            <span>Importera Excel/CSV</span>
-          </button>
-
-          {/* Manual wheel project */}
-          <button
-            type="button"
-            onClick={() => setIsNewProjOpen(true)}
-            title="Registrera nytt projekt eller åtgärd i årshjulsportföljen"
-            className="ds-btn-secondary text-xs cursor-pointer"
-          >
-            <Plus className="w-3.5 h-3.5 text-emerald-600" />
-            <span>Nytt i årshjul</span>
-          </button>
-
-          {/* Export CSV */}
-          <button
-            type="button"
-            onClick={handleExportCsv}
-            title="Exportera filtrerad projektlista till CSV (Excel)"
-            className="ds-btn-secondary text-xs cursor-pointer"
-          >
-            <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700" />
-            <span className="hidden sm:inline">CSV</span>
-          </button>
-
-          {/* Clear Imported Data */}
-          {importedItems.length > 0 && (
-            <PurgeOnly><button
-              type="button"
-              onClick={() => setIsConfirmClearOpen(true)}
-              title="Töm importerad årshjulsdata (påverkar ej skarpa projekt i Projektmodulen)"
-              className="ds-btn-secondary text-xs text-rose-700 hover:bg-rose-50 cursor-pointer"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button></PurgeOnly>
-          )}
-
-          {/* Existing Årsrapport PDF */}
-          {onExportAnnualReport && (
-            <button
-              type="button"
-              onClick={() => void onExportAnnualReport(year)}
-              title={`Exportera sammanställd årsrapport för ${year} (projekt, årshjul och ekonomi) till PDF`}
-              className="ds-btn-secondary text-xs cursor-pointer"
-            >
-              <FileText className="w-3.5 h-3.5 text-teal-700" />
-              <span>Årsrapport PDF</span>
-            </button>
-          )}
-
-          {/* Existing New Planned Action */}
-          {canEdit && (
-            <button
-              type="button"
-              onClick={() => setIsAddOpen(true)}
-              title="Lägg till en ny planerad kontroll eller underhållsåtgärd i årshjulet"
-              className="ds-btn-primary text-xs cursor-pointer"
-            >
-              <Plus className="w-4 h-4" />
-              <span>Ny kontroll</span>
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Sub-navigation Tabs */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="ds-segmented">
+      <h1 className="sr-only">Årshjul &amp; Projekthantering</h1>
+      <div className="flex flex-wrap items-center gap-2">
+        {navigation}
+        <div className="ds-segmented ds-segmented-wrap">
           <button
             type="button"
             onClick={() => setActiveTab('dashboard')}
@@ -897,17 +792,54 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
             <CalendarDays className="w-3.5 h-3.5" />
             <span>Matris</span>
           </button>
+        </div>
+        <div className="inline-flex items-center border border-slate-200 rounded-lg bg-white">
           <button
             type="button"
-            onClick={() => setActiveTab('passage')}
-            className="ds-segmented-btn cursor-pointer"
-            data-active={activeTab === 'passage' ? 'true' : 'false'}
+            onClick={() => changeYear(year - 1)}
+            title="Föregående år"
+            className="p-2 text-slate-600 hover:text-slate-900 cursor-pointer"
+            aria-label="Föregående år"
           >
-            <Shield className="w-3.5 h-3.5" />
-            <span>Passage</span>
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+          <span className="px-2 font-mono text-xs font-semibold text-slate-900 tabular-nums">
+            {year}
+          </span>
+          <button
+            type="button"
+            onClick={() => changeYear(year + 1)}
+            title="Nästa år"
+            className="p-2 text-slate-600 hover:text-slate-900 cursor-pointer"
+            aria-label="Nästa år"
+          >
+            <ChevronRight className="w-4 h-4" />
           </button>
         </div>
+        {onExportAnnualReport && (
+          <button
+            type="button"
+            onClick={() => void onExportAnnualReport(year)}
+            title={`Exportera sammanställd årsrapport för ${year} (projekt, årshjul och ekonomi) till PDF`}
+            className="ds-btn-secondary text-xs cursor-pointer"
+          >
+            <FileText className="w-3.5 h-3.5 text-teal-700" />
+            <span>Årsrapport PDF</span>
+          </button>
+        )}
 
+        {/* Existing New Planned Action */}
+        {canEdit && (
+          <button
+            type="button"
+            onClick={() => setIsAddOpen(true)}
+            title="Lägg till en ny planerad kontroll eller underhållsåtgärd i årshjulet"
+            aria-label="Ny kontroll"
+            className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
+          >
+            <Plus className="w-4 h-4" aria-hidden="true" />
+          </button>
+        )}
         {importedItems.length === 0 && (
           <button
             type="button"

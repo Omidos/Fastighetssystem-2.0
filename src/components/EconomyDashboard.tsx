@@ -748,6 +748,22 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
     });
   }, [suppliers, showArchivedSuppliers, supplierSearch]);
 
+  const navigation = (
+    <div className="ds-detail-tabs ds-detail-tabs--compact" role="group" aria-label="Flikar i ekonomi">
+      {permittedTabs.map(([k, label]) => (
+        <button
+          key={k}
+          onClick={() => setActiveTab(k)}
+          type="button" aria-pressed={activeTab === k} className="ds-detail-tab"
+        >
+          {label === 'Investeringsunderlag'
+            ? `Investering (${investmentRows.length})`
+            : label}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
     <div className="space-y-3">
       {/* Header */}
@@ -782,44 +798,32 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
               <button
                 onClick={() => openPurchaseModal()}
                 title="Registrera nytt inköp eller beställning (automatisk 25 000 kr drift/investeringsregel)"
-                className="ds-btn-primary cursor-pointer"
+                aria-label="Ny beställning"
+                className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
-                <span>Ny</span>
+                <Plus className="w-4 h-4" aria-hidden="true" />
               </button>
             )}
             {activeTab === 'suppliers' && canEdit && (
               <button
                 onClick={openCreateSupplierModal}
                 title="Lägg till ramavtals- eller serviceleverantör"
-                className="ds-btn-primary cursor-pointer"
+                aria-label="Ny leverantör"
+                className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
-                <span>Ny</span>
+                <Plus className="w-4 h-4" aria-hidden="true" />
               </button>
             )}
           </div>
         )}
       </div>
 
-      {/* Sub-navigation */}
-      <div className="ds-detail-tabs ds-detail-tabs--compact" role="group" aria-label="Flikar i ekonomi">
-        {permittedTabs.map(([k, label]) => (
-          <button
-            key={k}
-            onClick={() => setActiveTab(k)}
-            type="button" aria-pressed={activeTab === k} className="ds-detail-tab"
-          >
-            {label === 'Investeringsunderlag'
-              ? `Investering (${investmentRows.length})`
-              : label}
-          </button>
-        ))}
-      </div>
+      {activeTab !== 'annual' && navigation}
 
       {/* TAB: ÅRSHJUL */}
       {activeTab === 'annual' && canViewAnnual && (
         <AnnualWheel
+          navigation={navigation}
           year={annualYear}
           onYearChange={onAnnualYearChange || (() => {})}
           actions={plannedActions}

@@ -81,10 +81,14 @@ describe('mobile property detail + help chip (Omid screenshot)', () => {
     expect(css).not.toMatch(/\.ds-detail-tabs--chips[^}]*overflow-x: auto/);
   });
 
-  it('property header is one row Mer/Ärende/?/X and title wraps', () => {
+  it('property header wraps with direct reminder and archive actions', () => {
     const register = source('PropertyRegister.tsx');
     const modal = register.slice(register.indexOf('LOKALKORT DETAIL MODAL'));
-    expect(modal).toContain('flex flex-nowrap items-center justify-between');
+    expect(modal).toContain('flex flex-wrap items-center justify-between');
+    const header = modal.slice(0, modal.indexOf('</header>'));
+    expect(header).toContain('<LinkedReminderButton');
+    expect(header).toContain('openArchivePropertyModal(selectedProperty)');
+    expect(header).not.toContain('<span>Ärende</span>');
     expect(modal).not.toContain('Plats för den absoluta ?-knappen'); // plats reserveras av gemensam CSS
     expect(modal).toContain('text-lg leading-tight break-words');
     expect(modal).not.toContain('text-xl sm:text-2xl font-bold truncate');

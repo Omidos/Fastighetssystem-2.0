@@ -201,10 +201,11 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
         {canEdit && (
           <button
             onClick={() => setIsCreatingTask(!isCreatingTask)}
-            className="flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white px-3 py-1.5 rounded-lg text-xs font-medium shadow-xs transition-colors self-start sm:self-auto cursor-pointer"
+            aria-label="Ny uppgift"
+            title="Ny uppgift"
+            className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
           >
-            <Plus className="w-4 h-4" />
-            <span>Ny uppgift</span>
+            <Plus className="w-4 h-4" aria-hidden="true" />
           </button>
         )}
       </div>

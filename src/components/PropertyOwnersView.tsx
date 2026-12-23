@@ -353,10 +353,11 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
             <button
               type="button"
               onClick={openCreateModal}
-              className="ds-btn-primary cursor-pointer"
+              aria-label="Ny fastighetsägare"
+              title="Ny fastighetsägare"
+              className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
             >
-              <Plus className="w-4 h-4 shrink-0" />
-              <span>Ny fastighetsägare</span>
+              <Plus className="w-4 h-4" aria-hidden="true" />
             </button>
           )}
           <StandardExportButton

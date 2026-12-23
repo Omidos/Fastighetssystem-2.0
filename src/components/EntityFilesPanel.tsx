@@ -52,6 +52,7 @@ interface EntityFilesPanelProps {
   onFileEvent?: (text: string) => Promise<void> | void;
   title?: string;
   simpleMode?: boolean;
+  meetingAction?: React.ReactNode;
 }
 
 function readFileAsDataUrl(file: File): Promise<string> {
@@ -109,7 +110,9 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
   onFileEvent,
   title = 'Filer',
   simpleMode = false,
+  meetingAction,
 }) => {
+  const meetingFiles = meetingAction !== undefined;
   const [items, setItems] = useState<WorkspaceAttachment[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -180,17 +183,17 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
   const currentItems = useMemo(() => {
     if (simpleMode) {
       return items
-        .filter((item) => !item.isFolder)
+        .filter((item) => !item.isFolder && (!meetingFiles || item.folderPath === '/Möten'))
         .sort((a, b) => a.title.localeCompare(b.title, 'sv'));
     }
     const norm = normalizeFolderPath(currentFolder);
     return items
-      .filter((item) => normalizeFolderPath(item.folderPath) === norm || (norm === '/' && item.linkMode === 'linked'))
+      .filter((item) => normalizeFolderPath(item.folderPath) === norm || (norm === '/' && scope === 'project' && item.folderPath === '/Möten') || (norm === '/' && item.linkMode === 'linked'))
       .sort((a, b) => {
         if (a.isFolder !== b.isFolder) return a.isFolder ? -1 : 1;
         return a.title.localeCompare(b.title, 'sv');
       });
-  }, [items, currentFolder, simpleMode]);
+  }, [items, currentFolder, simpleMode, meetingFiles, scope]);
 
   const breadcrumbs = useMemo(() => {
     const norm = normalizeFolderPath(currentFolder);
@@ -214,6 +217,10 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
     setError(null);
 
     for (const file of files) {
+      if (meetingFiles && !/\.(docx?|pdf)$/i.test(file.name)) {
+        setError('Välj en Word-fil eller PDF.');
+        continue;
+      }
       if (file.size > ATTACHMENT_MAX_BYTES) {
         setError(
           `Filen "${file.name}" (${formatAttachmentBytes(file.size)}) överskrider maxgränsen 2,5 MB.`
@@ -241,7 +248,7 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
         } catch {
           // Fallback to embedded dataUrl when running standalone without server disk storage.
         }
-        const effectiveFolderPath = storedDisk ? `/data/attachments/${storedDisk.folder}` : currentFolder;
+        const effectiveFolderPath = meetingFiles ? '/Möten' : storedDisk ? `/data/attachments/${storedDisk.folder}` : currentFolder;
         const existingSame = items.find(
           (i) =>
             !i.isFolder &&
@@ -286,6 +293,10 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
 
   const handleUploadNewVersionFor = async (attachmentId: string, file: File) => {
     setError(null);
+    if (meetingFiles && !/\.(docx?|pdf)$/i.test(file.name)) {
+      setError('Välj en Word-fil eller PDF.');
+      return;
+    }
     if (file.size > ATTACHMENT_MAX_BYTES) {
       setError(
         `Filen "${file.name}" (${formatAttachmentBytes(file.size)}) överskrider maxgränsen 2,5 MB.`
@@ -492,6 +503,7 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
       <input
         ref={uploadInputRef}
         type="file"
+        accept={meetingFiles ? ".doc,.docx,.pdf" : undefined}
         multiple
         className="hidden"
         onChange={(e) => {
@@ -503,6 +515,7 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
       />
       <input
         ref={versionInputRef}
+        accept={meetingFiles ? ".doc,.docx,.pdf" : undefined}
         type="file"
         className="hidden"
         onChange={(e) => {
@@ -536,11 +549,21 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
             className="font-mono text-[11px] tabular-nums"
             style={{ color: 'var(--ds-muted)' }}
           >
-            ({items.filter((i) => !i.isFolder).length})
+            ({simpleMode ? currentItems.length : items.filter((i) => !i.isFolder).length})
           </span>
         </div>
 
-        {simpleMode ? (
+        {meetingFiles ? (
+          <div className="flex flex-wrap items-center gap-2">
+            {canEdit && (
+              <button type="button" className="ds-btn-secondary inline-flex items-center gap-2 text-xs"
+                title="Word eller PDF, max 2,5 MB per fil" onClick={() => uploadInputRef.current?.click()}>
+                <Upload className="w-4 h-4" /> Bifoga
+              </button>
+            )}
+            {meetingAction}
+          </div>
+        ) : simpleMode ? (
           canEdit ? (
             <div className="flex items-center gap-1.5 shrink-0">
               <button

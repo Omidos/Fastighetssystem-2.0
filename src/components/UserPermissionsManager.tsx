@@ -267,8 +267,19 @@ export const UserPermissionsManager: React.FC<UserPermissionsManagerProps> = ({
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center gap-2">
         <div className="flex flex-wrap items-center gap-2">
+          {canEditUsers && activeTab === 'users' && (
+            <button
+              type="button"
+              onClick={openNewUserModal}
+              title="Skapa nytt användarkonto och ställ in roll och behörighet"
+              className="ds-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium cursor-pointer whitespace-nowrap"
+            >
+              <UserPlus className="w-3.5 h-3.5" />
+              <span>Ny användare</span>
+            </button>
+          )}
           {[
             { id: 'users', label: `Användare (${users.length})`, icon: Users, hint: 'Hantera användarkonton och byt aktiv användare' },
             { id: 'matrix', label: 'Rollmatris', icon: Shield, hint: 'Se behörigheter per roll och modul' },
@@ -293,25 +304,10 @@ export const UserPermissionsManager: React.FC<UserPermissionsManagerProps> = ({
             );
           })}
 
-          {canEditUsers && activeTab === 'users' && (
-            <button
-              type="button"
-              onClick={openNewUserModal}
-              title="Skapa nytt användarkonto och ställ in roll och behörighet"
-              className="ds-btn-primary inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium cursor-pointer whitespace-nowrap"
-            >
-              <UserPlus className="w-3.5 h-3.5" />
-              <span>Ny användare</span>
-            </button>
-          )}
         </div>
-      </div>
-
-      {/* TAB 1: ANVÄNDARE */}
-      {activeTab === 'users' && (
-        <div className="space-y-4">
-          <div className="ds-card p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <div className="relative flex-1 max-w-md">
+        {activeTab === 'users' && (
+          <>
+            <div className="relative flex-1 min-w-[min(100%,14rem)] max-w-md">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
@@ -321,7 +317,7 @@ export const UserPermissionsManager: React.FC<UserPermissionsManagerProps> = ({
                 className="w-full pl-9 pr-3 py-2 text-xs border border-slate-300 rounded-lg bg-white"
               />
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center ml-auto gap-3">
               <div className="flex items-center gap-2 text-xs text-slate-600">
                 <UserCheck className="w-4 h-4 text-teal-700" />
                 <span>
@@ -330,8 +326,13 @@ export const UserPermissionsManager: React.FC<UserPermissionsManagerProps> = ({
               </div>
               <ViewModeToggle mode={viewMode} onChange={setViewMode} />
             </div>
-          </div>
+          </>
+        )}
+      </div>
 
+      {/* TAB 1: ANVÄNDARE */}
+      {activeTab === 'users' && (
+        <div className="space-y-4">
           {viewMode === 'list' ? (
             <div className="ds-card overflow-hidden">
               <div className="overflow-x-auto">

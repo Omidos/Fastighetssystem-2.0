@@ -426,10 +426,11 @@ export const OutcomeTab: React.FC<OutcomeTabProps> = ({
             <button
               type="submit"
               disabled={importing}
-              className="ds-btn-primary inline-flex items-center justify-center gap-1 px-3 py-1.5 font-semibold cursor-pointer"
+              aria-label="Lägg till rad"
+              title="Lägg till rad"
+              className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Lägg till rad</span>
+              <Plus className="w-4 h-4" aria-hidden="true" />
             </button>
           </form>
 

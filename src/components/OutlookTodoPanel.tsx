@@ -395,7 +395,7 @@ export const OutlookTodoPanel: React.FC<OutlookTodoPanelProps> = ({
           </select>
           <button
             type="button"
-            className="ds-btn-secondary inline-flex shrink-0 items-center gap-1 px-2.5 py-1.5 text-xs"
+            className="ds-btn-secondary ds-icon-btn shrink-0 cursor-pointer"
             title="Ny uppgift" aria-label="Ny uppgift"
             aria-haspopup="dialog"
             onClick={() => {
@@ -403,8 +403,7 @@ export const OutlookTodoPanel: React.FC<OutlookTodoPanelProps> = ({
               setModalOpen(true);
             }}
           >
-            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Ny</span>
+            <Plus className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       </div>

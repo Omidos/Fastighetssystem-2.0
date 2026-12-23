@@ -367,10 +367,10 @@ export const ProjectList: React.FC<ProjectListProps> = ({
             <button
               onClick={onNewProject}
               title="Starta ett nytt fastighets- eller anpassningsprojekt"
-              className="ds-btn-primary cursor-pointer"
+              aria-label="Nytt projekt"
+              className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
-              <span>Nytt</span>
+              <Plus className="w-4 h-4" aria-hidden="true" />
             </button>
           )}
         </div>

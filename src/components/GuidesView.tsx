@@ -793,32 +793,16 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
           </button>
         </section>
       ) : <>
-      {/* Kompakt sidhuvud */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--ds-muted)' }}>
-            Kunskapsbank &amp; Snabbreferens
-          </p>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight" style={{ color: 'var(--ds-ink-strong)' }}>
-            Lathundar
-          </h1>
-        </div>
-        <div className="flex flex-wrap gap-2">
+      {/* Kompakt verktygsrad — bryter mjukt på smal mobil */}
+      <div className="ds-card p-2.5 flex flex-wrap items-center gap-2">
         {canEdit && (
-          <button
-            type="button"
-            onClick={openCreate}
-            className="ds-btn-primary inline-flex items-center gap-1.5 text-xs cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Ny lathund</span>
+          <button type="button" onClick={openCreate}
+            aria-label="Ny lathund"
+            title="Ny lathund"
+            className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer">
+            <Plus className="w-4 h-4" aria-hidden="true" />
           </button>
         )}
-        </div>
-      </div>
-
-      {/* Kompakt verktygsrad — bryter mjukt på smal mobil */}
-      <div className="ds-card p-2.5 flex flex-wrap sm:flex-nowrap items-center gap-2">
         <div className="relative flex-1 min-w-[160px]">
           <Search
             className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"

@@ -1917,10 +1917,11 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                         propertyManagers: [...f.propertyManagers, { name: '', phone: '', email: '' }],
                       }))
                     }
-                    className="ds-btn-secondary text-xs cursor-pointer"
+                    aria-label="Lägg till förvaltare"
+                    title="Lägg till förvaltare"
+                    className="ds-btn-secondary ds-icon-btn shrink-0 cursor-pointer"
                   >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Lägg till förvaltare</span>
+                    <Plus className="w-4 h-4" aria-hidden="true" />
                   </button>
                 </div>
                 {editPropForm.propertyManagers.map((mgr, idx) => (
@@ -2757,7 +2758,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
             <DetailDialogPanel helpTitle="Lokalkort" helpText="Fastighet, adress, fastighetsägare och verksamheter först. Mer information finns under flikarna och utfällbara rubriker. Hela sidan rullar fritt på mobil.">
         <header className="ds-detail-dialog-header px-3 sm:px-5 pt-3 sm:pt-4 pb-2.5 sm:pb-3 space-y-2 sm:space-y-3">
         {/* Top bar with Back + Standard Top-Right X Close Button */}
-        <div className="flex flex-nowrap items-center justify-between gap-1.5 sm:gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-1.5 sm:gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -2778,18 +2779,36 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
             </span>
           </div>
 
-          <div className="flex flex-nowrap shrink-0 items-center gap-1.5 sm:gap-2">
-            {((onSetLinkedReminder && !selectedProperty.archived) || !localCoordinator) && (
-            <MoreMenu>
-              {onSetLinkedReminder && !selectedProperty.archived && (
-                <span className="[&_button]:w-full [&_button]:justify-start">
-                  <LinkedReminderButton
-                    when={linkedReminderOf?.(selectedProperty.id)}
-                    onClick={() => onSetLinkedReminder(selectedProperty)}
-                  />
-                </span>
-              )}
-              {!localCoordinator && (
+          <div className="flex flex-wrap ml-auto justify-end items-center gap-1.5 sm:gap-2">
+            {onSetLinkedReminder && !selectedProperty.archived && (
+              <span className="[&_button]:w-full [&_button]:justify-start">
+                <LinkedReminderButton
+                  when={linkedReminderOf?.(selectedProperty.id)}
+                  onClick={() => onSetLinkedReminder(selectedProperty)}
+                />
+              </span>
+            )}
+            {!localCoordinator && canEdit && onUpdateProperty && (
+              <button
+                type="button"
+                onClick={() => {
+                  if (selectedProperty.archived) {
+                    void onUpdateProperty(selectedProperty.id, {
+                      archived: false,
+                      archivedAt: undefined,
+                    });
+                  } else {
+                    openArchivePropertyModal(selectedProperty);
+                  }
+                }}
+                className="ds-btn-secondary inline-flex items-center gap-1.5 text-xs"
+              >
+                <Archive className="w-4 h-4" style={{ color: 'var(--ds-warn)' }} aria-hidden="true" />
+                <span>{selectedProperty.archived ? 'Återställ fastighet' : 'Arkivera fastighet'}</span>
+              </button>
+            )}
+            {!localCoordinator && (
+              <MoreMenu>
                 <button
                   type="button"
                   role="menuitem"
@@ -2799,38 +2818,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                   <QrCode className="w-4 h-4" aria-hidden="true" />
                   <span>QR-kod och kundportal</span>
                 </button>
-              )}
-              {!localCoordinator && canEdit && onUpdateProperty && (
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    if (selectedProperty.archived) {
-                      void onUpdateProperty(selectedProperty.id, {
-                        archived: false,
-                        archivedAt: undefined,
-                      });
-                    } else {
-                      openArchivePropertyModal(selectedProperty);
-                    }
-                  }}
-                  className={moreMenuItemClass}
-                >
-                  <Archive className="w-4 h-4" style={{ color: 'var(--ds-warn)' }} aria-hidden="true" />
-                  <span>{selectedProperty.archived ? 'Återställ fastighet' : 'Arkivera fastighet'}</span>
-                </button>
-              )}
-            </MoreMenu>
-            )}
-            {canEdit && onCreateWorkOrderForProperty && (
-              <button
-                type="button"
-                onClick={() => onCreateWorkOrderForProperty(selectedProperty.id)}
-                className="ds-btn-secondary inline-flex items-center gap-1.5 text-xs cursor-pointer whitespace-nowrap"
-              >
-                <Wrench className="w-3.5 h-3.5" style={{ color: 'var(--ds-warn)' }} />
-                <span>Ärende</span>
-              </button>
+              </MoreMenu>
             )}
             <button
               type="button"
@@ -3073,22 +3061,6 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                         .join(' · ') || '–'}
                     </dd>
                   </div>
-                  {selectedProperty.websiteUrl && (
-                    <div className="flex justify-between gap-4">
-                      <dt className="text-[var(--ds-muted)]">Hemsida</dt>
-                      <dd className="text-right">
-                        <a
-                          href={selectedProperty.websiteUrl}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1 text-teal-700 hover:underline font-medium"
-                        >
-                          <span>Öppna</span>
-                          <ExternalLink className="w-3 h-3" />
-                        </a>
-                      </dd>
-                    </div>
-                  )}
                   {(selectedProperty.note || selectedProperty.sbaNote) && (
                     <div className="pt-2 border-t border-[var(--ds-border-soft)] text-[var(--ds-muted)]">
                       <span className="font-medium text-[var(--ds-ink)] block mb-0.5">Notering:</span>
@@ -3108,10 +3080,11 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                       <button
                         type="button"
                         onClick={() => openCreateOccupancyModal(selectedProperty.id)}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-teal-700 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 border border-teal-200 px-2 py-1 rounded-md cursor-pointer"
+                        aria-label="Lägg till verksamhet"
+                        title="Lägg till verksamhet"
+                        className="ds-btn-secondary ds-icon-btn shrink-0 cursor-pointer"
                       >
-                        <Plus className="w-3.5 h-3.5" />
-                        <span>Lägg till</span>
+                        <Plus className="w-4 h-4" aria-hidden="true" />
                       </button>
                     )}
                     {!localCoordinator && (
@@ -3130,15 +3103,6 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                 {propOccupancies.length === 0 ? (
                   <div className="p-3 bg-[var(--ds-surface-2)] border border-[var(--ds-border)] rounded-lg text-xs flex items-center justify-between gap-2">
                     <span className="text-[var(--ds-muted)]">Inga verksamheter registrerade.</span>
-                    {canEdit && onCreateOccupancy && (
-                      <button
-                        type="button"
-                        onClick={() => openCreateOccupancyModal(selectedProperty.id)}
-                        className="text-xs font-semibold text-teal-700 hover:underline cursor-pointer"
-                      >
-                        + Lägg till
-                      </button>
-                    )}
                   </div>
                 ) : (
                   <div className="space-y-2.5">
@@ -3220,28 +3184,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                   </div>
                 )}
 
-                {!localCoordinator && <>                {/* Compact QR Felanmälan Shortcut */}
-                <div
-                  className="pt-3 border-t flex flex-wrap items-center justify-between gap-2"
-                  style={{ borderColor: 'var(--ds-border-soft)' }}
-                >
-                  <p className="text-xs font-semibold" style={{ color: 'var(--ds-ink-strong)' }}>
-                    QR-felanmälan
-                  </p>
-                  <div className="flex items-center gap-2 shrink-0">
-                    {onOpenCustomerPortal && (
-                      <button
-                        type="button"
-                        onClick={() => onOpenCustomerPortal(selectedProperty.id)}
-                        className="ds-btn-secondary inline-flex items-center gap-1.5 text-xs cursor-pointer"
-                      >
-                        <ExternalLink className="w-3.5 h-3.5" />
-                        <span>Kundportal</span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-</>}              </div>
+              </div>
             </div>
 
           </div>
@@ -3387,10 +3330,11 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                     <button
                       type="button"
                       onClick={() => openDocCreateModal('create')}
-                      className="ds-btn-primary inline-flex items-center gap-1.5 text-xs cursor-pointer"
+                      aria-label="Lägg till dokument"
+                      title="Lägg till dokument"
+                      className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
                     >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>Dokument</span>
+                      <Plus className="w-4 h-4" aria-hidden="true" />
                     </button>
                     <CameraCaptureButton
                       tooltipAlign="right"
@@ -3710,10 +3654,11 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                   <button
                     type="button"
                     onClick={() => openPropInstModal('create', 'Aktiv')}
-                    className="ds-btn-primary inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium cursor-pointer"
+                    aria-label="Lägg till eller planera installation"
+                    title="Lägg till eller planera installation"
+                    className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
                   >
-                    <Plus className="w-3.5 h-3.5" />
-                    <span>Lägg till / Planera</span>
+                    <Plus className="w-4 h-4" aria-hidden="true" />
                   </button>
                 )}
               </div>
@@ -4048,10 +3993,11 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowAddEq((v) => !v)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium bg-[var(--ds-surface-solid)] border border-[var(--ds-border)] hover:bg-[var(--ds-surface-2)] text-[var(--ds-ink)] rounded-lg cursor-pointer"
+                  aria-label="Lägg till utrustning"
+                  title="Lägg till utrustning"
+                  className="ds-btn-secondary ds-icon-btn shrink-0 cursor-pointer"
                 >
-                  <Plus className="w-3.5 h-3.5 text-teal-700" />
-                  <span>Lägg till utrustning</span>
+                  <Plus className="w-4 h-4" aria-hidden="true" />
                 </button>
               )}
             </div>
@@ -5014,41 +4960,23 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                 <span>Karta</span>
               </button>
             )}
+            {!localCoordinator && (
+              <>
+                <button type="button" role="tab" className="ds-segmented-btn cursor-pointer"
+                  aria-selected={activeSubView === 'list' && listTab === 'owners'}
+                    onClick={() => { setSubView('list'); setListTab('owners'); }}>
+                    <Building2 className="w-4 h-4" style={{ color: 'var(--ds-accent)' }} aria-hidden="true" />
+                    <span>Fastighetsägare ({propertyOwners.length})</span>
+                  </button>
+                <button type="button" role="tab" className="ds-segmented-btn cursor-pointer"
+                  aria-selected={activeSubView !== 'map' && activeSubView !== 'compare' && listTab === 'boundaries'}
+                    onClick={() => { setSubView('list'); setListTab('boundaries'); }}>
+                    <Scale className="w-4 h-4" style={{ color: 'var(--ds-accent)' }} aria-hidden="true" />
+                    <span>Gränsdragning ({boundaries.length})</span>
+                  </button>
+              </>
+            )}
           </div>
-          {!localCoordinator && (
-            <MoreMenu
-              activeLabel={
-                listTab === 'agreements' ? 'Avtal'
-                : listTab === 'owners' ? 'Fastighetsägare'
-                : listTab === 'boundaries' ? 'Gränsdragning'
-                : listTab === 'drawings' ? 'Ritningar'
-                : undefined
-              }
-            >
-              <button type="button" role="menuitem" className={moreMenuItemClass}
-                onClick={() => { setSubView('list'); setListTab('agreements'); }}>
-                <FileText className="w-4 h-4" style={{ color: 'var(--ds-accent)' }} aria-hidden="true" />
-                <span>Avtal</span>
-              </button>
-              <button type="button" role="menuitem" className={moreMenuItemClass}
-                onClick={() => { setSubView('list'); setListTab('owners'); }}>
-                <Building2 className="w-4 h-4" style={{ color: 'var(--ds-accent)' }} aria-hidden="true" />
-                <span>Fastighetsägare ({propertyOwners.length})</span>
-              </button>
-              <button type="button" role="menuitem" className={moreMenuItemClass}
-                onClick={() => { setSubView('list'); setListTab('boundaries'); }}>
-                <Scale className="w-4 h-4" style={{ color: 'var(--ds-accent)' }} aria-hidden="true" />
-                <span>Gränsdragning ({boundaries.length})</span>
-              </button>
-              {moduleConfig?.modules?.drawings !== false && (
-                <button type="button" role="menuitem" className={moreMenuItemClass}
-                  onClick={() => { setSubView('list'); setListTab('drawings'); }}>
-                  <FileText className="w-4 h-4" style={{ color: 'var(--ds-accent)' }} aria-hidden="true" />
-                  <span>Ritningar ({propDocs.filter((d) => !d.archived && d.kind === 'Ritning').length})</span>
-                </button>
-              )}
-            </MoreMenu>
-          )}
           </div>
 
           {activeSubView !== 'map' &&

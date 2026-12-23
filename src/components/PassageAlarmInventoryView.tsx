@@ -3,14 +3,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
-  ArrowUpRight,
-  Building2,
-  CheckCircle2,
-  ClipboardCheck,
-  Nfc,
   Pencil,
   Plus,
-  Radio,
   Search,
   Trash2,
   Upload,
@@ -20,12 +14,10 @@ import { Occupancy, PassageAlarmInventoryItem, Property } from '../types/index.t
 import { readModuleTable, writeModuleTable } from '../utils/omniIndexedDb.ts';
 import { api } from '../services/api.ts';
 import {
-  buildPassageInventoryExportRows,
   matchPropertyAndOccupancy,
   mergePassageInventoryItems,
   parsePassageAlarmCsv,
 } from '../utils/passageAlarmCsv.ts';
-import { StandardExportButton, StandardExportSheet } from './StandardExportButton.tsx';
 import { ViewModeToggle, useViewMode } from './ViewModeToggle.tsx';
 
 interface PassageAlarmInventoryViewProps {
@@ -166,7 +158,6 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
   occupancies,
   canEdit,
   activeUserName,
-  onOpenProperty,
   openCreateInitially = false,
   onConsumeCreateFlag,
 }) => {
@@ -323,58 +314,6 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
     });
   }, [items, search, statusFilter, systemFilter, visitFilter, alarmFilter]);
 
-  // KPI metrics (matching user CSV summary rows)
-  const kpis = useMemo(() => {
-    const total = items.length;
-    const visited = items.filter((i) => Boolean(i.visitedDate?.trim())).length;
-    const visitedPct = total > 0 ? Math.round((visited / total) * 1000) / 10 : 0;
-    const remainingPct = total > 0 ? Math.round((100 - visitedPct) * 10) / 10 : 0;
-
-    let okCount = 0;
-    let actionCount = 0;
-    let ongoingCount = 0;
-    let medicineCabinets = 0;
-    let offlineDoors = 0;
-    let totalTenderSek = 0;
-    let activeAlarms = 0;
-    let legacyAlarms = 0;
-
-    items.forEach((i) => {
-      const s = (i.status || '').toLowerCase();
-      if (s === 'ok') okCount++;
-      else if (s.includes('måste bytas') || s.includes('åtgärd')) actionCount++;
-      else if (s.includes('installation') || s.includes('planering')) ongoingCount++;
-
-      if (typeof i.medicineCabinets === 'number' && Number.isFinite(i.medicineCabinets)) {
-        medicineCabinets += i.medicineCabinets;
-      }
-      if (typeof i.offlineDoors === 'number' && Number.isFinite(i.offlineDoors)) {
-        offlineDoors += i.offlineDoors;
-      }
-      if (typeof i.tenderCostSek === 'number' && Number.isFinite(i.tenderCostSek)) {
-        totalTenderSek += i.tenderCostSek;
-      }
-      if ((i.alarmActive || '').toLowerCase().includes('aktiv')) activeAlarms++;
-      if (hasLegacyAlarmTech(i)) legacyAlarms++;
-    });
-
-    return {
-      total,
-      visited,
-      visitedPct,
-      remainingPct,
-      okCount,
-      actionCount,
-      ongoingCount,
-      medicineCabinets,
-      offlineDoors,
-      totalOffline: medicineCabinets + offlineDoors,
-      totalTenderSek,
-      activeAlarms,
-      legacyAlarms,
-    };
-  }, [items]);
-
   // Live CSV import preview
   const csvPreview = useMemo(() => {
     if (!csvInput.trim()) return null;
@@ -497,39 +436,6 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
     setImportModalOpen(false);
   };
 
-  const getExportSheets = useCallback((): StandardExportSheet[] => {
-    const rowsObj = buildPassageInventoryExportRows(filteredItems);
-    const headers = rowsObj.length > 0 ? Object.keys(rowsObj[0]) : [
-      'Objektnummer',
-      'Benämning',
-      'Verksamhet',
-      'Adress',
-      'Fastighetsägare',
-      'Passage',
-      'Status',
-      'Taggtyp',
-      'Central IP',
-      'Besökt',
-      'Leverantör',
-      'Medicinskåp',
-      'Offline-dörrar',
-      'Larm HW ID',
-      'Larm aktiv',
-      'Larm modell',
-      'Larm teknologi',
-      'Anteckningar',
-    ];
-    return [
-      {
-        name: 'Inventering passage & Larm',
-        headers,
-        rows: rowsObj.map((r) =>
-          headers.map((h) => r[h] as string | number | boolean | null | undefined)
-        ),
-      },
-    ];
-  }, [filteredItems]);
-
   const modalOccupancies = useMemo(() => {
     if (!draft.propertyId) return occupancies;
     return occupancies.filter((o) => o.propertyId === draft.propertyId);
@@ -537,73 +443,6 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
 
   return (
     <div className="space-y-4">
-      {/* KPI summary cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-5 gap-3">
-        <div className="ds-kpi-flat">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--ds-muted)' }}>
-              Besökta
-            </span>
-            <ClipboardCheck className="w-4 h-4 shrink-0" style={{ color: 'var(--ds-accent)' }} />
-          </div>
-          <p className="text-xl font-bold tabular-nums mt-1">
-            {kpis.visited} / {kpis.total}
-          </p>
-          <p className="text-[11px] tabular-nums mt-0.5" style={{ color: 'var(--ds-muted)' }}>
-            {kpis.visitedPct.toLocaleString('sv-SE')}% besökta · {kpis.remainingPct.toLocaleString('sv-SE')}% kvar
-          </p>
-        </div>
-
-        <div className="ds-kpi-flat">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--ds-muted)' }}>
-              Status
-            </span>
-            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
-          </div>
-          <p className="text-xl font-bold tabular-nums mt-1">{kpis.okCount} OK</p>
-          <p className="text-[11px] tabular-nums mt-0.5" style={{ color: 'var(--ds-muted)' }}>
-            {kpis.actionCount} åtgärd/byte · {kpis.ongoingCount} pågår
-          </p>
-        </div>
-
-        <div className="ds-kpi-flat">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--ds-muted)' }}>
-              Offline &amp; Skåp
-            </span>
-            <Nfc className="w-4 h-4 shrink-0" style={{ color: 'var(--ds-accent)' }} />
-          </div>
-          <p className="text-xl font-bold tabular-nums mt-1">{kpis.totalOffline} st</p>
-          <p className="text-[11px] tabular-nums mt-0.5" style={{ color: 'var(--ds-muted)' }}>
-            {kpis.medicineCabinets} medicinskåp · {kpis.offlineDoors} offline-dörrar
-          </p>
-        </div>
-
-        <div className="ds-kpi-flat">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--ds-muted)' }}>
-              Larm
-            </span>
-            <Radio className="w-4 h-4 shrink-0" style={{ color: kpis.legacyAlarms > 0 ? 'var(--ds-warn)' : 'var(--ds-ok)' }} />
-          </div>
-          <p className="text-xl font-bold tabular-nums mt-1">{kpis.activeAlarms} aktiva</p>
-          <p className="text-[11px] tabular-nums mt-0.5" style={{ color: kpis.legacyAlarms > 0 ? 'var(--ds-danger)' : 'var(--ds-muted)' }}>
-            {kpis.legacyAlarms > 0 ? `${kpis.legacyAlarms} med 2G/3G/okänd` : 'Alla kontrollerade 4G'}
-          </p>
-        </div>
-
-        <div className="ds-kpi-flat col-span-2 lg:col-span-1">
-          <div className="flex items-center justify-between gap-2">
-            <span className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--ds-muted)' }}>
-              Anbud
-            </span>
-            <Building2 className="w-4 h-4 shrink-0" style={{ color: 'var(--ds-accent)' }} />
-          </div>
-          <p className="text-xl font-bold tabular-nums mt-1">{formatSek(kpis.totalTenderSek)}</p>
-        </div>
-      </div>
-
       {/* Main toolbar */}
       <div className="ds-card p-3.5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
@@ -613,42 +452,23 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
 
           <div className="flex flex-wrap items-center gap-2">
             {canEdit && (
-              <>
-                <button
-                  type="button"
-                  onClick={() => setImportModalOpen(true)}
-                  data-tooltip="Importera CSV"
-                  aria-label="Importera CSV"
-                  className="ds-btn-secondary cursor-pointer"
-                >
-                  <Upload className="w-4 h-4 shrink-0" />
-                  <span>Importera CSV</span>
-                </button>
                 <button
                   type="button"
                   onClick={() => openCreateModal()}
                   data-tooltip="Ny inventeringspost"
                   aria-label="Ny inventeringspost"
-                  className="ds-btn-primary cursor-pointer"
+                  title="Ny inventeringspost"
+                  className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
                 >
-                  <Plus className="w-4 h-4 shrink-0" />
-                  <span>Ny post</span>
+                  <Plus className="w-4 h-4" aria-hidden="true" />
                 </button>
-              </>
             )}
-            <StandardExportButton
-              label="Ladda ner"
-              fileBaseName="inventering-passage-larm"
-              getSheets={getExportSheets}
-              jsonPayload={() => filteredItems}
-              disabled={filteredItems.length === 0}
-            />
             <ViewModeToggle mode={viewMode} onChange={setViewMode} />
           </div>
         </div>
 
         {/* Search & filters — kompakt enradig verktygsrad */}
-        <div className="flex flex-wrap lg:flex-nowrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <div className="relative flex-1 min-w-[200px]">
             <Search
               className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"
@@ -735,14 +555,6 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
               </p>
               {items.length === 0 && canEdit && (
                 <div className="flex flex-wrap items-center justify-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setImportModalOpen(true)}
-                    className="ds-btn-primary cursor-pointer"
-                  >
-                    <Upload className="w-4 h-4" />
-                    <span>Importera CSV</span>
-                  </button>
                   <button
                     type="button"
                     onClick={() => openCreateModal()}
@@ -858,17 +670,6 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
                             onClick={(e) => e.stopPropagation()}
                           >
                             <div className="ds-btn-group justify-end">
-                              {item.propertyId && onOpenProperty && (
-                                <button
-                                  type="button"
-                                  onClick={() => onOpenProperty(item.propertyId!)}
-                                  data-tooltip="Öppna lokal"
-                                  aria-label="Öppna lokal"
-                                  className="ds-icon-btn ds-btn-secondary cursor-pointer"
-                                >
-                                  <ArrowUpRight className="w-4 h-4" />
-                                </button>
-                              )}
                               <button
                                 type="button"
                                 onClick={() => openEditModal(item)}
@@ -937,19 +738,6 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
                         <p className="text-[11px] truncate" style={{ color: 'var(--ds-muted)' }}>
                           {[item.occupancyName, item.address].filter(Boolean).join(' · ') || '–'}
                         </p>
-                      </div>
-                      <div className="ds-btn-group" onClick={(e) => e.stopPropagation()}>
-                        {item.propertyId && onOpenProperty && (
-                          <button
-                            type="button"
-                            onClick={() => onOpenProperty(item.propertyId!)}
-                            data-tooltip="Öppna lokal"
-                            aria-label="Öppna lokal"
-                            className="ds-icon-btn ds-btn-secondary cursor-pointer"
-                          >
-                            <ArrowUpRight className="w-4 h-4" />
-                          </button>
-                        )}
                       </div>
                     </div>
 

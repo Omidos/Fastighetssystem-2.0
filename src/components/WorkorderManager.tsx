@@ -2294,10 +2294,10 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                   type="button"
                   onClick={() => openCreateForm()}
                   title="Registrera ny felanmälan eller arbetsorder"
-                  className="ds-btn-primary inline-flex items-center gap-1.5 text-xs font-medium px-3.5 py-2 whitespace-nowrap shrink-0 cursor-pointer"
+                  aria-label="Nytt ärende"
+                  className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
                 >
-                  <Plus className="w-4 h-4" />
-                  <span>Nytt</span>
+                  <Plus className="w-4 h-4" aria-hidden="true" />
                 </button>
               </div>
             )}

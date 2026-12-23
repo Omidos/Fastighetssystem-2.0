@@ -525,10 +525,11 @@ export const BoundariesView: React.FC<BoundariesViewProps> = ({
               <button
                 type="button"
                 onClick={() => openModal()}
-                className="ds-btn-primary text-xs cursor-pointer"
+                aria-label="Lägg till regel"
+                title="Lägg till regel"
+                className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Lägg till regel</span>
+                <Plus className="w-4 h-4" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -620,10 +621,11 @@ export const BoundariesView: React.FC<BoundariesViewProps> = ({
             <button
               type="button"
               onClick={() => openModal()}
-              className="ds-btn-primary text-xs cursor-pointer"
+              aria-label="Ny regel"
+              title="Ny regel"
+              className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Ny regel</span>
+              <Plus className="w-4 h-4" aria-hidden="true" />
             </button>
           )}
         </div>

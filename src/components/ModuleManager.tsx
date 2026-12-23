@@ -317,8 +317,7 @@ export const ModuleManager: React.FC<ModuleManagerProps> = ({
         </div>
       </div>
 
-      {/* Compact 1-row Systemstatus strip always visible to Admins */}
-      {isAdmin && (
+      {isAdmin && (subTab === 'dbSync' || subTab === 'modules') && (
         <AdminHealthStrip
           authMode={authMode}
           expandUpdateInitially={expandUpdateDrawer}

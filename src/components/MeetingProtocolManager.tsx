@@ -1,3 +1,4 @@
+import { EntityFilesPanel } from './EntityFilesPanel.tsx';
 import { MeetingRecorder } from './MeetingRecorder.tsx';
 import { OutlookBrandIcon } from '../utils/sideWindowShare.tsx';
 import React, { useEffect, useState } from 'react';
@@ -26,6 +27,7 @@ import {
 } from 'lucide-react';
 
 interface MeetingProtocolManagerProps {
+  activeUserName?: string;
   meetings: ProjectMeeting[];
   projectId: string;
   projectName: string;
@@ -37,6 +39,7 @@ interface MeetingProtocolManagerProps {
 
 export const MeetingProtocolManager: React.FC<MeetingProtocolManagerProps> = ({
   meetings,
+  activeUserName,
   projectId,
   projectName,
   canEdit = true,
@@ -192,25 +195,24 @@ export const MeetingProtocolManager: React.FC<MeetingProtocolManagerProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Header & New Meeting button */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-slate-200">
-        <div>
-          <h3 className="text-base font-bold text-slate-900">Möten, Protokoll & Beslut</h3>
-          <p className="text-xs text-slate-500">
-            Byggmöten, samråd med vårdverksamheten och automatisk konvertering av åtgärdspunkter till projektuppgifter.
-          </p>
-        </div>
-
-        {canEdit && (
-          <button
-            onClick={() => setIsCreatingMeeting(!isCreatingMeeting)}
-            className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold shadow-xs transition-colors self-start sm:self-auto cursor-pointer"
-          >
-            <Plus className="w-4 h-4" />
-            <span>Registrera nytt möte</span>
+      <EntityFilesPanel
+        key={projectId}
+        scope="project"
+        parentId={projectId}
+        entityTitle={projectName}
+        activeUserName={activeUserName}
+        canEdit={canEdit}
+        simpleMode
+        title="Mötesbilagor"
+        meetingAction={canEdit && (
+          <button type="button" onClick={() => setIsCreatingMeeting(!isCreatingMeeting)}
+            aria-label="Registrera nytt möte"
+            title="Registrera nytt möte"
+            className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer">
+            <Plus className="w-4 h-4" aria-hidden="true" />
           </button>
         )}
-      </div>
+      />
 
       {protocolNotice && (
         <div
@@ -350,10 +352,11 @@ export const MeetingProtocolManager: React.FC<MeetingProtocolManagerProps> = ({
               <button
                 type="button"
                 onClick={handleAddActionRow}
-                className="text-xs text-teal-700 hover:text-teal-900 font-medium flex items-center gap-1 cursor-pointer"
+                aria-label="Lägg till åtgärdsrad"
+                title="Lägg till åtgärdsrad"
+                className="ds-btn-secondary ds-icon-btn shrink-0 cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Lägg till rad</span>
+                <Plus className="w-4 h-4" aria-hidden="true" />
               </button>
             </div>
 

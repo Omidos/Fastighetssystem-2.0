@@ -452,27 +452,7 @@ export const DatabaseTableToolView: React.FC<DatabaseTableToolViewProps> = ({
           )}
         </div>
 
-        <div className="flex items-center gap-2 text-xs">
-          <span
-            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border font-medium"
-            style={
-              dbConnected
-                ? {
-                    backgroundColor: 'color-mix(in srgb, var(--ds-ok) 12%, var(--ds-surface))',
-                    borderColor: 'color-mix(in srgb, var(--ds-ok) 35%, transparent)',
-                    color: 'var(--ds-ink-strong)',
-                  }
-                : {
-                    backgroundColor: 'color-mix(in srgb, var(--ds-danger) 12%, var(--ds-surface))',
-                    borderColor: 'color-mix(in srgb, var(--ds-danger) 35%, transparent)',
-                    color: 'var(--ds-danger)',
-                  }
-            }
-          >
-            <Database className="w-3.5 h-3.5" aria-hidden="true" />
-            {dbConnected ? `${dbFileName} (${dbEngine === 'sqlite' ? 'SQLite' : 'JSON'})` : 'Frånkopplad (tomt läge)'}
-          </span>
-        </div>
+        {!dbConnected && <span className="text-xs text-[var(--ds-danger)]">Frånkopplad (tomt läge)</span>}
       </div>
 
       {notice && (

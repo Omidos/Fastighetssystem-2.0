@@ -437,10 +437,11 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
             <button
               type="button"
               onClick={() => openCreateModal()}
-              className="ds-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs whitespace-nowrap cursor-pointer"
+              aria-label="Ny artikel"
+              title="Ny artikel"
+              className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
             >
-              <Plus className="w-4 h-4" />
-              <span>Ny artikel</span>
+              <Plus className="w-4 h-4" aria-hidden="true" />
             </button>
           )}
         </div>

@@ -1,3 +1,11 @@
+# Fastighetssystem v2026.12.23-1940
+
+- Kompakta plusknappar i projekt, lokaler och andra vyer. Knapparna har förklaringar vid hovring och namn för skärmläsare.
+- Projektkontakter och Flytt & avveckling visas först i projektöversikten. Under Möten kan du bifoga Word och PDF till projektet.
+- Fastighetsägare och Gränsdragning har egna flikar. Färre knappar och upprepade rubriker i Passage, Lathundar, Årshjul och Inställningar.
+- Gemensamt paket för Windows och Linux x64. Databasformat, synk och startfiler är oförändrade sedan v2026.12.23-0235.
+- Säkerhetskopiera före uppdatering. Vid manuell uppdatering, stäng programmet och ersätt programfilerna i samma mapp. Behåll data, databaser och säkerhetskopior.
+
 # Fastighetssystem v2026.12.23-0235
 
 - Mina projekt och Alla projekt har egna urval och stöd för tavla. Kalendern börjar utan förvalda projekt.

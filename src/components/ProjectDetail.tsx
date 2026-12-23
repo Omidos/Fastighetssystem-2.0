@@ -217,7 +217,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
         if (e.target === e.currentTarget) onBack();
       }}
     >
-      <DetailDialogPanel key={project.id} reserveHelpSpace helpTitle="Projekt" helpText="Projektet i korthet först. Sekundära åtgärder finns under Mer; flikarna är ikoner med förklaring vid hovring.">
+      <DetailDialogPanel key={project.id} reserveHelpSpace helpTitle="Projekt" helpText="Projektkontakter och flytt visas först. Sekundära åtgärder finns under Mer; flikarna är ikoner med förklaring vid hovring.">
       <header className="ds-detail-dialog-header px-4 sm:px-5 pt-4 pb-3 space-y-3">
       {/* En ren rad: titel vänster, ikoner + Mer + kryss höger (? har egen plats längst ut) */}
       <div className="flex items-center justify-between gap-2 pb-1">
@@ -396,6 +396,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
         {activeTab === 'meetings' && (
           <MeetingProtocolManager
             meetings={meetings}
+            activeUserName={activeUserName}
             projectId={project.id}
             projectName={project.name}
             canEdit={canEdit}

@@ -834,34 +834,36 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
 
   return (
     <div className="space-y-5">
-      <FastighetshjalpenFolderImportPanel properties={properties} />
       {/* Låst tvåsidig växling: Sida 1 (Import) / Sida 2 (Export) */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="ds-btn-group" role="tablist" aria-label="Import och Export">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activePage === 'import'}
-            onClick={() => setActivePage('import')}
-            className={`inline-flex items-center gap-2 text-xs font-semibold cursor-pointer ${
-              activePage === 'import' ? 'ds-btn-accent' : 'ds-btn-secondary'
-            }`}
-          >
-            <Upload className="w-3.5 h-3.5" />
-            <span>Import</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activePage === 'export'}
-            onClick={() => setActivePage('export')}
-            className={`inline-flex items-center gap-2 text-xs font-semibold cursor-pointer ${
-              activePage === 'export' ? 'ds-btn-accent' : 'ds-btn-secondary'
-            }`}
-          >
-            <Download className="w-3.5 h-3.5" />
-            <span>Export</span>
-          </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="ds-btn-group" role="tablist" aria-label="Import och Export">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activePage === 'import'}
+              onClick={() => setActivePage('import')}
+              className={`inline-flex items-center gap-2 text-xs font-semibold cursor-pointer ${
+                activePage === 'import' ? 'ds-btn-accent' : 'ds-btn-secondary'
+              }`}
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span>Import</span>
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activePage === 'export'}
+              onClick={() => setActivePage('export')}
+              className={`inline-flex items-center gap-2 text-xs font-semibold cursor-pointer ${
+                activePage === 'export' ? 'ds-btn-accent' : 'ds-btn-secondary'
+              }`}
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Export</span>
+            </button>
+          </div>
+          <FastighetshjalpenFolderImportPanel properties={properties} />
         </div>
 
         <div className="flex flex-wrap items-center gap-2 w-full sm:w-auto">
@@ -912,6 +914,36 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
       {/* ==================== SIDA 1: IMPORT (FAST TRESTEGSFLÖDE) ==================== */}
       {activePage === 'import' && (
         <div className="space-y-4">
+          {step === 1 && (
+            <div className="flex flex-wrap items-center gap-3">
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept=".xls,.xlsx,.csv,.json"
+                onChange={handleFileSelected}
+                className="hidden"
+                id="omni-local-import-file"
+              />
+              <button type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="ds-btn-primary inline-flex items-center gap-2 text-xs font-semibold cursor-pointer"
+              >
+                <Upload className="w-4 h-4" />
+                <span>{isParsing ? 'Läser fil...' : parsedFile ? 'Byt fil' : 'Välj fil'}</span>
+              </button>
+
+              {parsedFile && (
+                <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--ds-ink)' }}>
+                  <FileSpreadsheet className="w-4 h-4 shrink-0" style={{ color: 'var(--ds-accent)' }} />
+                  <span className="font-semibold">{parsedFile.fileName}</span>
+                  <span className="font-mono tabular-nums" style={{ color: 'var(--ds-muted)' }}>
+                    ({formatFileSize(parsedFile.fileSize)} · {activeSheet?.headers.length ?? 0} kolumner ·{' '}
+                    {activeSheet?.rows.length ?? 0} rader)
+                  </span>
+                </div>
+              )}
+            </div>
+          )}
           {/* Fast 3-stegs-indikator */}
           <div className="ds-card p-3">
             <ol className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -975,43 +1007,12 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
           )}
 
           {/* STEG 1: FIL OCH MÅL */}
-          {step === 1 && (
+          {step === 1 && parsedFile && (
             <div className="ds-card p-5 space-y-5">
-              <div className="space-y-3">
-                <div className="flex flex-wrap items-center gap-3">
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    accept=".xls,.xlsx,.csv,.json"
-                    onChange={handleFileSelected}
-                    className="hidden"
-                    id="omni-local-import-file"
-                  />
-                  <label
-                    htmlFor="omni-local-import-file"
-                    className="ds-btn-primary inline-flex items-center gap-2 text-xs font-semibold cursor-pointer"
-                  >
-                    <Upload className="w-4 h-4" />
-                    <span>{isParsing ? 'Läser fil...' : parsedFile ? 'Byt fil' : 'Välj fil'}</span>
-                  </label>
-
-                  {parsedFile && (
-                    <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--ds-ink)' }}>
-                      <FileSpreadsheet className="w-4 h-4 shrink-0" style={{ color: 'var(--ds-accent)' }} />
-                      <span className="font-semibold">{parsedFile.fileName}</span>
-                      <span className="font-mono tabular-nums" style={{ color: 'var(--ds-muted)' }}>
-                        ({formatFileSize(parsedFile.fileSize)} · {activeSheet?.headers.length ?? 0} kolumner ·{' '}
-                        {activeSheet?.rows.length ?? 0} rader)
-                      </span>
-                    </div>
-                  )}
-                </div>
-              </div>
-
               {/* När filen är vald: visa dropdown-lista med vad som ska importeras (styrd av SYSTEM_MODULES) */}
               {parsedFile && (
                 <div
-                  className="pt-4 border-t space-y-4"
+                  className="space-y-4"
                   style={{ borderColor: 'var(--ds-border)' }}
                 >
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

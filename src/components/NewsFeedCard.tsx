@@ -176,10 +176,11 @@ export const NewsFeedCard: React.FC<NewsFeedCardProps> = ({
             <button
               type="button"
               onClick={openCreate}
-              className="ds-btn-secondary ds-no-touch-min inline-flex items-center gap-1 px-2.5 py-1 text-xs cursor-pointer whitespace-nowrap"
+              aria-label="Ny nyhet"
+              title="Ny nyhet"
+              className="ds-btn-secondary ds-icon-btn shrink-0 cursor-pointer"
             >
-              <Plus className="w-3.5 h-3.5" />
-              <span>Ny</span>
+              <Plus className="w-4 h-4" aria-hidden="true" />
             </button>
           )}
         </div>
