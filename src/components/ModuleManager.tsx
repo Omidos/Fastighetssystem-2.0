@@ -237,7 +237,7 @@ export const ModuleManager: React.FC<ModuleManagerProps> = ({
       id: 'dbSync',
       label: 'Databas & Synk',
       icon: Database,
-      hint: 'Databasanslutning, OneDrive Team-synk, säkerhetskopia och import/export',
+      hint: 'Koppla eller koppla från',
       visible: isAdmin,
     },
     {

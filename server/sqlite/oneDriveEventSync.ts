@@ -659,6 +659,8 @@ export class OneDriveEventSyncManager {
     const nextEnabled =
       input.enabled !== undefined ? Boolean(input.enabled) : this.config.enabled;
 
+    if (this.outbox.length && this.config.syncDir && nextSyncDir !== this.config.syncDir)
+      throw new RecordStoreError(409, 'Skicka väntande ändringar innan du byter mapp.', 'PENDING_SYNC');
     if (nextEnabled && !nextSyncDir) {
       throw new RecordStoreError(
         400,
@@ -743,11 +745,11 @@ export class OneDriveEventSyncManager {
     });
     this.saveState();
 
-    if (!this.config.enabled || !this.config.syncDir) {
+    if (!this.config.syncDir || this.localOnly) {
       return { event, fileName, writtenToSyncDir: false, queuedOffline: false };
     }
 
-    const written = this.tryWriteEventFileToSyncDir(fileName, event);
+    const written = this.config.enabled && this.tryWriteEventFileToSyncDir(fileName, event);
     if (!written) {
       this.outbox.push({ fileName, event, queuedAt: new Date().toISOString() });
       this.saveOutbox();
@@ -1241,6 +1243,7 @@ export class OneDriveEventSyncManager {
     summary?: string;
     skipPreScan?: boolean;
   }): Promise<CompactResult> {
+    if (!this.config.enabled) throw new RecordStoreError(409, 'Koppla upp innan du publicerar.', 'NOT_CONNECTED');
     const dirs = this.getSyncSubdirs(this.config.syncDir);
     if (!dirs) {
       throw new RecordStoreError(400, 'Ingen synkmapp är konfigurerad.', 'MISSING_SYNC_DIR');

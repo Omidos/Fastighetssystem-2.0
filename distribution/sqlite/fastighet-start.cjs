@@ -13,6 +13,28 @@ const team = process.env.FASTIGHET_TEAM_WORK && process.env.FASTIGHET_TEAM_DATA 
 const source = fs.realpathSync(__dirname);
 const portable = !team && fs.existsSync(path.join(source, 'runtime', 'node.exe')) &&
   fs.existsSync(path.join(source, 'runtime', 'node'));
+// The executable's directory remains the shared root even if the caller's
+// working directory or drive differs. Team work files stay per profile.
+if (portable) {
+  const args = process.argv.slice(2);
+  const initializing = args[0] === '--skapa-team';
+  const hasTeam = ['data', 'Teamdata'].some(folder => fs.existsSync(path.join(source, folder, 'team.json')));
+  if (initializing || hasTeam || args[0] === '--team') {
+    const script = path.join(source, initializing ? 'app/teamSeed.bundle.cjs' : 'team.cjs');
+    if (!fs.existsSync(script)) {
+      console.error('Fastighetssystem: Teamstart saknas. Kontrollera programpaketet.');
+      process.exit(1);
+    }
+    const result = spawnSync(process.execPath, ['--no-warnings', script, ...args.slice(initializing || args[0] === '--team' ? 1 : 0)],
+      { cwd: source, stdio: 'inherit', windowsHide: true });
+    if (result.error) console.error('Fastighetssystem: Teamstarten kunde inte köras.');
+    process.exit(result.status ?? 1);
+  }
+  if (['register', 'Drift'].some(name => fs.existsSync(path.join(source, 'data', name)))) {
+    console.error('Fastighetssystem: Teamets data är ofullständiga. Kontrollera data/team.json och synkningen.');
+    process.exit(1);
+  }
+}
 const win = process.platform === 'win32';
 const syncRoots = ['OneDrive', 'OneDriveCommercial', 'OneDriveConsumer', 'FASTIGHET_ONEDRIVE_ROOT', 'FASTIGHET_SYNC_DIR'];
 function synced(target) {
@@ -821,6 +843,7 @@ function serviceEnv() {
     if (/^(?:GH_.+|GITHUB_TOKEN|NODE_OPTIONS|TRUST_PROXY|FASTIGHET_(?:DATA_DIR|DB_FILE|SQLITE_ROOT|WINDOWS_CONTROL_DIR|MANAGED_SHUTDOWN))$/i.test(name)) delete env[name];
   }
   delete env.FASTIGHET_UPDATE_TARGET;
+  env.FASTIGHET_START_ROOT = source;
   env.HOST = '127.0.0.1';
   return env;
 }

@@ -4,7 +4,10 @@ const fs = require('node:fs'),
   os = require('node:os');
 const { randomUUID, createHash } = require('node:crypto');
 const { join } = path;
-const shared = join(__dirname, 'Teamdata'),
+const rootDir = fs.realpathSync(__dirname);
+const legacy = join(rootDir, 'Teamdata');
+const data = join(rootDir, 'data');
+const shared = fs.existsSync(join(legacy, 'team.json')) ? legacy : data,
   sync = join(shared, 'sync');
 const json = (f) => JSON.parse(fs.readFileSync(f, 'utf8').replace(/^\uFEFF/, ''));
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/;
@@ -95,9 +98,9 @@ function prepare(root) {
       fs.rmSync(temp, { force: true });
     }
   }
-  if (!existing || c.syncDir !== sync || !c.enabled) {
+  if (!existing || c.syncDir !== sync || typeof c.enabled !== 'boolean') {
     const tmp = config + '.' + randomUUID();
-    fs.writeFileSync(tmp, JSON.stringify({ ...c, syncDir: sync, enabled: true }), { flag: 'wx' });
+    fs.writeFileSync(tmp, JSON.stringify({ ...c, syncDir: sync, enabled: c.enabled !== false }), { flag: 'wx' });
     fs.renameSync(tmp, config);
   }
 }
@@ -106,9 +109,11 @@ if (require.main === module)
   try {
     if (process.argv.slice(2).some((a) => !['--stop', '--no-browser', '--check'].includes(a)))
       throw Error('Använd startfilen, --stop eller --check. Uppdatera programpaketet gemensamt.');
+    if (shared === legacy && fs.existsSync(join(data, 'team.json')))
+      throw Error('Två team hittades i samma startmapp. Kontrollera data och Teamdata innan start.');
     if (!fs.existsSync(join(shared, 'team.json')))
       throw Error(
-        'Teamdata saknas. Vänta på OneDrive. Endast teamägaren får skapa teamet en gång med Starta-Fastighetssystem.bat --skapa-team (Linux: Starta-Fastighetssystem.sh --skapa-team).',
+        'Teamets data saknas. Kontrollera att den delade mappen är tillgänglig. Endast teamägaren får skapa teamet en gång med Starta-Fastighetssystem.bat --skapa-team (Linux: Starta-Fastighetssystem.sh --skapa-team).',
       );
     const { id } = json(join(shared, 'team.json'));
     if (!uuid.test(id) || path.relative(shared, fs.realpathSync(shared)))
@@ -122,7 +127,8 @@ if (require.main === module)
     directory(root);
     Object.assign(process.env, {
       FASTIGHET_TEAM_WORK: root,
-      FASTIGHET_TEAM_DATA: shared,
+      FASTIGHET_TEAM_DATA: shared === legacy ? legacy : rootDir,
+      FASTIGHET_TEAM_REGISTER: join(shared, 'register'),
       FASTIGHET_SYNC_DIR: sync,
       FASTIGHET_ONEDRIVE_ROOT: __dirname,
     });

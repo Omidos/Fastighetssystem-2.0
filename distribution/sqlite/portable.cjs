@@ -31,6 +31,8 @@ module.exports = async function portable(app, dir, tag) {
   base.file('Starta-Fastighetssystem.bat', read('windows.bat.in').replace(/\n/g, '\r\n'));
   base.file('Starta-Fastighetssystem.sh', read('linux.sh.in'), executable);
   base.file('fastighet-start.cjs', read('fastighet-start.cjs'));
+  base.file('team.cjs', read('../team/team.cjs'));
+  base.file('app/teamSeed.bundle.cjs', fs.readFileSync(path.join(__dirname, '../../teamSeed.bundle.cjs')));
   base.file('LAS-MIG.txt', read('portable.txt').replace(/\n/g, '\r\n'));
   for (const entry of fs.readdirSync(app, { recursive: true, withFileTypes: true })) {
     if (!entry.isFile()) continue;

@@ -758,7 +758,7 @@ async function startServer() {
   const syncLegacyChanges = (actor?: string) => {
     ensureLocalRecordStoreReady();
     const bundle = fastighetStorage.exportBackup();
-    if (!oneDriveSync.getConfig().enabled) {
+    if (!oneDriveSync.getConfig().syncDir) {
       localRecordStore.syncFromBundle(bundle);
       return;
     }
@@ -771,7 +771,7 @@ async function startServer() {
       actor
     );
     localRecordStore.syncFromBundle(bundle);
-    if (oneDriveSync.getConfig().enabled) {
+    if (oneDriveSync.getConfig().syncDir) {
       for (const event of events) oneDriveSync.emitLocalEvent(event);
     }
   };
@@ -808,7 +808,7 @@ async function startServer() {
     if (process.env.FASTIGHET_TEAM_DATA) {
       await oneDriveSync.start();
       const status = oneDriveSync.getStatus();
-      if(status.lastError || !oneDriveSync.getConfig().enabled) throw Error(status.lastError || 'Teamsynk är avstängd.');
+      if(status.lastError && oneDriveSync.getConfig().enabled) throw Error(status.lastError);
     } else void oneDriveSync.start();
   }
   if (sqliteMode) {
@@ -1052,10 +1052,17 @@ async function startServer() {
     res.setHeader('Cache-Control', 'no-store');
     try {
       ensureLocalRecordStoreReady();
-      await oneDriveSync.start();
-      const { syncDir, userName, enabled } = req.body || {};
-      if(process.env.FASTIGHET_TEAM_DATA && ((syncDir!==undefined && syncDir!==process.env.FASTIGHET_SYNC_DIR)||(enabled!==undefined && enabled!==true)))
-        return res.status(409).json({error:'Teamets mapp bestäms av startfilen i OneDrive.'});
+      const { userName, enabled } = req.body || {};
+      let { syncDir } = req.body || {};
+      const current = oneDriveSync.getConfig();
+      if (process.env.FASTIGHET_TEAM_DATA && syncDir !== undefined && syncDir !== process.env.FASTIGHET_SYNC_DIR)
+        return res.status(409).json({error:'Mappen bestäms av startfilen.'});
+      if (enabled === true && syncDir === undefined && !current.syncDir) {
+        const root = process.env.FASTIGHET_START_ROOT || process.cwd();
+        syncDir = path.join(root, 'data', 'sync');
+        if (fs.existsSync(path.join(syncDir,'base','snapshot-meta.json')))
+          return res.status(409).json({error:'Starta om från den gemensamma mappen.'});
+      }
       const status = await oneDriveSync.updateConfig({
         ...(syncDir !== undefined ? { syncDir: String(syncDir) } : {}),
         ...(userName !== undefined ? { userName: String(userName) } : {}),
@@ -2388,6 +2395,8 @@ async function startServer() {
     if (!['restore','purge'].includes(action)||!valid(propertyIds)||!valid(occupancyIds)||!propertyIds.length&&!occupancyIds.length || confirmation!==(action==='purge'?'RENSA':'ÅTERSTÄLL')) return res.status(400).json({error:'Ogiltigt urval eller bekräftelse.'});
 
     const syncEnabled = oneDriveSync.getConfig().enabled;
+    if (action === 'purge' && !syncEnabled && oneDriveSync.getConfig().syncDir)
+      return res.status(409).json({error:'Koppla upp innan du rensar arkivet.'});
     if (action === 'purge' && syncEnabled) {
       const preStatus = oneDriveSync.getStatus();
       if (!preStatus.syncDirReady || !oneDriveSync.getConfig().syncDir) {

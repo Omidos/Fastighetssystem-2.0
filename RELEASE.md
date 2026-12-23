@@ -1,3 +1,11 @@
+# Fastighetssystem v2026.12.23-0235
+
+- Mina projekt och Alla projekt har egna urval och stöd för tavla. Kalendern börjar utan förvalda projekt.
+- Koppla från pausar registersynken. Koppla skickar väntande ändringar även efter omstart. Delade bilagor och säkerhetskopior påverkas inte av pausen.
+- Använd hela ZIP-filen för Windows och Linux x64. Uppdateringen i appen byter inte startfilerna. Stoppa tidigare version och säkerhetskopiera aktuella data först.
+- Vid första övergången till gemensam drift kör en ansvarig startfilen med `--skapa-team` en gång. Kontrollera att källan är aktuell. En äldre fristående installation kan ha nyare ändringar i en lokal arbetskopia. Befintliga konton delas inte.
+- Starta sedan från samma mapp. Gemensamma filer ligger under `data`. Befintliga installationer med `Teamdata` behåller sin struktur.
+
 # Fastighetssystem v2026.12.22-2027
 
 - Admin kan uppdatera appen från den gemensamma ZIP-filen för Windows och Linux x64. Uppdateringen verifierar GitHubs SHA-256 och tar backup av vald SQLite-databas.

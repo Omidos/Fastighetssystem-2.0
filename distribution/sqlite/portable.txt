@@ -1,5 +1,16 @@
 Fastighetssystem för Windows och Linux, x64
 
+Startfilens mapp är roten, oavsett namn och enhet.
+För gemensam drift från en befintlig databas, kontrollera först att databasen
+är aktuell, stängd och säkerhetskopierad. Kör startfilen med --skapa-team en
+gång. Tryck Enter för den föreslagna filen och bekräfta med JA. Originalet
+ändras inte. Konton är lokala och ingår inte i den gemensamma kopian.
+När data/team.json finns används samma data automatiskt vid vanlig start.
+Koppla från pausar registersynken. Koppla skickar väntande ändringar.
+Uppdatera det gemensamma paketet samordnat med alla användare utloggade.
+
+Följande gäller för fristående drift utan gemensam datamapp.
+
 Vid ny start stängs den tidigare servern för samma installation först.
 HVOF-databaser i format 1 konverteras en gång till en separat lokal arbetskopia.
 Originalet lämnas kvar. Säkerhetskopiera arbetskopian som visas vid start.

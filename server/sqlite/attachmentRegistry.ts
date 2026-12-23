@@ -136,8 +136,8 @@ function checkTeamRecord(root:string,row:AttachmentRegistryRecord) {
   if(existsSync(file)&&relative(file,realpathSync(file))) throw Error('Ogiltig länk till bilaga.');
 }
 
-export function writeTeamRecords(root:string,before:AttachmentRegistryRecord[],after:AttachmentRegistryRecord[]){
-  const dir=teamFolder(root,'register');
+export function writeTeamRecords(root:string,before:AttachmentRegistryRecord[],after:AttachmentRegistryRecord[], registerDir = join(root,'register')){
+  const dir=teamFolder(registerDir);
   const old=new Map(before.map(row=>[row.fileId,JSON.stringify(row)]));
   for(const row of after){
     const value=JSON.stringify(row);
@@ -153,7 +153,7 @@ export function writeTeamRecords(root:string,before:AttachmentRegistryRecord[],a
 }
 
 function readTeamRecords(root:string) {
-  const dir=teamFolder(root,'register');
+  const dir=teamFolder(process.env.FASTIGHET_TEAM_REGISTER || join(root,'register'));
   return readdirSync(dir).filter(name=>name.endsWith('.json')).map(name=>{
     const file=join(dir,name);
     if(!lstatSync(file).isFile()) throw Error('Ogiltig bilagefil.');
@@ -304,7 +304,7 @@ function mutateRegistry<T>(customRoot: string | undefined, fn: (db: DatabaseSync
     const existing = readRegistry(customRoot);
     const { nextRows, result } = fn(null, structuredClone(existing));
     if (nextRows) {
-      if (!customRoot && process.env.FASTIGHET_TEAM_DATA) writeTeamRecords(root,existing,nextRows);
+      if (!customRoot && process.env.FASTIGHET_TEAM_DATA) writeTeamRecords(root,existing,nextRows,process.env.FASTIGHET_TEAM_REGISTER);
       else writeFileSync(jsonRegistryPath(attachmentsDir), JSON.stringify(nextRows, null, 2), { mode: 0o600 });
     }
     return result;

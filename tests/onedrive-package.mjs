@@ -9,14 +9,15 @@ const tmp = fs.mkdtempSync(join(os.tmpdir(), 'fastighet-test-'));
 const win = process.platform === 'win32';
 const parent = join(tmp, 'OneDrive - Test');
 fs.mkdirSync(parent);
-const team = join(parent, 'FASTIGHETSSYSTEM-Team'),
-  shared = join(team, 'Teamdata');
+const team = join(parent, 'Valfri mapp ö ' + randomUUID()),
+  shared = join(team, 'data');
 const asset = resolve(
   process.argv[2],
   win ? 'fastighet-onedrive-windows-x64.zip' : 'fastighet-onedrive-linux-x64.tar.gz',
 );
 const tar = win ? join(process.env.SystemRoot, 'System32', 'tar.exe') : 'tar';
 assert.equal(spawnSync(tar, ['-xf', asset, '-C', parent]).status, 0);
+fs.renameSync(join(parent, 'FASTIGHETSSYSTEM-Team'), team);
 const runtime = join(team, 'runtime', win ? 'node.exe' : 'node');
 const profile = (name) => join(tmp, name);
 const run = (name, args, input, fail = false) => {
@@ -93,9 +94,23 @@ try {
   await activate('b');
   assert.equal((await api('b', 'projects/' + p.id)).name, 'Testprojekt');
   assert.equal(await api('b', 'attachments/files/' + attachment.record.fileId), 'test');
+  await api('b', 'sync/config', {syncDir: tmp}, 409);
+  assert.equal((await api('b','sync/config',{enabled:false})).status.config.enabled,false);
+  const eventCount = () => fs.readdirSync(join(shared,'sync','events')).length;
+  const before = eventCount();
   const other = await api('b', 'projects', { name: 'Andra projektet' }, 201);
   await api('b', 'system/update/check', undefined, 409);
-  await api('b', 'sync/config', { enabled: false }, 409);
+  assert.equal(eventCount(), before);
+  assert.ok((await api('b','sync/status')).outboxCount > 0);
+  stop('b');
+  start('b');
+  const login = await api('b','auth/login',{username:'admin',password:passwords.b});
+  auth.b = { Authorization:'Bearer '+login.token };
+  assert.equal((await api('b','sync/status')).config.enabled,false);
+  const connected = (await api('b','sync/config',{enabled:true})).status;
+  assert.equal(connected.outboxCount,0);
+  assert.ok(connected.active);
+  assert.ok(eventCount() > before);
   stop('b');
   console.log(start('a'));
   auth.a = {
@@ -141,7 +156,7 @@ try {
     encoding: 'utf8',
   });
   assert.equal(check.status, 0, check.stderr);
-  const recovered = new DatabaseSync(join(source, 'Teamdata', 'sync', 'base', 'fastighet-base.db'), {
+  const recovered = new DatabaseSync(join(source, 'data', 'sync', 'base', 'fastighet-base.db'), {
     readOnly: true,
   });
   try {
@@ -149,6 +164,21 @@ try {
   } finally {
     recovered.close();
   }
+  const moved = join(parent, 'Annat namn ' + randomUUID());
+  fs.mkdirSync(join(moved,'data'), {recursive:true});
+  const old = join(moved,'hvof.db');
+  fs.copyFileSync(join(first,daily),old);
+  const legacy = new DatabaseSync(old);
+  legacy.exec('PRAGMA journal_mode=DELETE; ALTER TABLE fastighet_meta RENAME TO hvof_meta; PRAGMA application_id=0x48564f46;');
+  legacy.close();
+  const original = fs.readFileSync(old);
+  const seed = spawnSync(runtime,[join(team,'app','teamSeed.bundle.cjs')],{
+    cwd:moved, input:'\nJA\n', encoding:'utf8', env:{...process.env,OneDrive:parent}
+  });
+  assert.equal(seed.status,0,seed.stderr);
+  assert.deepEqual(fs.readFileSync(old),original);
+  assert.ok(fs.existsSync(join(moved,'data','team.json')));
+  assert.ok(!fs.existsSync(join(moved,'data','data')));
   const meta = join(shared, 'sync', 'base', 'snapshot-meta.json');
   fs.writeFileSync(meta, '{"sha256":"fel"}');
   run('c', ['team.cjs', '--no-browser'], undefined, true);
