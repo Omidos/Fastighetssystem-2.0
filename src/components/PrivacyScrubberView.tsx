@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -319,9 +320,9 @@ export const PrivacyScrubberView: React.FC<PrivacyScrubberViewProps> = ({
 
         {activeTab === 'scrubber' && (
           <div className="flex flex-wrap items-center gap-2">
-            {pdfBatch && !embedded && <button type="button" className="ds-btn-secondary inline-flex items-center gap-1.5 text-xs" onClick={()=>setShowBatch(true)}>
+            {pdfBatch && !embedded && <IconActionButton action="export" type="button" className="ds-btn-secondary inline-flex items-center gap-1.5 text-xs" onClick={()=>setShowBatch(true)}>
               <Files className="h-4 w-4" aria-hidden="true" /> PDF-batch{pdfBatch.running ? ' (läser)' : ''}
-            </button>}
+            </IconActionButton>}
             <input
               ref={fileInputRef}
               type="file"
@@ -332,7 +333,7 @@ export const PrivacyScrubberView: React.FC<PrivacyScrubberViewProps> = ({
                 e.target.value = '';
               }}
             />
-            <button
+            <IconActionButton action="import"
               type="button"
               disabled={loadingFile}
               onClick={() => fileInputRef.current?.click()}
@@ -344,8 +345,8 @@ export const PrivacyScrubberView: React.FC<PrivacyScrubberViewProps> = ({
                 <FileUp className="w-3.5 h-3.5" />
               )}
               <span>{loadingFile ? 'Läser fil...' : 'Öppna PDF / Excel / Word'}</span>
-            </button>
-            {!pdf && <button
+            </IconActionButton>
+            {!pdf && <IconActionButton action="copy"
               type="button"
               disabled={!result.scrubbedText}
               onClick={() => void handleCopy()}
@@ -353,7 +354,7 @@ export const PrivacyScrubberView: React.FC<PrivacyScrubberViewProps> = ({
             >
               {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
               <span>{copied ? 'Kopierad' : 'Kopiera resultat'}</span>
-            </button>}
+            </IconActionButton>}
             {!pdf && result.scrubbedText && (
               <StandardExportButton
                 fileBaseName={exportFileBaseName}
@@ -362,7 +363,7 @@ export const PrivacyScrubberView: React.FC<PrivacyScrubberViewProps> = ({
               />
             )}
             {(pdf || sourceText) && (
-              <button
+              <IconActionButton action="clear"
                 type="button"
                 onClick={handleClearRam}
                 data-tooltip="Rensa RAM"
@@ -371,7 +372,7 @@ export const PrivacyScrubberView: React.FC<PrivacyScrubberViewProps> = ({
                 className="ds-icon-btn ds-btn-secondary cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-              </button>
+              </IconActionButton>
             )}
           </div>
         )}

@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React,{useEffect,useState} from 'react';
 import {Archive, RotateCcw, Trash2} from 'lucide-react';
 import {api} from '../services/api.ts';
@@ -23,8 +24,8 @@ export function ArchiveToolView({onDataChanged}:{onDataChanged?:()=>void}) {
     <div className="flex flex-wrap gap-2">
       <button className="ds-btn-secondary text-xs" onClick={()=>setSelected(rows.map(r=>r.key))}>Markera hela arkivet</button>
       <button className="ds-btn-secondary text-xs" onClick={()=>setSelected([])}>Avmarkera alla</button>
-      <button className="ds-btn-secondary text-xs inline-flex items-center gap-1" disabled={!selected.length} onClick={()=>setAction('restore')}><RotateCcw className="w-4 h-4"/>Återställ valda ({selected.length})</button>
-      <button className="ds-btn-secondary text-xs inline-flex items-center gap-1" disabled={!selected.length||purgeBlocked} onClick={()=>setAction('purge')}><Trash2 className="w-4 h-4"/>Rensa valda</button>
+      <IconActionButton action="reset" className="ds-btn-secondary text-xs inline-flex items-center gap-1" disabled={!selected.length} onClick={()=>setAction('restore')}><RotateCcw className="w-4 h-4"/>Återställ valda ({selected.length})</IconActionButton>
+      <IconActionButton action="delete" className="ds-btn-secondary text-xs inline-flex items-center gap-1" disabled={!selected.length||purgeBlocked} onClick={()=>setAction('purge')}><Trash2 className="w-4 h-4"/>Rensa valda</IconActionButton>
     </div>
     {data?.syncEnabled && (
       <p className="text-xs text-[var(--ds-muted)]">

@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { DetailDialogPanel } from './DetailDialogPanel.tsx';
 import { LinkedReminderButton } from './LinkedReminderButton.tsx';
 import React, { useEffect, useState } from 'react';
@@ -38,7 +39,6 @@ import {
   CheckCircle2,
   Copy,
   ListChecks,
-  MoreHorizontal,
   X
 } from 'lucide-react';
 
@@ -128,7 +128,6 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
   const [archiveModalOpen, setArchiveModalOpen] = useState(false);
   const [archiveConfirmText, setArchiveConfirmText] = useState('');
   const [archiving, setArchiving] = useState(false);
-  const [moreOpen, setMoreOpen] = useState(false);
 
   // Markera att aktuell användare jobbar med projektet (och släpp vid stängning)
   useEffect(() => {
@@ -217,10 +216,10 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
         if (e.target === e.currentTarget) onBack();
       }}
     >
-      <DetailDialogPanel key={project.id} reserveHelpSpace helpTitle="Projekt" helpText="Projektkontakter och flytt visas först. Sekundära åtgärder finns under Mer; flikarna är ikoner med förklaring vid hovring.">
+      <DetailDialogPanel key={project.id} reserveHelpSpace helpTitle="Projekt" helpText="Projektkontakter och flytt visas först. Åtgärder finns direkt i ikonraden; flikarna är ikoner med förklaring vid hovring.">
       <header className="ds-detail-dialog-header px-4 sm:px-5 pt-4 pb-3 space-y-3">
-      {/* En ren rad: titel vänster, ikoner + Mer + kryss höger (? har egen plats längst ut) */}
-      <div className="flex items-center justify-between gap-2 pb-1">
+      {/* En ren rad: titel vänster, åtgärdsikoner + kryss höger (? har egen plats längst ut) */}
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
         <span className="text-sm font-semibold min-w-0 flex-1 truncate" style={{ color: 'var(--ds-ink-strong)' }} title={project.name}>
           {project.name}
           {(() => {
@@ -233,54 +232,29 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
             ) : null;
           })()}
         </span>
-        <div className="flex items-center gap-1.5 shrink-0">
-          <button type="button" onClick={() => exportProjectReportPdf({ project, property, tasks, documents, meetings })}
+        <div className="ds-action-row ds-project-action-bar justify-end">
+          <IconActionButton action="export" type="button" onClick={() => exportProjectReportPdf({ project, property, tasks, documents, meetings })}
             className="ds-btn-secondary ds-icon-btn cursor-pointer" title="Exportera projektrapport till PDF"
             aria-label="Exportera projektrapport till PDF" data-tooltip="PDF-rapport" data-tooltip-align="right">
             <FileText className="w-4 h-4" aria-hidden="true" />
-          </button>
-          <div className="relative" onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) setMoreOpen(false); }}>
-            <button type="button" onClick={() => setMoreOpen((v) => !v)} aria-haspopup="menu" aria-expanded={moreOpen}
-              className="ds-btn-secondary inline-flex items-center gap-1 text-xs px-2.5 cursor-pointer" style={{ minHeight: 'var(--ds-ctl-h)' }}
-              title="Fler åtgärder" data-tooltip="Mer" data-tooltip-align="right">
-              <MoreHorizontal className="w-4 h-4" aria-hidden="true" /><span>Mer</span>
-            </button>
-            {moreOpen && (
-              <div role="menu" aria-label="Fler projektåtgärder" className="absolute right-0 top-full mt-1 z-30 w-56 rounded-xl border p-1.5 shadow-lg"
-                style={{ backgroundColor: 'var(--ds-surface-solid, var(--ds-modal-bg))', borderColor: 'var(--ds-border)' }}>
-                {onSetLinkedReminder && !project.archived && (
-                  <span className="[&_button]:w-full [&_button]:justify-start" onClick={() => setMoreOpen(false)}>
-                    <LinkedReminderButton when={linkedReminderAt} onClick={onSetLinkedReminder} />
-                  </span>
-                )}
-                {canEdit && onApplyTemplate && templates.length > 0 && (
-                  <button type="button" className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-left cursor-pointer hover:bg-[var(--ds-surface-3)] rounded-lg" role="menuitem" onClick={() => { setMoreOpen(false); setSelectedApplyTemplateId(templates[0]?.id || ''); setIsApplyTemplateModalOpen(true); }}>
-                    <FolderPlus className="w-4 h-4" aria-hidden="true" /><span>Applicera mall</span>
-                  </button>
-                )}
-                {canEdit && onDuplicateProject && (
-                  <button type="button" className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-left cursor-pointer hover:bg-[var(--ds-surface-3)] rounded-lg" role="menuitem" onClick={() => { setMoreOpen(false); setDuplicateName(`Kopia av ${project.name}`); setDuplicatePropertyId(project.propertyId || properties[0]?.id || ''); setIsDuplicateModalOpen(true); }}>
-                    <Copy className="w-4 h-4" aria-hidden="true" /><span>Duplicera</span>
-                  </button>
-                )}
-                {canEdit && onSaveAsTemplate && (
-                  <button type="button" className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-left cursor-pointer hover:bg-[var(--ds-surface-3)] rounded-lg" role="menuitem" onClick={() => { setMoreOpen(false); setTemplateName(`Mall: ${project.name}`); setTemplateDesc(project.description || `Återanvändbar projektmall baserad på ${project.name}.`); setIsSaveTemplateModalOpen(true); }}>
-                    <BookmarkCheck className="w-4 h-4" aria-hidden="true" /><span>Spara mall</span>
-                  </button>
-                )}
-                {canEdit && (
-                  <button type="button" className="w-full flex items-center gap-2 px-3 py-2 text-xs font-medium text-left cursor-pointer hover:bg-[var(--ds-surface-3)] rounded-lg" role="menuitem" onClick={async () => { setMoreOpen(false); if (project.archived) { await onUpdateProject({ archived: false, archivedAt: undefined }); } else { setArchiveConfirmText(''); setArchiveModalOpen(true); } }}>
-                    <Archive className="w-4 h-4" style={{ color: 'var(--ds-warn)' }} aria-hidden="true" />
-                    <span>{project.archived ? 'Återställ projekt' : 'Arkivera projekt'}</span>
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-          <button type="button" onClick={onBack} className="ds-btn-secondary ds-icon-btn cursor-pointer"
+          </IconActionButton>
+          {onSetLinkedReminder && !project.archived && <LinkedReminderButton when={linkedReminderAt} onClick={onSetLinkedReminder} />}
+          {canEdit && onApplyTemplate && templates.length > 0 && (
+            <IconActionButton type="button" label="Applicera mall" onClick={() => { setSelectedApplyTemplateId(templates[0]?.id || ''); setIsApplyTemplateModalOpen(true); }}><FolderPlus className="w-4 h-4" /></IconActionButton>
+          )}
+          {canEdit && onDuplicateProject && (
+            <IconActionButton type="button" action="copy" label="Duplicera projekt" onClick={() => { setDuplicateName(`Kopia av ${project.name}`); setDuplicatePropertyId(project.propertyId || properties[0]?.id || ''); setIsDuplicateModalOpen(true); }}><Copy className="w-4 h-4" /></IconActionButton>
+          )}
+          {canEdit && onSaveAsTemplate && (
+            <IconActionButton type="button" label="Spara mall" onClick={() => { setTemplateName(`Mall: ${project.name}`); setTemplateDesc(project.description || `Återanvändbar projektmall baserad på ${project.name}.`); setIsSaveTemplateModalOpen(true); }}><BookmarkCheck className="w-4 h-4" /></IconActionButton>
+          )}
+          {canEdit && (
+            <IconActionButton type="button" action={project.archived ? 'restore' : 'archive'} label={project.archived ? 'Återställ projekt' : 'Arkivera projekt'} onClick={async () => { if (project.archived) { await onUpdateProject({ archived: false, archivedAt: undefined }); } else { setArchiveConfirmText(''); setArchiveModalOpen(true); } }}><Archive className="w-4 h-4" style={{ color: 'var(--ds-warn)' }} /></IconActionButton>
+          )}
+          <IconActionButton action="close" type="button" onClick={onBack} className="ds-btn-secondary ds-icon-btn cursor-pointer"
             title="Stäng projekt" aria-label="Stäng projekt" data-tooltip="Stäng" data-tooltip-align="right">
             <X className="w-4 h-4" aria-hidden="true" />
-          </button>
+          </IconActionButton>
         </div>
       </div>
 
@@ -291,12 +265,12 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>{templateSavedSuccess}</span>
           </div>
-          <button
+          <IconActionButton action="close"
             onClick={() => setTemplateSavedSuccess(null)}
             className="text-emerald-700 hover:text-emerald-950 p-1 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
-          </button>
+          </IconActionButton>
         </div>
       )}
 
@@ -422,12 +396,12 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
                   <p className="text-xs text-slate-500">Extrahera faser, uppgifter och dokument till en återanvändbar mall.</p>
                 </div>
               </div>
-              <button
+              <IconActionButton action="close"
                 onClick={() => setIsSaveTemplateModalOpen(false)}
                 className="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
 
             <form onSubmit={handleSaveAsTemplateSubmit} className="space-y-4">
@@ -496,12 +470,12 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
                   <p className="text-xs text-slate-500">Lägger till mallens faser, Kanban-uppgifter och standardritningar i detta projekt.</p>
                 </div>
               </div>
-              <button
+              <IconActionButton action="close"
                 onClick={() => setIsApplyTemplateModalOpen(false)}
                 className="text-slate-400 hover:text-slate-600 p-1 rounded-lg cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
 
             <form onSubmit={handleApplyTemplateSubmit} className="space-y-4">
@@ -594,14 +568,14 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
                 style={{ borderColor: 'var(--ds-border-soft)' }}
               >
                 <h2 className="text-base font-bold truncate">Duplicera projekt</h2>
-                <button
+                <IconActionButton action="close"
                   type="button"
                   onClick={() => !isDuplicating && setIsDuplicateModalOpen(false)}
                   className="ds-icon-btn ds-btn-secondary cursor-pointer"
                   aria-label="Stäng"
                 >
                   <X className="w-4 h-4" />
-                </button>
+                </IconActionButton>
               </div>
               <div className="p-5 space-y-4 text-xs">
                 <div>
@@ -750,14 +724,14 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
                 style={{ borderColor: 'var(--ds-border-soft)' }}
               >
                 <h2 className="text-base font-bold truncate">Arkivera projekt</h2>
-                <button
+                <IconActionButton action="close"
                   type="button"
                   onClick={() => !archiving && setArchiveModalOpen(false)}
                   className="ds-icon-btn ds-btn-secondary cursor-pointer"
                   aria-label="Stäng"
                 >
                   <X className="w-4 h-4" />
-                </button>
+                </IconActionButton>
               </div>
               <div className="p-5 space-y-3 text-xs">
                 <p style={{ color: 'var(--ds-ink)' }}>

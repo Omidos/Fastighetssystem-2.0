@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Mic, Square, X } from 'lucide-react';
@@ -155,12 +156,12 @@ export function MeetingRecorder({meetingTitle,onClose}:{meetingTitle:string;onCl
           <h3 ref={focus} tabIndex={-1} id="meeting-record-title" className="font-bold">Spela in och anteckna</h3>
           <p className="text-xs" style={{color:'var(--ds-muted)'}}>{meetingTitle}</p>
         </div>
-        <button type="button" className="ds-icon-btn ds-btn-secondary" title="Stäng inspelning" aria-label="Stäng inspelning" disabled={blocked} onClick={close}><X size={16}/></button>
+        <IconActionButton action="close" type="button" className="ds-icon-btn ds-btn-secondary" title="Stäng inspelning" aria-label="Stäng inspelning" disabled={blocked} onClick={close}><X size={16}/></IconActionButton>
       </div>
       {confirmClose && <div role="alert" className="ds-card p-3 space-y-2 text-sm">
         <p>Stäng och släng ljud och text som finns kvar här? Filer som du redan sparat på enheten påverkas inte.</p>
         <div className="flex gap-2"><button type="button" className="ds-btn-secondary px-2 py-1" onClick={()=>setConfirmClose(false)}>Fortsätt här</button>
-          <button type="button" className="ds-btn-danger px-2 py-1" onClick={onClose}>Stäng och släng</button></div>
+          <IconActionButton action="close" type="button" className="ds-btn-danger px-2 py-1" onClick={onClose}>Stäng och släng</IconActionButton></div>
       </div>}
       <p className="text-xs" style={{color:'var(--ds-muted)'}}>Ljud och text skickas inte från den här enheten. De sparas inte i Fastighetssystem. Håll fliken öppen och spara ljudfilen om du vill fortsätta på kontoret.</p>
       {!recording && <label className="flex gap-2 items-start text-sm">
@@ -190,12 +191,12 @@ export function MeetingRecorder({meetingTitle,onClose}:{meetingTitle:string;onCl
       {recording&&<div className="space-y-2">
         {playUrl&&<audio aria-label="Lyssna på inspelningen" controls src={playUrl} className="w-full"/>}
         <div className="flex flex-wrap gap-2">
-          <button type="button" className="ds-btn-secondary text-sm px-3 py-1.5" onClick={()=>{
+          <IconActionButton action="export" type="button" className="ds-btn-secondary text-sm px-3 py-1.5" onClick={()=>{
             if(recording instanceof File){downloadLocal(recording,recording.name);setAudioSaved(true);return;}
             const ext=recording.type.includes('mp4')?'m4a':recording.type.includes('ogg')?'ogg':recording.type.includes('wav')?'wav':
               recording.type.includes('mpeg')?'mp3':'webm';
             downloadLocal(recording,`fastighet-mote.${ext}`);setAudioSaved(true);
-          }}>{recording.type==='audio/mpeg'?(audioSaved?'Spara MP3 igen':'Spara MP3'):(audioSaved?'Spara ljudfil igen':'Spara ljudfil')}</button>
+          }}>{recording.type==='audio/mpeg'?(audioSaved?'Spara MP3 igen':'Spara MP3'):(audioSaved?'Spara ljudfil igen':'Spara ljudfil')}</IconActionButton>
         </div>
         <p className="text-xs" style={{color:'var(--ds-muted)'}}>MP3 i mono: cirka 22 MB per timme. Upp till 60 minuter. Ljudet behandlas lokalt. Längre möten kan ta tid.</p>
       </div>}
@@ -205,9 +206,9 @@ export function MeetingRecorder({meetingTitle,onClose}:{meetingTitle:string;onCl
           <textarea className="ds-input min-h-32" rows={6} value={transcript} onChange={e=>setTranscript(e.target.value)}/>
         </label>
         <div className="flex gap-2 flex-wrap">
-          <button type="button" className="ds-btn-primary text-sm px-3 py-1.5" disabled={!transcript.trim()} onClick={()=>void copy()}>Kopiera text</button>
-          <button type="button" className="ds-btn-secondary text-sm px-3 py-1.5" disabled={!transcript.trim()}
-            onClick={()=>downloadLocal(new Blob([transcript],{type:'text/plain;charset=utf-8'}),'fastighet-motestext.txt')}>Spara text</button>
+          <IconActionButton action="copy" type="button" className="ds-btn-primary text-sm px-3 py-1.5" disabled={!transcript.trim()} onClick={()=>void copy()}>Kopiera text</IconActionButton>
+          <IconActionButton action="export" type="button" className="ds-btn-secondary text-sm px-3 py-1.5" disabled={!transcript.trim()}
+            onClick={()=>downloadLocal(new Blob([transcript],{type:'text/plain;charset=utf-8'}),'fastighet-motestext.txt')}>Spara text</IconActionButton>
         </div>
       </div>}
       {feedback&&<p role="status" className="text-sm">{feedback}</p>}

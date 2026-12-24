@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { PurgeOnly } from './PurgeAccess.tsx';
 import { TeamsBrandIcon } from '../utils/sideWindowShare.tsx';
 import React, { useEffect, useState } from 'react';
@@ -531,13 +532,13 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>{saveMessage}</span>
           </div>
-          <button
+          <IconActionButton action="close"
             type="button"
             onClick={() => setSaveMessage(null)}
             className="ds-no-touch-min p-1 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
-          </button>
+          </IconActionButton>
         </div>
       )}
 
@@ -554,7 +555,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
               </h3>
             </div>
             {canEdit && (
-              <button
+              <IconActionButton action="add"
                 type="button"
                 onClick={() => setContactModalOpen(true)}
                 aria-label="Lägg till projektkontakt"
@@ -562,7 +563,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
                 className="ds-btn-secondary ds-icon-btn shrink-0 cursor-pointer"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
-              </button>
+              </IconActionButton>
             )}
           </div>
 
@@ -599,7 +600,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
                     </div>
                   </div>
                   {canEdit && (
-                    <PurgeOnly><button
+                    <PurgeOnly><IconActionButton action="delete"
                       type="button"
                       onClick={() => handleDeleteContact(c.id)}
                       className="p-1 rounded hover:bg-rose-500/10 cursor-pointer shrink-0"
@@ -607,7 +608,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
                       aria-label={`Ta bort ${c.name}`}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                    </button></PurgeOnly>
+                    </IconActionButton></PurgeOnly>
                   )}
                 </div>
               ))}
@@ -625,7 +626,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
               </h3>
             </div>
             {canEdit && (
-              <button
+              <IconActionButton action="add"
                 type="button"
                 onClick={() => setRelocModalOpen(true)}
                 aria-label="Lägg till flytt"
@@ -633,7 +634,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
                 className="ds-btn-secondary ds-icon-btn shrink-0 cursor-pointer"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
-              </button>
+              </IconActionButton>
             )}
           </div>
 
@@ -666,7 +667,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
                     </div>
                   </div>
                   {canEdit && (
-                    <PurgeOnly><button
+                    <PurgeOnly><IconActionButton action="delete"
                       type="button"
                       onClick={() => handleDeleteRelocation(r.id)}
                       className="p-1 rounded hover:bg-rose-500/10 cursor-pointer shrink-0"
@@ -674,7 +675,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
                       aria-label="Ta bort flyttkoppling"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                    </button></PurgeOnly>
+                    </IconActionButton></PurgeOnly>
                   )}
                 </div>
               ))}
@@ -787,7 +788,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
                     </p>
                   </div>
                   {canEdit && (
-                    <button
+                    <IconActionButton
                       type="button"
                       onClick={() => handleToggleMilestone(nextMilestone.id)}
                       title="Markera milstolpe som klar"
@@ -800,7 +801,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
                     >
                       <CheckCircle2 className="w-3 h-3" style={{ color: 'var(--ds-ok)' }} />
                       <span>Klar</span>
-                    </button>
+                    </IconActionButton>
                   )}
                 </div>
               ) : (
@@ -838,7 +839,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
             </div>
 
             {onSwitchTab && (
-              <button
+              <IconActionButton action="preview"
                 type="button"
                 onClick={() => onSwitchTab('gantt')}
                 className="ds-no-touch-min self-start inline-flex items-center gap-1 text-[11px] font-medium hover:underline cursor-pointer"
@@ -846,7 +847,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
               >
                 <span>Visa Gantt &amp; tidslinje</span>
                 <ArrowRight className="w-3 h-3" />
-              </button>
+              </IconActionButton>
             )}
           </div>
 
@@ -907,7 +908,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
                           </p>
                         </div>
                         {canEdit && onUpdateTask && (
-                          <button
+                          <IconActionButton
                             type="button"
                             disabled={completingTaskId === task.id}
                             onClick={() => handleQuickCompleteTask(task)}
@@ -921,7 +922,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
                             }}
                           >
                             <CheckCircle2 className="w-3.5 h-3.5" />
-                          </button>
+                          </IconActionButton>
                         )}
                       </div>
                     );
@@ -1107,7 +1108,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
                 {canEdit && project.status !== 'Avslutat' && (
                   <button type="button" onClick={openFinishProjectModal} className="ds-btn-secondary text-xs">Avsluta projekt…</button>
                 )}
-                <button
+                <IconActionButton
                   type="button"
                   onClick={onOpenTeamsModal}
                   className="inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 cursor-pointer"
@@ -1121,7 +1122,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
                 >
                   <TeamsBrandIcon className="w-4 h-4" />
                   <span>Teams-utkast</span>
-                </button>
+                </IconActionButton>
               </div>
             </div>
           </div>
@@ -1146,7 +1147,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
               </h3>
               <div className="flex items-center gap-2.5">
                 {canEdit && project.budgetTotalSek > 0 && !isEditingBudget && (
-                  <button
+                  <IconActionButton action="edit"
                     type="button"
                     onClick={() => {
                       setBudgetDraft(String(project.budgetTotalSek));
@@ -1157,7 +1158,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
                   >
                     <Pencil className="w-3 h-3" />
                     <span>Ändra budget</span>
-                  </button>
+                  </IconActionButton>
                 )}
                 <span
                   className="text-xs font-semibold tabular-nums"
@@ -1197,7 +1198,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
                     Projektbudget (kr)
                   </label>
                   {isEditingBudget && (
-                    <button
+                    <IconActionButton action="close"
                       type="button"
                       onClick={() => setIsEditingBudget(false)}
                       aria-label="Stäng"
@@ -1205,7 +1206,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
                       style={{ color: 'var(--ds-muted)' }}
                     >
                       <X className="w-3.5 h-3.5" />
-                    </button>
+                    </IconActionButton>
                   )}
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -1348,7 +1349,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
                 style={{ accentColor: 'var(--ds-accent)' }}
               />
               {canEdit && (
-                <button
+                <IconActionButton action="save"
                   type="button"
                   onClick={handleSaveProgress}
                   disabled={isSaving || progress === project.progressPercent}
@@ -1356,7 +1357,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
                 >
                   <Save className="w-3.5 h-3.5" />
                   <span>{isSaving ? 'Sparar…' : 'Spara framdrift'}</span>
-                </button>
+                </IconActionButton>
               )}
             </div>
           </div>
@@ -1539,14 +1540,14 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
                 <h2 id="add-contact-modal-title" className="text-base font-bold truncate">
                   Ny projektkontakt
                 </h2>
-                <button
+                <IconActionButton action="close"
                   type="button"
                   onClick={() => setContactModalOpen(false)}
                   className="ds-icon-btn ds-btn-secondary cursor-pointer"
                   aria-label="Stäng"
                 >
                   <X className="w-4 h-4" />
-                </button>
+                </IconActionButton>
               </div>
               <div className="p-5 space-y-3 overflow-y-auto flex-1">
                 <div>
@@ -1649,14 +1650,14 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
                 <h2 id="add-reloc-modal-title" className="text-base font-bold truncate">
                   Ny flytt- / avvecklingskoppling
                 </h2>
-                <button
+                <IconActionButton action="close"
                   type="button"
                   onClick={() => setRelocModalOpen(false)}
                   className="ds-icon-btn ds-btn-secondary cursor-pointer"
                   aria-label="Stäng"
                 >
                   <X className="w-4 h-4" />
-                </button>
+                </IconActionButton>
               </div>
               <div className="p-5 space-y-3 overflow-y-auto flex-1">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1745,13 +1746,13 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
                 <h3 className="text-base font-bold text-slate-900">Starta projekt</h3>
                 <p className="text-xs text-slate-500 mt-0.5">{project.name}</p>
               </div>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => setStartModalOpen(false)}
                 className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
             <form onSubmit={handleStartProjectSubmit} className="p-5 space-y-3.5">
               <div>
@@ -1823,13 +1824,13 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
                   {project.projectNumber} · {project.name}
                 </p>
               </div>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => setFinishModalOpen(false)}
                 aria-label="Stäng" className="ds-icon-btn ds-btn-secondary"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
             <form onSubmit={handleFinishProjectSubmit} className="p-5 space-y-3.5">
               <div>

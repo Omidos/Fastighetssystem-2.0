@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { PurgeOnly } from './PurgeAccess.tsx';
 import React, { useMemo, useState } from 'react';
 import {
@@ -235,7 +236,7 @@ export const ProjectChecklistsTab: React.FC<ProjectChecklistsTabProps> = ({
                     );
                   })}
                 </select>
-                <button
+                <IconActionButton action="add"
                   type="button"
                   disabled={saving}
                   onClick={handleAddFromTemplate}
@@ -243,12 +244,12 @@ export const ProjectChecklistsTab: React.FC<ProjectChecklistsTabProps> = ({
                 >
                   <FolderPlus className="w-3.5 h-3.5" />
                   <span>Lägg till från mall</span>
-                </button>
+                </IconActionButton>
               </>
             )}
           </div>
 
-          <button
+          <IconActionButton action="close"
             type="button"
             onClick={() => setShowCustomForm((v) => !v)}
             aria-label={showCustomForm ? 'Stäng formulär' : 'Ny egen checklista'}
@@ -256,7 +257,7 @@ export const ProjectChecklistsTab: React.FC<ProjectChecklistsTabProps> = ({
             className="ds-btn-secondary ds-icon-btn shrink-0 cursor-pointer"
           >
             {showCustomForm ? <X className="w-4 h-4" aria-hidden="true" /> : <Plus className="w-4 h-4" aria-hidden="true" />}
-          </button>
+          </IconActionButton>
         </div>
       )}
 
@@ -340,7 +341,7 @@ export const ProjectChecklistsTab: React.FC<ProjectChecklistsTabProps> = ({
                     </span>
                   </div>
                   {canEdit && (
-                    <PurgeOnly><button
+                    <PurgeOnly><IconActionButton action="delete"
                       type="button"
                       onClick={() => handleDeleteChecklist(cl.id)}
                       title="Ta bort checklista"
@@ -348,7 +349,7 @@ export const ProjectChecklistsTab: React.FC<ProjectChecklistsTabProps> = ({
                       className="p-1.5 text-slate-400 hover:text-rose-600 rounded-lg hover:bg-rose-50 cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
-                    </button></PurgeOnly>
+                    </IconActionButton></PurgeOnly>
                   )}
                 </div>
 
@@ -426,7 +427,7 @@ export const ProjectChecklistsTab: React.FC<ProjectChecklistsTabProps> = ({
                       )}
 
                       {canEdit && (
-                        <PurgeOnly><button
+                        <PurgeOnly><IconActionButton action="delete"
                           type="button"
                           onClick={() => handleRemoveItem(cl.id, item.id)}
                           title="Ta bort punkt"
@@ -434,7 +435,7 @@ export const ProjectChecklistsTab: React.FC<ProjectChecklistsTabProps> = ({
                           className="p-1 text-slate-300 hover:text-rose-600 rounded cursor-pointer shrink-0"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
-                        </button></PurgeOnly>
+                        </IconActionButton></PurgeOnly>
                       )}
                     </div>
                   ))}
@@ -489,7 +490,7 @@ export const ProjectChecklistsTab: React.FC<ProjectChecklistsTabProps> = ({
                       placeholder="Lägg till ny punkt i checklistan..."
                       className="flex-1 px-3 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-500/30"
                     />
-                    <button
+                    <IconActionButton action="add"
                       type="button"
                       disabled={saving || !(newItemDrafts[cl.id] || '').trim()}
                       onClick={() => handleAddItem(cl.id)}
@@ -498,7 +499,7 @@ export const ProjectChecklistsTab: React.FC<ProjectChecklistsTabProps> = ({
                       className="ds-btn-secondary ds-icon-btn shrink-0 cursor-pointer"
                     >
                       <Plus className="w-4 h-4" aria-hidden="true" />
-                    </button>
+                    </IconActionButton>
                   </div>
                 )}
               </div>

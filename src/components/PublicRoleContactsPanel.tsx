@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useState } from 'react';
 import type { PropertyOwner, PublicRoleContact } from '../types/index.ts';
 import { prepareRoleContactImport, uniqueRoleContacts } from '../utils/publicRoleContacts.ts';
@@ -64,9 +65,9 @@ export function PublicRoleContactsPanel({ owners, saved, onSave }: {
     {saved.length > 0 && <ul aria-label="Sparade adresser" className="space-y-1">
       {saved.map((entry) => <li key={entry.ownerId + entry.email} className="flex flex-wrap items-center gap-2">
         <span>{owners.find((o) => o.id === entry.ownerId)?.name || 'Ej tillgänglig fastighetsägare'}: {entry.email}</span>
-        <button type="button" className="ds-btn-secondary px-2 py-1" disabled={busy}
+        <IconActionButton action="delete" type="button" className="ds-btn-secondary px-2 py-1" disabled={busy}
           title={`Ta bort ${entry.email} från undantagen`} aria-label={`Ta bort ${entry.email} från undantagen`}
-          onClick={() => void save(saved.filter((item) => item.ownerId !== entry.ownerId || item.email !== entry.email), 'Undantag borttaget.')}>Ta bort undantag</button>
+          onClick={() => void save(saved.filter((item) => item.ownerId !== entry.ownerId || item.email !== entry.email), 'Undantag borttaget.')}>Ta bort undantag</IconActionButton>
       </li>)}
     </ul>}
     {message && <p role="status">{message}</p>}

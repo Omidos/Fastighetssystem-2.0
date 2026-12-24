@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useState } from 'react';
 import { HelpCircle, X } from 'lucide-react';
 import { dismissHelpHint, shouldShowHelpHint } from '../utils/helpHint.ts';
@@ -27,15 +28,15 @@ export const HelpHintChip: React.FC<{ onOpenHelp: () => void }> = ({ onOpenHelp 
       }}
     >
       <HelpCircle size={15} aria-hidden="true" style={{ color: 'var(--ds-accent)' }} />
-      <button
+      <IconActionButton action="open"
         type="button"
         className="cursor-pointer font-medium"
         title="Öppna hjälpen för den här sidan"
         onClick={() => { dismiss(); onOpenHelp(); }}
       >
         Tryck ? när du behöver hjälp.
-      </button>
-      <button
+      </IconActionButton>
+      <IconActionButton action="close"
         type="button"
         className="cursor-pointer"
         title="Stäng tipset för gott"
@@ -43,7 +44,7 @@ export const HelpHintChip: React.FC<{ onOpenHelp: () => void }> = ({ onOpenHelp 
         onClick={dismiss}
       >
         <X size={14} aria-hidden="true" />
-      </button>
+      </IconActionButton>
     </div>
   );
 };

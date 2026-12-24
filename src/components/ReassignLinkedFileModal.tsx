@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, FolderSync, Link2Off, Loader2, X } from 'lucide-react';
 import { api } from '../services/api.ts';
@@ -116,7 +117,7 @@ export const ReassignLinkedFileModal: React.FC<ReassignLinkedFileModalProps> = (
               Ändra koppling / Flytta
             </h2>
           </div>
-          <button
+          <IconActionButton action="close"
             type="button"
             onClick={onClose}
             disabled={busy}
@@ -125,7 +126,7 @@ export const ReassignLinkedFileModal: React.FC<ReassignLinkedFileModalProps> = (
             data-tooltip="Stäng"
           >
             <X className="w-4 h-4" />
-          </button>
+          </IconActionButton>
         </div>
 
         <div className="p-5 space-y-4 overflow-y-auto flex-1">
@@ -248,7 +249,7 @@ export const ReassignLinkedFileModal: React.FC<ReassignLinkedFileModalProps> = (
         >
           <div className="ds-danger-row flex items-center gap-2">
             {!confirmUnlink && (
-              <button
+              <IconActionButton action="unlink"
                 type="button"
                 disabled={busy}
                 onClick={() => setConfirmUnlink(true)}
@@ -256,7 +257,7 @@ export const ReassignLinkedFileModal: React.FC<ReassignLinkedFileModalProps> = (
               >
                 <Link2Off className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Ta bort koppling</span>
-              </button>
+              </IconActionButton>
             )}
           </div>
           <div className="flex items-center gap-2">

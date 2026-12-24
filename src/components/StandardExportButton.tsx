@@ -1,7 +1,8 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import * as XLSX from 'xlsx';
-import { ChevronDown, Download } from 'lucide-react';
+import { Download } from 'lucide-react';
 
 export type StandardExportFormat = 'csv' | 'xls' | 'json';
 
@@ -322,7 +323,7 @@ export const StandardExportButton: React.FC<StandardExportButtonProps> = ({
 
   return (
     <div ref={containerRef} className={`relative ${fullWidth ? 'w-full' : 'inline-block'}`}>
-      <button
+      <IconActionButton action="export" label={label}
         ref={buttonRef}
         type="button"
         disabled={disabled}
@@ -333,8 +334,7 @@ export const StandardExportButton: React.FC<StandardExportButtonProps> = ({
       >
         <Download className="w-3.5 h-3.5 shrink-0" />
         <span>{label}</span>
-        <ChevronDown className="w-3.5 h-3.5 shrink-0 opacity-75" />
-      </button>
+      </IconActionButton>
 
       {menuNode}
     </div>

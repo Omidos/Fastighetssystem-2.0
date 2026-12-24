@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, Brain, CalendarClock, Check, ChevronDown, CircleDollarSign, Database, EyeOff, FolderOpen, GitPullRequestArrow, Inbox, ShieldCheck, Sparkles, TrendingUp, Undo2, Wrench, X } from 'lucide-react';
 import { insightFingerprint, loadIgnoredInsights, saveIgnoredInsights, visibleInsights } from '../utils/insightIgnore.ts';
@@ -96,14 +97,14 @@ export function FastighetshjalpenSuggestionPanel(props: {
         </div>
       )}
       <div className="flex flex-wrap gap-2">
-        <button type="button" className="ds-btn-secondary px-2 py-1 text-xs" onClick={() => {
+        <IconActionButton action="export" type="button" className="ds-btn-secondary px-2 py-1 text-xs" onClick={() => {
           const blob = new Blob([JSON.stringify(engine.exportState(), null, 2)], { type: 'application/json' });
           const a = document.createElement('a');
           a.href = URL.createObjectURL(blob);
           a.download = 'fastighetshjalpen-inlard-state.json';
           a.click();
           URL.revokeObjectURL(a.href);
-        }}>Exportera inlärd state (JSON)</button>
+        }}>Exportera inlärd state (JSON)</IconActionButton>
         {canEdit && onResetLearned && (
           <button type="button" className="ds-btn-secondary px-2 py-1 text-xs" onClick={() => {
             if (window.confirm('Nollställa Fastighetshjälpens inlärda vikter? Ärendedata påverkas inte.')) void onResetLearned();
@@ -182,12 +183,12 @@ export function FastighetshjalpenInsightsPanel(props: {
           )}
         </h2>
         {visible.length > 0 && (
-          <button type="button" onClick={ignoreAll}
+          <IconActionButton action="hide" type="button" onClick={ignoreAll}
             className="ml-auto inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium cursor-pointer hover:bg-[var(--ds-surface-2)]"
             style={{ color: 'var(--ds-muted)' }}
             aria-label="Ignorera alla Fastighetshjälpens insikter" title="Ignorera alla">
             <EyeOff size={12} aria-hidden="true" /> Ignorera
-          </button>
+          </IconActionButton>
         )}
       </div>
       {visible.length > 0 && (
@@ -225,12 +226,12 @@ export function FastighetshjalpenInsightsPanel(props: {
                     <ChevronDown size={14} aria-hidden="true" className="shrink-0 transition-transform"
                       style={{ color: 'var(--ds-muted)', transform: open ? 'rotate(180deg)' : undefined }} />
                   </button>
-                  <button type="button" onClick={() => ignore(insightFingerprint(i))}
+                  <IconActionButton action="close" type="button" onClick={() => ignore(insightFingerprint(i))}
                     className="shrink-0 inline-flex items-center justify-center w-7 h-7 rounded-full cursor-pointer hover:bg-[var(--ds-surface-2)]"
                     style={{ color: 'var(--ds-muted)' }}
                     aria-label={`Ignorera: ${i.title}`} title="Ignorera">
                     <X size={14} aria-hidden="true" />
-                  </button>
+                  </IconActionButton>
                 </div>
                 {open && (
                   <div className="pb-2 pl-9 pr-1 space-y-1.5">
@@ -258,10 +259,10 @@ export function FastighetshjalpenInsightsPanel(props: {
       {ignoredCount > 0 && (
         <p className="pt-1 text-[11px]" style={{ color: 'var(--ds-muted)' }}>
           {ignoredCount} ignorerad{ignoredCount > 1 ? 'e' : ''} ·{' '}
-          <button type="button" className="font-semibold cursor-pointer underline-offset-2 hover:underline"
+          <IconActionButton action="preview" type="button" className="font-semibold cursor-pointer underline-offset-2 hover:underline"
             style={{ color: 'var(--ds-accent)' }} onClick={() => updateIgnored([])}>
             Visa igen
-          </button>
+          </IconActionButton>
         </p>
       )}
     </section>

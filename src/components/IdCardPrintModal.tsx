@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React,{useEffect,useMemo,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Camera,CreditCard,Printer,X} from 'lucide-react';
@@ -181,11 +182,11 @@ export function IdCardPrintModal({isOpen,onClose,keyRecord,property,orgName}:IdC
       <header className="flex items-start justify-between gap-3 p-4 border-b border-[var(--ds-border)]">
         <div><h2 id="staff-cards-title" className="font-bold flex items-center gap-2"><CreditCard size={18}/>Personal-ID</h2>
           <p className="text-xs opacity-75">{property?.name||'Fastighetssystem'} · Nycklar &amp; taggar med kvittens</p></div>
-        <button ref={dismiss} type="button" className="ds-icon-btn ds-btn-secondary" title="Stäng personal-ID" aria-label="Stäng personal-ID" disabled={busy} onClick={close}><X size={16}/></button>
+        <IconActionButton action="close" ref={dismiss} type="button" className="ds-icon-btn ds-btn-secondary" title="Stäng personal-ID" aria-label="Stäng personal-ID" disabled={busy} onClick={close}><X size={16}/></IconActionButton>
       </header>
       {confirmClose&&<div role="alert" className="p-3 text-xs space-y-2 border-b border-[var(--ds-border)]">
         <p>Stäng och töm foton och utskriftskö? Filer som du redan exporterat påverkas inte.</p>
-        <div className="flex gap-2"><button type="button" className={btn} onClick={()=>setConfirmClose(false)}>Fortsätt</button><button type="button" className="ds-btn-danger text-xs px-2.5 py-1.5" onClick={onClose}>Stäng och töm</button></div>
+        <div className="flex gap-2"><button type="button" className={btn} onClick={()=>setConfirmClose(false)}>Fortsätt</button><IconActionButton action="close" type="button" className="ds-btn-danger text-xs px-2.5 py-1.5" onClick={onClose}>Stäng och töm</IconActionButton></div>
       </div>}
       <div className="overflow-auto min-h-0 p-4 space-y-3">
         <div role="tablist" aria-label="Personal-ID" className="flex flex-wrap gap-1.5">
@@ -219,7 +220,7 @@ export function IdCardPrintModal({isOpen,onClose,keyRecord,property,orgName}:IdC
                     {devices.length===0&&<option value={device}>Standardkamera</option>}
                     {devices.map((d,i)=><option key={d.deviceId} value={d.deviceId}>{d.label||`Kamera ${i+1}`}</option>)}
                   </select></label>
-                  <button type="button" className={btn} onClick={stopCamera}>Stäng kamera</button>
+                  <IconActionButton action="close" type="button" className={btn} onClick={stopCamera}>Stäng kamera</IconActionButton>
                 </>}
                 <label className="flex items-center gap-1 text-xs"><input type="checkbox" checked={mirrored} onChange={e=>setMirrored(e.target.checked)}/>Spegelvänd</label>
                 <label className="text-xs grid gap-1">Zoom {zoom.toFixed(1)}×<input type="range" min="1" max="3" step=".1" value={zoom} onChange={e=>setZoom(Number(e.target.value))}/></label>
@@ -242,7 +243,7 @@ export function IdCardPrintModal({isOpen,onClose,keyRecord,property,orgName}:IdC
             <div className="flex flex-wrap gap-2">
               <button type="button" className={strong} onClick={()=>savePerson(false)}>Spara kort</button>
               <button type="button" className={btn} onClick={()=>savePerson(true)}>Spara &amp; nästa person</button>
-              <button type="button" className={btn} onClick={()=>selectPerson()}>Ny person</button>
+              <IconActionButton action="add" type="button" className={btn} onClick={()=>selectPerson()}>Ny person</IconActionButton>
             </div>
           </>}
           {tab==='template'&&<div className="grid gap-2">
@@ -270,7 +271,7 @@ export function IdCardPrintModal({isOpen,onClose,keyRecord,property,orgName}:IdC
                   <option value="">Alla enheter</option>{units.map(x=><option key={x}>{x}</option>)}
                 </select>
                 <label className="flex items-center gap-1"><input type="checkbox" checked={withoutPhoto} onChange={e=>setWithoutPhoto(e.target.checked)}/>Endast utan foto</label>
-                <button type="button" className={btn} disabled={!filtered.length||busy} onClick={()=>selectPerson(filtered[0])}>Öppna första i filtret</button>
+                <IconActionButton action="open" type="button" className={btn} disabled={!filtered.length||busy} onClick={()=>selectPerson(filtered[0])}>Öppna första i filtret</IconActionButton>
               </div>
               <div className="max-h-44 overflow-auto divide-y divide-[var(--ds-border)] text-xs">
                 {!filtered.length&&<p className="py-2 opacity-70">Inga personer i filtret.</p>}
@@ -278,14 +279,14 @@ export function IdCardPrintModal({isOpen,onClose,keyRecord,property,orgName}:IdC
                   <label className="flex items-center gap-1"><input type="checkbox" aria-label={`Välj ${p.name} för utskrift`} disabled={!p.photo||busy}
                     checked={selected.includes(p.id)} onChange={e=>setSelected(prev=>e.target.checked?[...prev,p.id]:prev.filter(id=>id!==p.id))}/>
                     <span>{p.name} · {p.id}{!p.photo?' · utan foto':''}</span></label>
-                  <button type="button" className={btn} disabled={busy} title={`Öppna ${p.name}`} aria-label={`Öppna ${p.name}`} onClick={()=>selectPerson(p)}>Öppna</button>
+                  <IconActionButton action="open" type="button" className={btn} disabled={busy} title={`Öppna ${p.name}`} aria-label={`Öppna ${p.name}`} onClick={()=>selectPerson(p)}>Öppna</IconActionButton>
                 </div>)}
               </div>
             </div>
             <label className={fieldClass}>Bildsökväg i Magicard CSV<input className="ds-input" value={prefix} onChange={e=>setPrefix(e.target.value)} maxLength={150}/></label>
             <p className="text-xs opacity-75">{printable.length} kort valda med foto. För Prima 4: välj CR80, 100 % och inga marginaler i utskriftsdialogen.</p>
             <div className="flex flex-wrap gap-2">
-              <button type="button" className={strong} disabled={!printable.length||busy} onClick={()=>void runOutput('print')}><Printer size={14} className="inline mr-1"/>Skriv ut CR80</button>
+              <IconActionButton action="print" type="button" className={strong} disabled={!printable.length||busy} onClick={()=>void runOutput('print')}><Printer size={14} className="inline mr-1"/>Skriv ut CR80</IconActionButton>
               <button type="button" className={btn} disabled={!printable.length||busy} onClick={()=>void runOutput('cr80')}>CR80 PDF</button>
               <button type="button" className={btn} disabled={!printable.length||busy} onClick={()=>void runOutput('a4')}>A4 PDF</button>
               <button type="button" className={btn} disabled={!printable.length||busy} onClick={()=>void runOutput('zip')}>Magicard ZIP</button>

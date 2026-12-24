@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -417,16 +418,16 @@ export const RcoLogAnalyzerView: React.FC<RcoLogAnalyzerViewProps> = ({
               </div>
             )}
 
-            <button
+            <IconActionButton action="import"
               type="button"
               onClick={handleLoadDemo}
               className="ds-btn-secondary inline-flex items-center gap-1.5 text-xs cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5" />
               <span>Fiktiv logg (demo)</span>
-            </button>
+            </IconActionButton>
 
-            <button
+            <IconActionButton action="export"
               type="button"
               onClick={handleExportCsv}
               disabled={!hasData}
@@ -434,17 +435,17 @@ export const RcoLogAnalyzerView: React.FC<RcoLogAnalyzerViewProps> = ({
             >
               <Download className="w-3.5 h-3.5" />
               <span>CSV</span>
-            </button>
+            </IconActionButton>
 
             {hasData && (
-              <button
+              <IconActionButton action="reset"
                 type="button"
                 onClick={handleReset}
                 title="Nollställ inläst logg"
                 className="ds-btn-secondary inline-flex items-center gap-1 text-xs cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-              </button>
+              </IconActionButton>
             )}
           </div>
         </div>
@@ -577,14 +578,14 @@ export const RcoLogAnalyzerView: React.FC<RcoLogAnalyzerViewProps> = ({
             }`}
           >
             <span>{notice.text}</span>
-            <button
+            <IconActionButton action="close"
               type="button"
               onClick={() => setNotice(null)}
               className="p-0.5 rounded hover:bg-black/5 cursor-pointer"
               aria-label="Stäng meddelande"
             >
               <X className="w-3.5 h-3.5" />
-            </button>
+            </IconActionButton>
           </div>
         )}
 
@@ -843,7 +844,7 @@ export const RcoLogAnalyzerView: React.FC<RcoLogAnalyzerViewProps> = ({
                 Personal med flest pinkods- och timeout-fel. Underlag för riktad larmutbildning.
               </p>
             </div>
-            <button
+            <IconActionButton action="copy"
               type="button"
               disabled={sortedTraining.length === 0}
               onClick={() =>
@@ -857,7 +858,7 @@ export const RcoLogAnalyzerView: React.FC<RcoLogAnalyzerViewProps> = ({
             >
               <Copy className="w-3.5 h-3.5" />
               <span>Kopiera lista</span>
-            </button>
+            </IconActionButton>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
@@ -920,7 +921,7 @@ export const RcoLogAnalyzerView: React.FC<RcoLogAnalyzerViewProps> = ({
                 Obehöriga taggar som saknas i M5-databasen. Bör spärras eller kopplas till rätt medarbetare.
               </p>
             </div>
-            <button
+            <IconActionButton action="copy"
               type="button"
               disabled={sortedM5.length === 0}
               onClick={() =>
@@ -934,7 +935,7 @@ export const RcoLogAnalyzerView: React.FC<RcoLogAnalyzerViewProps> = ({
             >
               <Copy className="w-3.5 h-3.5" />
               <span>Kopiera lista</span>
-            </button>
+            </IconActionButton>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
@@ -1077,7 +1078,7 @@ export const RcoLogAnalyzerView: React.FC<RcoLogAnalyzerViewProps> = ({
                 <strong>Drifttips:</strong> Bifoga alltid exakt RCO-nod och dörrbeteckning för snabbare åtgärd.
               </div>
             </div>
-            <button
+            <IconActionButton action="add"
               type="button"
               disabled={!hasData}
               onClick={() =>
@@ -1089,7 +1090,7 @@ export const RcoLogAnalyzerView: React.FC<RcoLogAnalyzerViewProps> = ({
             >
               <FileText className="w-4 h-4" />
               <span>Skapa serviceunderlag (Text)</span>
-            </button>
+            </IconActionButton>
           </div>
         </div>
       )}
@@ -1312,13 +1313,13 @@ export const RcoLogAnalyzerView: React.FC<RcoLogAnalyzerViewProps> = ({
                 <h3 className="text-sm font-bold text-[var(--ds-ink-strong)]">
                   Genererat serviceunderlag – {objectName}
                 </h3>
-                <button
+                <IconActionButton action="close"
                   type="button"
                   onClick={() => setServiceReportModal(null)}
                   className="p-1 rounded hover:bg-[var(--ds-surface-2)] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
-                </button>
+                </IconActionButton>
               </div>
               <pre className="p-5 text-xs font-mono whitespace-pre-wrap overflow-y-auto max-h-[65vh] bg-[var(--ds-surface-2)] text-[var(--ds-ink)]">
                 {serviceReportModal}
@@ -1338,7 +1339,7 @@ export const RcoLogAnalyzerView: React.FC<RcoLogAnalyzerViewProps> = ({
                     <span>Öppna i Texttvätt (GDPR)</span>
                   </button>
                 )}
-                <button
+                <IconActionButton action="copy"
                   type="button"
                   onClick={async () => {
                     try {
@@ -1353,14 +1354,14 @@ export const RcoLogAnalyzerView: React.FC<RcoLogAnalyzerViewProps> = ({
                 >
                   <Copy className="w-3.5 h-3.5" />
                   <span>Kopiera text</span>
-                </button>
-                <button
+                </IconActionButton>
+                <IconActionButton action="close"
                   type="button"
                   onClick={() => setServiceReportModal(null)}
                   className="ds-btn-secondary text-xs cursor-pointer"
                 >
                   Stäng
-                </button>
+                </IconActionButton>
               </div>
             </div>
           </div>,

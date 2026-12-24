@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowLeft, ExternalLink, Plus, RotateCcw, Scale, Search, X } from 'lucide-react';
 import type { Occupancy, Property } from '../types/index.ts';
@@ -171,14 +172,14 @@ export const NursingHomeCompareView: React.FC<NursingHomeCompareViewProps> = ({
 
         <div className="flex items-center gap-2">
           {selectedProperties.length > 0 && (
-            <button
+            <IconActionButton action="clear"
               type="button"
               onClick={() => updateSelectedIds(() => [])}
               className="ds-btn-secondary inline-flex items-center gap-1.5 text-xs cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Rensa val</span>
-            </button>
+            </IconActionButton>
           )}
           <StandardExportButton
             label="Ladda ner"

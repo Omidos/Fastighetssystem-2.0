@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { Building2, Lock, Search } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 
@@ -51,7 +52,7 @@ export function FastigheterPilot({ onAdmin }: { onAdmin: () => void }) {
       <h1 className="text-xl font-semibold text-[var(--ds-ink-strong)]">Fastigheter</h1>
       {error ? <div className="ds-card p-4 space-y-2" role="status">
         <p>Fastigheter kunde inte hämtas. Kontrollera att Fastighetssystem är igång.</p>
-        <button type="button" className="ds-btn-secondary" onClick={() => { setError(false); setRetry(n => n + 1); }}>Försök igen</button>
+        <IconActionButton action="refresh" type="button" className="ds-btn-secondary" onClick={() => { setError(false); setRetry(n => n + 1); }}>Försök igen</IconActionButton>
       </div> : rows === null ? <p role="status">Hämtar fastigheter…</p> : <>
         <div className="ds-card p-3 flex flex-wrap items-center gap-3 justify-between">
           <label className="flex items-center gap-2 flex-1 min-w-0 max-w-lg">

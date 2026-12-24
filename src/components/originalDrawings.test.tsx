@@ -10,22 +10,24 @@ import { detectDocMimeType, previewKind } from '../utils/docFiles.ts';
 import { detectDocumentFormat } from '../utils/localDocumentEngine.ts';
 
 describe('original drawing files', () => {
-  it('returns the exact local attachment, not its unrelated link or a newly created file', async () => {
+  it('returns the exact local fallback when the canonical disk attachment is unavailable, never its unrelated link', async () => {
     const blob = new Blob(['%PDF synthetic PDF'], { type: 'application/pdf' });
     const read = vi.fn(async () => blob);
     const fetch = vi.fn();
     expect(await readOriginalDocument({ fileId: 'fil-demo1', link: '/different.pdf' }, read, fetch)).toBe(blob);
     expect(read).toHaveBeenCalledWith('fil-demo1');
-    expect(fetch).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledExactlyOnceWith('/api/attachments/files/fil-demo1');
   });
 
   it('rejects a missing local original or a disguised SPA index instead of substituting content', async () => {
     const fetch = vi.fn(async () => new Response('<html>Start</html>', { headers: { 'Content-Type': 'text/html' } }));
     const absent = async () => undefined;
     await expect(readOriginalDocument({ fileId: 'fil-demo1', link: '/different.pdf' }, absent, fetch)).rejects.toThrow('Originalfilen');
-    expect(fetch).not.toHaveBeenCalled();
+    expect(fetch).toHaveBeenCalledExactlyOnceWith('/api/attachments/files/fil-demo1');
     await expect(readOriginalDocument({ link: '/missing.pdf' }, absent, fetch)).rejects.toThrow('Originalfilen');
-    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(fetch).toHaveBeenNthCalledWith(1, '/api/attachments/files/fil-demo1');
+    expect(fetch).toHaveBeenNthCalledWith(2, '/missing.pdf');
   });
 
   it('keeps secure direct links unchanged, not application placeholders or arbitrary schemes', () => {

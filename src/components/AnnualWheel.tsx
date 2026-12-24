@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { LinkedReminderButton } from './LinkedReminderButton.tsx';
 import { PurgeOnly } from './PurgeAccess.tsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -794,7 +795,7 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
           </button>
         </div>
         <div className="inline-flex items-center border border-slate-200 rounded-lg bg-white">
-          <button
+          <IconActionButton
             type="button"
             onClick={() => changeYear(year - 1)}
             title="Föregående år"
@@ -802,11 +803,11 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
             aria-label="Föregående år"
           >
             <ChevronLeft className="w-4 h-4" />
-          </button>
+          </IconActionButton>
           <span className="px-2 font-mono text-xs font-semibold text-slate-900 tabular-nums">
             {year}
           </span>
-          <button
+          <IconActionButton
             type="button"
             onClick={() => changeYear(year + 1)}
             title="Nästa år"
@@ -814,10 +815,10 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
             aria-label="Nästa år"
           >
             <ChevronRight className="w-4 h-4" />
-          </button>
+          </IconActionButton>
         </div>
         {onExportAnnualReport && (
-          <button
+          <IconActionButton action="export"
             type="button"
             onClick={() => void onExportAnnualReport(year)}
             title={`Exportera sammanställd årsrapport för ${year} (projekt, årshjul och ekonomi) till PDF`}
@@ -825,12 +826,12 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
           >
             <FileText className="w-3.5 h-3.5 text-teal-700" />
             <span>Årsrapport PDF</span>
-          </button>
+          </IconActionButton>
         )}
 
         {/* Existing New Planned Action */}
         {canEdit && (
-          <button
+          <IconActionButton action="add"
             type="button"
             onClick={() => setIsAddOpen(true)}
             title="Lägg till en ny planerad kontroll eller underhållsåtgärd i årshjulet"
@@ -838,7 +839,7 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
             className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
-          </button>
+          </IconActionButton>
         )}
         {importedItems.length === 0 && (
           <button
@@ -867,14 +868,14 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
                 className="ds-input pl-8 pr-8 text-xs"
               />
               {searchQuery && (
-                <button
+                <IconActionButton action="clear"
                   type="button"
                   onClick={() => setSearchQuery('')}
                   className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700 cursor-pointer"
                   aria-label="Rensa sökning"
                 >
                   <X className="w-3.5 h-3.5" />
-                </button>
+                </IconActionButton>
               )}
             </div>
 
@@ -938,14 +939,14 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
             </select>
 
             {hasActiveFilters && (
-              <button
+              <IconActionButton action="reset"
                 type="button"
                 onClick={resetAllFilters}
                 title="Återställ alla filter"
                 className="ds-btn-secondary px-2.5 py-1.5 text-xs cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-              </button>
+              </IconActionButton>
             )}
           </div>
         </div>
@@ -1494,7 +1495,7 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
                             Ärende skapat
                           </span>
                         ) : canEdit && canCreateWorkOrder ? (
-                          <button
+                          <IconActionButton
                             type="button"
                             disabled={!prop || Boolean(prop.archived) || creatingWorkOrder !== null}
                             onClick={() => void createWorkOrder(act.id)}
@@ -1503,7 +1504,7 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
                           >
                             <Wrench className="w-3 h-3" aria-hidden="true" />
                             <span>{creatingWorkOrder === act.id ? 'Skapar…' : !prop || prop.archived ? 'Kräver aktiv lokal' : 'Skapa ärende'}</span>
-                          </button>
+                          </IconActionButton>
                         ) : null}
                       </div>
                     </div>
@@ -1543,14 +1544,14 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
                 <option value={100}>100 per sida</option>
                 <option value={9999}>Alla</option>
               </select>
-              <button
+              <IconActionButton action="export"
                 type="button"
                 onClick={handleExportCsv}
                 className="ds-btn-secondary text-xs cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Exportera CSV</span>
-              </button>
+              </IconActionButton>
             </div>
           </div>
 
@@ -1630,14 +1631,14 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
                           Importera en Excel/CSV-fil, registrera manuellt eller ladda 2026-exempelmallen.
                         </p>
                         <div className="flex items-center justify-center gap-2">
-                          <button
+                          <IconActionButton action="import"
                             type="button"
                             onClick={() => setIsImportOpen(true)}
                             className="ds-btn-primary text-xs cursor-pointer"
                           >
                             <Upload className="w-3.5 h-3.5" />
                             <span>Importera Excel</span>
-                          </button>
+                          </IconActionButton>
                           <button
                             type="button"
                             onClick={handleLoadSample2026}
@@ -1759,7 +1760,7 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
                         <td className="py-2.5 px-3 text-center whitespace-nowrap">
                           <div className="inline-flex items-center gap-1">
                             {p.liveProjectId && onSelectProject && (
-                              <button
+                              <IconActionButton action="open"
                                 type="button"
                                 onClick={(e) => {
                                   e.stopPropagation();
@@ -1769,9 +1770,9 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
                                 className="p-1.5 rounded-lg text-teal-700 hover:bg-teal-50 cursor-pointer"
                               >
                                 <FolderKanban className="w-3.5 h-3.5" />
-                              </button>
+                              </IconActionButton>
                             )}
-                            <button
+                            <IconActionButton action="preview"
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -1781,7 +1782,7 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
                               className="p-1.5 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 cursor-pointer"
                             >
                               <ExternalLink className="w-3.5 h-3.5" />
-                            </button>
+                            </IconActionButton>
                           </div>
                         </td>
                       </tr>
@@ -2149,13 +2150,13 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
             >
               <div className="ds-form-heading px-5 py-4 border-b border-slate-200 flex items-center justify-between">
                 <h3 className="text-base font-bold text-slate-900">Ny kontroll i Årshjulet</h3>
-                <button
+                <IconActionButton action="close"
                   type="button"
                   onClick={() => setIsAddOpen(false)}
                   aria-label="Stäng" className="ds-icon-btn ds-btn-secondary"
                 >
                   <X className="w-4 h-4" />
-                </button>
+                </IconActionButton>
               </div>
               <form onSubmit={handleCreateSubmit} className="p-5 space-y-3">
                 <div>
@@ -2304,13 +2305,13 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
                     </p>
                   </div>
                 </div>
-                <button
+                <IconActionButton action="close"
                   type="button"
                   onClick={() => setIsImportOpen(false)}
                   className="text-slate-400 hover:text-white cursor-pointer"
                 >
                   <X className="w-4 h-4" />
-                </button>
+                </IconActionButton>
               </div>
 
               <div className="p-5 space-y-4 overflow-y-auto">
@@ -2418,9 +2419,9 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
                 <details className="text-xs text-[var(--ds-muted)]">
                   <summary className="cursor-pointer">Valfritt: makro för äldre Excel-arbetsbok</summary>
                   <p className="mt-2">Makrot är bara för den lokala Excel-mallen 2026. Fastighetssystem läser filen utan makro, och koden körs inte i Fastighetssystem.</p>
-                  <button type="button" className="ds-btn-secondary mt-2" onClick={() => void handleCopyVba()}>
+                  <IconActionButton action="copy" type="button" className="ds-btn-secondary mt-2" onClick={() => void handleCopyVba()}>
                     <Copy className="h-4 w-4" aria-hidden="true" /> Kopiera VBA-makro
-                  </button>
+                  </IconActionButton>
                 </details>
 
                 <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
@@ -2470,13 +2471,13 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
                 <h3 className="text-sm font-bold text-slate-900">
                   Nytt projekt i Årshjulsportföljen
                 </h3>
-                <button
+                <IconActionButton action="close"
                   type="button"
                   onClick={() => setIsNewProjOpen(false)}
                   aria-label="Stäng" className="ds-icon-btn ds-btn-secondary"
                 >
                   <X className="w-4 h-4" />
-                </button>
+                </IconActionButton>
               </div>
               <form onSubmit={handleCreatePortfolioProject} className="p-5 space-y-3 text-xs">
                 <div className="grid grid-cols-2 gap-3">
@@ -2681,13 +2682,13 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
                     {detailItem.namn}
                   </h3>
                 </div>
-                <button
+                <IconActionButton action="close"
                   type="button"
                   onClick={() => setDetailItem(null)}
                   className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
-                </button>
+                </IconActionButton>
               </div>
 
               <div className="p-5 space-y-4 text-xs">
@@ -2809,13 +2810,13 @@ export const AnnualWheel: React.FC<AnnualWheelProps> = ({
                         <span>Öppna i Projekt</span>
                       </button>
                     )}
-                    <button
+                    <IconActionButton action="close"
                       type="button"
                       onClick={() => setDetailItem(null)}
                       className="ds-btn-secondary text-xs cursor-pointer"
                     >
                       Stäng
-                    </button>
+                    </IconActionButton>
                   </div>
                 </div>
               </div>

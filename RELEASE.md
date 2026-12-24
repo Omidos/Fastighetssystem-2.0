@@ -1,3 +1,9 @@
+# Fastighetssystem v2026.12.24-2149
+
+- Gemensam ikonkomponent för återkommande åtgärder i systemets moduler, detaljvyer, verktyg och listor. Tillgängliga namn, förklarande tooltips, befintligt Lucide-bibliotek och enhetliga mått enligt befintliga designtokens.
+- Mer-menyerna i lokalkort, projekt och bilagor har ersatts med synliga ikonåtgärder. Samtliga behörighetsvillkor, händelsehanterare och arkiverings-/raderingsbekräftelser bevaras.
+- Navigering, formulär, säkerhetsbekräftelser och formatval har kvar tydlig text. Knapprader radbryts på mindre skärmar. Toppen, teman, databasformat och arbetsflöden är oförändrade.
+
 # Fastighetssystem v2026.12.24-0045
 
 - Projekthantering: en projektansvarig plus flera medverkande lokalsamordnare från befintliga användarkonton. Lägg till, byt och ta bort direkt i projektet. Medlemskap ger inga administrativa behörigheter.

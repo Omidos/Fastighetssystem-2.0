@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useMemo, useState } from 'react';
 import { Bug, X } from 'lucide-react';
 import type { ModuleConfig } from '../types/index.ts';
@@ -45,7 +46,7 @@ export const BugReportButton: React.FC<{
 
   return (
     <>
-      <button
+      <IconActionButton
         type="button"
         className="inline-flex items-center gap-1 cursor-pointer hover:underline"
         title="Anmäl bugg (anonymiserad, sparas lokalt först)"
@@ -54,15 +55,15 @@ export const BugReportButton: React.FC<{
       >
         <Bug size={14} aria-hidden="true" />
         <span className="hidden sm:inline">Anmäl bugg</span>
-      </button>
+      </IconActionButton>
       {open && (
         <div className="ds-modal-backdrop" role="dialog" aria-modal="true" aria-label="Anmäl bugg" onClick={() => setOpen(false)}>
           <div className="ds-modal-panel max-w-lg" onClick={(e) => e.stopPropagation()}>
             <div className="px-5 py-3.5 border-b flex items-center justify-between" style={{ borderColor: 'var(--ds-border-soft)' }}>
               <h3 className="text-base font-bold" style={{ color: 'var(--ds-ink-strong)' }}>Anmäl bugg</h3>
-              <button type="button" className="ds-icon-btn ds-btn-secondary cursor-pointer" title="Stäng" aria-label="Stäng" onClick={() => setOpen(false)}>
+              <IconActionButton action="close" type="button" className="ds-icon-btn ds-btn-secondary cursor-pointer" title="Stäng" aria-label="Stäng" onClick={() => setOpen(false)}>
                 <X className="w-4 h-4" aria-hidden="true" />
-              </button>
+              </IconActionButton>
             </div>
             <div className="p-5 space-y-3 text-sm overflow-y-auto">
               <p className="text-xs" style={{ color: 'var(--ds-muted)' }}>
@@ -126,14 +127,14 @@ export const BugReportButton: React.FC<{
                             Skapa GitHub-issue
                           </a>
                         )}
-                        <button type="button" className="ds-btn-secondary px-2 py-1 cursor-pointer"
+                        <IconActionButton action="copy" type="button" className="ds-btn-secondary px-2 py-1 cursor-pointer"
                           onClick={() => void navigator.clipboard?.writeText(bugReportMarkdown(report))}>
                           Kopiera anonymiserad rapport
-                        </button>
-                        <button type="button" className="ds-btn-secondary px-2 py-1 cursor-pointer"
+                        </IconActionButton>
+                        <IconActionButton action="delete" type="button" className="ds-btn-secondary px-2 py-1 cursor-pointer"
                           onClick={() => void saveQueue(queue.filter((r) => r.id !== report.id))}>
                           Ta bort
-                        </button>
+                        </IconActionButton>
                       </div>
                     </div>
                   ))}

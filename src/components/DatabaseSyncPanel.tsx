@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Check,
@@ -167,7 +168,7 @@ export const DatabaseSyncPanel: React.FC<DatabaseSyncPanelProps> = ({
                     {item.summary}
                     <textarea readOnly value={item.body || ''} rows={4} className="ds-input mt-1 w-full text-xs" />
                   </label>
-                  <button
+                  <IconActionButton action="delete"
                     type="button"
                     className="ds-btn-secondary mt-2 px-2 py-1 text-xs cursor-pointer"
                     onClick={() => {
@@ -177,7 +178,7 @@ export const DatabaseSyncPanel: React.FC<DatabaseSyncPanelProps> = ({
                     }}
                   >
                     Ta bort utkast
-                  </button>
+                  </IconActionButton>
                 </details>
               ))}
             </div>
@@ -259,7 +260,7 @@ export const DatabaseSyncPanel: React.FC<DatabaseSyncPanelProps> = ({
                 </dd>
               </div>
             </dl>
-            <button
+            <IconActionButton action="export"
               type="button"
               onClick={async () => {
                 const ok = await omniVault.downloadEncryptedCopy();
@@ -269,7 +270,7 @@ export const DatabaseSyncPanel: React.FC<DatabaseSyncPanelProps> = ({
             >
               <Download className="w-3.5 h-3.5" />
               <span>Spara krypterad kopia (.json)</span>
-            </button>
+            </IconActionButton>
           </div>
         ) : (
           <>

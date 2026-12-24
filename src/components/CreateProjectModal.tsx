@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Property, Project, ProjectType, ProjectTemplate, AppUser } from '../types/index.ts';
@@ -282,7 +283,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       <div onClick={(e) => e.stopPropagation()} className="ds-modal-panel ds-form-dialog max-w-md w-full p-5 space-y-4 overflow-y-auto">
         <div className="ds-form-heading flex items-center justify-between gap-3">
           <h3 id="new-project-template-title" className="text-base font-bold">Ny projektmall</h3>
-          <button type="button" onClick={closeTemplate} disabled={savingTemplate} title="Stäng" aria-label="Stäng" className="ds-icon-btn ds-btn-secondary"><X className="w-4 h-4" /></button>
+          <IconActionButton action="close" type="button" onClick={closeTemplate} disabled={savingTemplate} title="Stäng" aria-label="Stäng" className="ds-icon-btn ds-btn-secondary"><X className="w-4 h-4" /></IconActionButton>
         </div>
         <form onSubmit={saveTemplate} className="space-y-3">
           <label className="block text-sm font-medium">Mallens namn
@@ -307,7 +308,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       <div onClick={(e) => e.stopPropagation()} className="ds-modal-panel ds-form-dialog max-w-xl w-full p-5 space-y-4 overflow-y-auto">
         <div className="ds-form-heading flex items-center justify-between gap-3">
           <h3 id="new-project-title" className="text-base font-bold">Nytt projekt</h3>
-          <button type="button" onClick={onClose} disabled={isSubmitting} title="Stäng" aria-label="Stäng" className="ds-icon-btn ds-btn-secondary"><X className="w-4 h-4" /></button>
+          <IconActionButton action="close" type="button" onClick={onClose} disabled={isSubmitting} title="Stäng" aria-label="Stäng" className="ds-icon-btn ds-btn-secondary"><X className="w-4 h-4" /></IconActionButton>
         </div>
         <form onSubmit={handleSubmit} className="space-y-3">
           <label className="block text-sm font-medium">Fastighet
@@ -358,7 +359,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                     <option value="">Ingen mall</option>
                     {templates.map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
                   </select>
-                  {onCreateTemplate && <button
+                  {onCreateTemplate && <IconActionButton action="add"
                     ref={addTemplateButton}
                     type="button"
                     disabled={isSubmitting}
@@ -371,7 +372,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                     className="ds-icon-btn ds-btn-secondary shrink-0"
                     aria-label="Ny projektmall"
                     title="Ny projektmall"
-                  ><Plus className="h-4 w-4" aria-hidden="true" /></button>}
+                  ><Plus className="h-4 w-4" aria-hidden="true" /></IconActionButton>}
                 </div>
               </div>}
               <label className="block">Projektnummer<input value={projectNumber} onChange={(e) => setProjectNumber(e.target.value)} placeholder="Skapas automatiskt" className="ds-input mt-1" /></label>
@@ -405,7 +406,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
           {formError && <p role="alert" className="text-sm" style={{ color: 'var(--ds-danger)' }}>{formError}</p>}
           <div className="flex justify-end gap-2 pt-2">
             {(name.trim() || description.trim() || projectNumber.trim() || projectLeader.trim() || projectLeaderEmail.trim()) && (
-              <button
+              <IconActionButton action="clear"
                 type="button"
                 className="ds-btn-secondary mr-auto text-xs"
                 onClick={() => {
@@ -428,7 +429,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                 title="Rensa sparat utkast för nytt projekt"
               >
                 Kasta utkast
-              </button>
+              </IconActionButton>
             )}
             <button type="button" className="ds-btn-secondary" onClick={onClose} disabled={isSubmitting}>Avbryt</button>
             <button type="submit" disabled={isSubmitting || !propertyId || !name.trim()} className="ds-btn-primary">{isSubmitting ? 'Skapar…' : 'Skapa projekt'}</button>

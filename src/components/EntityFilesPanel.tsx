@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { PurgeOnly } from './PurgeAccess.tsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -30,7 +31,6 @@ import {
   FolderPlus,
   FolderSync,
   History,
-  MoreVertical,
   Trash2,
   Upload,
   X,
@@ -122,7 +122,6 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
   const [newFolderOpen, setNewFolderOpen] = useState(false);
   const [newFolderName, setNewFolderName] = useState('');
   const [templateMenuOpen, setTemplateMenuOpen] = useState(false);
-  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
   const [expandedHistoryId, setExpandedHistoryId] = useState<string | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [reassignTarget, setReassignTarget] = useState<ReassignLinkedFileTarget | null>(null);
@@ -155,7 +154,6 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
 
   useEffect(() => {
     setCurrentFolder('/');
-    setOpenMenuId(null);
     setExpandedHistoryId(null);
     setConfirmDeleteId(null);
     loadFiles();
@@ -171,14 +169,13 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
   }, [previewItem]);
 
   useEffect(() => {
-    if (!openMenuId && !templateMenuOpen) return;
+    if (!templateMenuOpen) return;
     const onDown = () => {
-      setOpenMenuId(null);
       setTemplateMenuOpen(false);
     };
     window.addEventListener('click', onDown);
     return () => window.removeEventListener('click', onDown);
-  }, [openMenuId, templateMenuOpen]);
+  }, [templateMenuOpen]);
 
   const currentItems = useMemo(() => {
     if (simpleMode) {
@@ -404,8 +401,7 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
         );
       });
       setConfirmDeleteId(null);
-      setOpenMenuId(null);
-      await onFileEvent?.(
+        await onFileEvent?.(
         item.isFolder
           ? `Raderade mappen "${item.title}".`
           : `Raderade filen "${item.fileName}".`
@@ -556,17 +552,17 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
         {meetingFiles ? (
           <div className="flex flex-wrap items-center gap-2">
             {canEdit && (
-              <button type="button" className="ds-btn-secondary inline-flex items-center gap-2 text-xs"
+              <IconActionButton action="import" type="button" className="ds-btn-secondary inline-flex items-center gap-2 text-xs"
                 title="Word eller PDF, max 2,5 MB per fil" onClick={() => uploadInputRef.current?.click()}>
                 <Upload className="w-4 h-4" /> Bifoga
-              </button>
+              </IconActionButton>
             )}
             {meetingAction}
           </div>
         ) : simpleMode ? (
           canEdit ? (
             <div className="flex items-center gap-1.5 shrink-0">
-              <button
+              <IconActionButton action="import"
                 type="button"
                 onClick={() => uploadInputRef.current?.click()}
                 title="Ladda upp"
@@ -580,7 +576,7 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
                 }}
               >
                 <Upload className="w-3.5 h-3.5" />
-              </button>
+              </IconActionButton>
               <CameraCaptureButton
                 onCapture={async (file) => {
                   await handleFilesSelected([file]);
@@ -604,7 +600,7 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
             borderBottom: '1px solid var(--ds-border-soft)',
           }}
         >
-          <button
+          <IconActionButton action="add"
             type="button"
             onClick={() => {
               setNewFolderOpen((v) => !v);
@@ -620,7 +616,7 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
           >
             <FolderPlus className="w-3.5 h-3.5" style={{ color: 'var(--ds-accent)' }} />
             <span>Ny mapp</span>
-          </button>
+          </IconActionButton>
 
           <select
             value={diskFolder}
@@ -636,7 +632,7 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
             ))}
           </select>
 
-          <button
+          <IconActionButton action="import"
             type="button"
             onClick={() => uploadInputRef.current?.click()}
             title={`Ladda upp fil eller bild till data/attachments/${diskFolder}/`}
@@ -650,7 +646,7 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
             }}
           >
             <Upload className="w-3.5 h-3.5" style={{ color: 'var(--ds-accent)' }} aria-hidden="true" />
-          </button>
+          </IconActionButton>
 
           <CameraCaptureButton
             onCapture={async (file) => {
@@ -659,7 +655,7 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
           />
 
           <div className="relative" onClick={(e) => e.stopPropagation()}>
-            <button
+            <IconActionButton action="add"
               type="button"
               onClick={() => setTemplateMenuOpen((v) => !v)}
               className="ds-no-touch-min inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium cursor-pointer transition-colors hover:opacity-85"
@@ -672,7 +668,7 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
             >
               <FilePlus2 className="w-3.5 h-3.5" style={{ color: 'var(--ds-accent)' }} />
               <span>Nytt från mall</span>
-            </button>
+            </IconActionButton>
 
             {templateMenuOpen && (
               <div
@@ -735,7 +731,7 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
           >
             Skapa
           </button>
-          <button
+          <IconActionButton action="close"
             type="button"
             onClick={() => {
               setNewFolderOpen(false);
@@ -745,7 +741,7 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
             style={{ color: 'var(--ds-muted)' }}
           >
             <X className="w-3.5 h-3.5" />
-          </button>
+          </IconActionButton>
         </form>
       )}
 
@@ -792,13 +788,13 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
             <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
             <span>{error}</span>
           </span>
-          <button
+          <IconActionButton action="close"
             type="button"
             onClick={() => setError(null)}
             className="ds-no-touch-min p-0.5 cursor-pointer"
           >
             <X className="w-3.5 h-3.5" />
-          </button>
+          </IconActionButton>
         </div>
       )}
 
@@ -929,33 +925,13 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
                         className="py-2 pr-3 pl-1 text-right relative"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setOpenMenuId((v) => (v === item.id ? null : item.id));
-                            setConfirmDeleteId(null);
-                          }}
-                          aria-label="Filåtgärder"
-                          className="ds-no-touch-min p-1 rounded cursor-pointer hover:opacity-80"
-                          style={{ color: 'var(--ds-muted)' }}
-                        >
-                          <MoreVertical className="w-4 h-4" />
-                        </button>
-
-                        {openMenuId === item.id && (
-                          <div
-                            className="absolute right-3 mt-1 w-52 rounded-lg py-1 z-30 shadow-lg text-left"
-                            style={{
-                              backgroundColor: 'var(--ds-surface)',
-                              border: '1px solid var(--ds-border)',
-                            }}
-                          >
+                        <div className="ds-action-row ds-file-action-row">
                             {!item.isFolder && (item.dataUrl || item.url) && (
                               <>
-                                <button
+                                <IconActionButton action="preview"
                                   type="button"
                                   onClick={() => {
-                                    setOpenMenuId(null);
+                                    setConfirmDeleteId(null);
                                     openFilePreview(
                                       item.title,
                                       item.fileName,
@@ -965,31 +941,31 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
                                       item.url
                                     );
                                   }}
-                                  className="ds-no-touch-min w-full px-3 py-1.5 text-xs flex items-center gap-2 cursor-pointer hover:opacity-80"
+                                  className="ds-btn-secondary cursor-pointer"
                                   style={{ color: 'var(--ds-ink)' }}
                                 >
                                   <Eye className="w-3.5 h-3.5" />
                                   <span>Förhandsgranska</span>
-                                </button>
-                                <button
+                                </IconActionButton>
+                                <IconActionButton action="export"
                                   type="button"
                                   onClick={() => {
-                                    setOpenMenuId(null);
+                                    setConfirmDeleteId(null);
                                     triggerDownload(item.dataUrl || item.url, item.fileName);
                                   }}
-                                  className="ds-no-touch-min w-full px-3 py-1.5 text-xs flex items-center gap-2 cursor-pointer hover:opacity-80"
+                                  className="ds-btn-secondary cursor-pointer"
                                   style={{ color: 'var(--ds-ink)' }}
                                 >
                                   <Download className="w-3.5 h-3.5" />
                                   <span>Ladda ner</span>
-                                </button>
+                                </IconActionButton>
                               </>
                             )}
                             {!item.isFolder && canEdit && item.linkMode === 'linked' && (
-                              <button
+                              <IconActionButton action="move"
                                 type="button"
                                 onClick={() => {
-                                  setOpenMenuId(null);
+                                  setConfirmDeleteId(null);
                                   setReassignTarget({
                                     fileId: item.registryFileId,
                                     attachmentId: item.id,
@@ -1000,47 +976,47 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
                                     currentCategory: item.categoryFolder || item.folderPath.replace(/^\/+/, '').split('/')[0] || 'ovrigt',
                                   });
                                 }}
-                                className="ds-no-touch-min w-full px-3 py-1.5 text-xs flex items-center gap-2 cursor-pointer hover:opacity-80"
+                                className="ds-btn-secondary cursor-pointer"
                                 style={{ color: 'var(--ds-ink)' }}
                               >
                                 <FolderSync className="w-3.5 h-3.5" />
                                 <span>Ändra koppling / Flytta</span>
-                              </button>
+                              </IconActionButton>
                             )}
                             {!item.isFolder && canEdit && (
-                              <button
+                              <IconActionButton action="import"
                                 type="button"
                                 onClick={() => {
-                                  setOpenMenuId(null);
+                                  setConfirmDeleteId(null);
                                   versionTargetIdRef.current = item.id;
                                   versionInputRef.current?.click();
                                 }}
-                                className="ds-no-touch-min w-full px-3 py-1.5 text-xs flex items-center gap-2 cursor-pointer hover:opacity-80"
+                                className="ds-btn-secondary cursor-pointer"
                                 style={{ color: 'var(--ds-ink)' }}
                               >
                                 <Upload className="w-3.5 h-3.5" />
                                 <span>Ladda upp ny version</span>
-                              </button>
+                              </IconActionButton>
                             )}
                             {!item.isFolder && (
-                              <button
+                              <IconActionButton action="history"
                                 type="button"
                                 onClick={() => {
-                                  setOpenMenuId(null);
+                                  setConfirmDeleteId(null);
                                   setExpandedHistoryId((v) =>
                                     v === item.id ? null : item.id
                                   );
                                 }}
-                                className="ds-no-touch-min w-full px-3 py-1.5 text-xs flex items-center gap-2 cursor-pointer hover:opacity-80"
+                                className="ds-btn-secondary cursor-pointer"
                                 style={{ color: 'var(--ds-ink)' }}
                               >
                                 <History className="w-3.5 h-3.5" />
                                 <span>Versionshistorik ({versionCount})</span>
-                              </button>
+                              </IconActionButton>
                             )}
                             {canEdit &&
                               (isConfirmDelete ? (
-                                <div className="px-3 py-1.5 flex items-center gap-1.5">
+                                <div className="ds-file-confirm flex flex-wrap items-center gap-1.5 justify-end">
                                   <PurgeOnly><button
                                     type="button"
                                     onClick={() => handleDelete(item)}
@@ -1060,18 +1036,17 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
                                   </button>
                                 </div>
                               ) : (
-                                <PurgeOnly><button
+                                <PurgeOnly><IconActionButton action="delete"
                                   type="button"
                                   onClick={() => setConfirmDeleteId(item.id)}
-                                  className="ds-no-touch-min w-full px-3 py-1.5 text-xs flex items-center gap-2 cursor-pointer hover:opacity-80"
+                                  className="ds-btn-secondary cursor-pointer"
                                   style={{ color: 'var(--ds-danger)' }}
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                   <span>Radera</span>
-                                </button></PurgeOnly>
+                                </IconActionButton></PurgeOnly>
                               ))}
-                          </div>
-                        )}
+                        </div>
                       </td>
                     </tr>
 
@@ -1136,7 +1111,7 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
                                       {formatDateTimeShort(v.uploadedAt)}
                                     </span>
                                     {v.dataUrl && (
-                                      <button
+                                      <IconActionButton action="export"
                                         type="button"
                                         onClick={() => triggerDownload(v.dataUrl, v.fileName)}
                                         className="ds-no-touch-min inline-flex items-center gap-1 cursor-pointer hover:underline"
@@ -1144,7 +1119,7 @@ export const EntityFilesPanel: React.FC<EntityFilesPanelProps> = ({
                                       >
                                         <Download className="w-3 h-3" />
                                         <span>Hämta</span>
-                                      </button>
+                                      </IconActionButton>
                                     )}
                                   </div>
                                 </div>

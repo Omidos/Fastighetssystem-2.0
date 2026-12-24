@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { jsPDF } from 'jspdf';
 import {
@@ -1260,7 +1261,7 @@ export const FaultReportForm: React.FC<FaultReportFormProps> = ({
               Exportera:
             </span>
 
-            <button
+            <IconActionButton action="export"
               type="button"
               onClick={handleExportImage}
               disabled={exportingType !== null}
@@ -1273,9 +1274,9 @@ export const FaultReportForm: React.FC<FaultReportFormProps> = ({
                 <ImageIcon className="w-3.5 h-3.5 text-[#00703C]" />
               )}
               <span>Bild</span>
-            </button>
+            </IconActionButton>
 
-            <button
+            <IconActionButton action="export"
               type="button"
               onClick={handleExportPdf}
               disabled={exportingType !== null}
@@ -1288,9 +1289,9 @@ export const FaultReportForm: React.FC<FaultReportFormProps> = ({
                 <FileText className="w-3.5 h-3.5 text-[#D3222A]" />
               )}
               <span>PDF</span>
-            </button>
+            </IconActionButton>
 
-            <button
+            <IconActionButton action="export"
               type="button"
               onClick={handleExportHtml}
               disabled={exportingType !== null}
@@ -1303,7 +1304,7 @@ export const FaultReportForm: React.FC<FaultReportFormProps> = ({
                 <FileCode className="w-3.5 h-3.5 text-[#334155]" />
               )}
               <span>HTML</span>
-            </button>
+            </IconActionButton>
 
             {onExit && (
               <button
@@ -1414,14 +1415,14 @@ export const FaultReportForm: React.FC<FaultReportFormProps> = ({
                               ({Math.max(1, Math.round(file.fileSizeBytes / 1024))} KB)
                             </span>
                           </div>
-                          <button
+                          <IconActionButton action="close"
                             type="button"
                             onClick={() => handleRemoveFile(idx)}
                             className="text-[#64748B] hover:text-[#D3222A] p-1 rounded cursor-pointer"
                             aria-label={`Ta bort ${file.fileName}`}
                           >
                             <X className="w-4 h-4" />
-                          </button>
+                          </IconActionButton>
                         </li>
                       ))}
                     </ul>
@@ -1445,7 +1446,7 @@ export const FaultReportForm: React.FC<FaultReportFormProps> = ({
                       : `?track=${createdWorkOrder.customerTrackToken}`}
                   </p>
                   <div className="flex flex-wrap items-center gap-2">
-                    <button
+                    <IconActionButton action="copy"
                       type="button"
                       onClick={() => {
                         if (typeof window === 'undefined') return;
@@ -1460,16 +1461,16 @@ export const FaultReportForm: React.FC<FaultReportFormProps> = ({
                     >
                       <Copy className="w-3.5 h-3.5" />
                       <span>{copiedTrackLink ? 'Länk kopierad!' : 'Kopiera länk'}</span>
-                    </button>
+                    </IconActionButton>
                     {onOpenTrackPortal && (
-                      <button
+                      <IconActionButton action="open"
                         type="button"
                         onClick={() => onOpenTrackPortal(createdWorkOrder.customerTrackToken!)}
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-white bg-[#00703C] hover:bg-[#005E32] cursor-pointer"
                       >
                         <ExternalLink className="w-3.5 h-3.5" />
                         <span>Följ ärendet nu</span>
-                      </button>
+                      </IconActionButton>
                     )}
                   </div>
                 </div>
@@ -1557,7 +1558,7 @@ export const FaultReportForm: React.FC<FaultReportFormProps> = ({
                 className="pt-4 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3"
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <button
+                  <IconActionButton
                     type="button"
                     onClick={handleExportImage}
                     disabled={exportingType !== null}
@@ -1565,8 +1566,8 @@ export const FaultReportForm: React.FC<FaultReportFormProps> = ({
                   >
                     <ImageIcon className="w-3.5 h-3.5 text-[#00703C]" />
                     <span>Spara som Bild</span>
-                  </button>
-                  <button
+                  </IconActionButton>
+                  <IconActionButton
                     type="button"
                     onClick={handleExportPdf}
                     disabled={exportingType !== null}
@@ -1574,8 +1575,8 @@ export const FaultReportForm: React.FC<FaultReportFormProps> = ({
                   >
                     <FileText className="w-3.5 h-3.5 text-[#D3222A]" />
                     <span>Spara som PDF</span>
-                  </button>
-                  <button
+                  </IconActionButton>
+                  <IconActionButton
                     type="button"
                     onClick={handleExportHtml}
                     disabled={exportingType !== null}
@@ -1583,28 +1584,28 @@ export const FaultReportForm: React.FC<FaultReportFormProps> = ({
                   >
                     <FileCode className="w-3.5 h-3.5 text-[#334155]" />
                     <span>Spara som HTML</span>
-                  </button>
+                  </IconActionButton>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
                   {createdWorkOrder && onOpenWorkOrder && (
-                    <button
+                    <IconActionButton action="open"
                       type="button"
                       onClick={() => onOpenWorkOrder(createdWorkOrder.id)}
                       className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#00703C] hover:bg-[#005E32] text-white font-semibold text-sm transition-colors cursor-pointer"
                     >
                       <ExternalLink className="w-4 h-4" />
                       <span>Öppna ärende</span>
-                    </button>
+                    </IconActionButton>
                   )}
-                  <button
+                  <IconActionButton action="add"
                     type="button"
                     onClick={handleReset}
                     className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-[#334155] hover:bg-[#1E293B] text-white font-semibold text-sm transition-colors cursor-pointer"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span>Skapa en ny beställning eller felanmälan</span>
-                  </button>
+                  </IconActionButton>
                 </div>
               </div>
             </div>
@@ -2132,14 +2133,14 @@ export const FaultReportForm: React.FC<FaultReportFormProps> = ({
                               ({Math.max(1, Math.round(file.fileSizeBytes / 1024))} KB)
                             </span>
                           </div>
-                          <button
+                          <IconActionButton action="close"
                             type="button"
                             onClick={() => handleRemoveFile(idx)}
                             className="text-[#64748B] hover:text-[#D3222A] p-1 rounded cursor-pointer"
                             aria-label={`Ta bort ${file.fileName}`}
                           >
                             <X className="w-4 h-4" />
-                          </button>
+                          </IconActionButton>
                         </li>
                       ))}
                     </ul>

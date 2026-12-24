@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -389,9 +390,9 @@ export const DocumentFolderImportView: React.FC<DocumentFolderImportViewProps> =
             {notice.kind === 'ok' ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
             {notice.text}
           </span>
-          <button type="button" onClick={() => setNotice(null)} aria-label="Stäng meddelande" className="p-1 cursor-pointer">
+          <IconActionButton action="close" type="button" onClick={() => setNotice(null)} aria-label="Stäng meddelande" className="p-1 cursor-pointer">
             <X className="w-3.5 h-3.5" />
-          </button>
+          </IconActionButton>
         </div>
       )}
 
@@ -800,7 +801,7 @@ export const DocumentFolderImportView: React.FC<DocumentFolderImportViewProps> =
                           <button type="button" className="ds-btn-secondary text-xs mr-1" disabled={ocrRunning||linking} onClick={()=>void changeIgnore(row,!!row.ignoredFolder,!row.ignored)}>{row.ignored?'Återta':'Ignorera'}</button>
                           {!row.ignored&&documentParent(row.relativePath)&&<button type="button" className="ds-btn-secondary text-xs mr-1" disabled={ocrRunning||linking} onClick={()=>void changeIgnore(row,true,true)}>Ignorera mapp</button>}
 
-                          <button
+                          <IconActionButton action="preview"
                             type="button"
                             onClick={() =>
                               setActivePreviewPath((prev) => (prev === row.relativePath ? null : row.relativePath))
@@ -809,7 +810,7 @@ export const DocumentFolderImportView: React.FC<DocumentFolderImportViewProps> =
                           >
                             <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                             <span>Förhandsgranska</span>
-                          </button>
+                          </IconActionButton>
                         </td>
                       </tr>
                     ))}
@@ -830,14 +831,14 @@ export const DocumentFolderImportView: React.FC<DocumentFolderImportViewProps> =
                       {activePreviewRow.relativePath}
                     </div>
                   </div>
-                  <button
+                  <IconActionButton action="close"
                     type="button"
                     onClick={() => setActivePreviewPath(null)}
                     className="ds-icon-btn ds-btn-secondary cursor-pointer"
                     aria-label="Stäng förhandsgranskning"
                   >
                     <X className="w-4 h-4" />
-                  </button>
+                  </IconActionButton>
                 </div>
 
                 {/* Inline PDF or Image preview */}
@@ -906,7 +907,7 @@ export const DocumentFolderImportView: React.FC<DocumentFolderImportViewProps> =
                   }}>Använd fastighet / projekt för hela mappen</button>
                 </div>
                 <div className="flex items-center justify-end gap-2 pt-1">
-                  <button
+                  <IconActionButton action="link"
                     type="button"
                     disabled={linking || activePreviewRow.ignored || !activePreviewRow.assignedPropertyId}
                     onClick={() => void handleLinkItems([activePreviewRow])}
@@ -914,7 +915,7 @@ export const DocumentFolderImportView: React.FC<DocumentFolderImportViewProps> =
                   >
                     <Link2 className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Länka denna fil nu</span>
-                  </button>
+                  </IconActionButton>
                 </div>
               </aside>
             )}

@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useState } from 'react';
 import { FileUp, X } from 'lucide-react';
 import type { BoundaryRule, Occupancy, Property, PropertyDoc } from '../types/index.ts';
@@ -43,7 +44,7 @@ export function ScanContractPanel({ property, occupancies, userId, docs, boundar
         <h3 className="font-semibold">Skanna avtal</h3>
         <p className="text-sm" style={{ color: 'var(--ds-muted)' }}>Fastighet: {property.name}{property.objectNo ? ` · ${property.objectNo}` : ''}</p>
       </div>
-      <button type="button" className="ds-icon-btn ds-btn-secondary" title="Stäng avtalsskanning" aria-label="Stäng avtalsskanning" onClick={onClose} disabled={busy}><X size={16} aria-hidden="true" /></button>
+      <IconActionButton action="close" type="button" className="ds-icon-btn ds-btn-secondary" title="Stäng avtalsskanning" aria-label="Stäng avtalsskanning" onClick={onClose} disabled={busy}><X size={16} aria-hidden="true" /></IconActionButton>
     </div>
     <div className="grid gap-3 md:grid-cols-2 text-sm">
       <label className="grid gap-1">

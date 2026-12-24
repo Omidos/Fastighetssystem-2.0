@@ -1,3 +1,4 @@
+import { IconActionButton } from './components/IconActionButton';
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   AnnualBudget,
@@ -2390,13 +2391,13 @@ export default function App() {
               .
             </span>
           </div>
-          <button
+          <IconActionButton action="close"
             onClick={() => setGmpQuotaExceeded(false)}
             className="p-1 text-amber-800 hover:text-amber-950 rounded cursor-pointer shrink-0"
             aria-label="Stäng varning"
           >
             <X className="w-4 h-4" />
-          </button>
+          </IconActionButton>
         </div>
       )}
 
@@ -2529,14 +2530,14 @@ export default function App() {
                 <RefreshCw className="w-3.5 h-3.5 text-teal-700 shrink-0" />
                 <span>{bannerNotice}</span>
               </div>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => setBannerNotice(null)}
                 className="p-1 text-teal-800 hover:text-teal-950 rounded cursor-pointer shrink-0"
                 aria-label="Stäng meddelande"
               >
                 <X className="w-3.5 h-3.5" />
-              </button>
+              </IconActionButton>
             </div>
           )}
 
@@ -2553,7 +2554,7 @@ export default function App() {
                       <p className="text-sm font-medium">Beräknas tillbaka: {new Date(maintenance.expectedBackAt).toLocaleString('sv-SE', { dateStyle: 'medium', timeStyle: 'short' })}</p>
                     )}
                     <p className="text-xs text-slate-500">Du behöver inte göra något. Ladda om sidan om en stund.</p>
-                    <button type="button" onClick={() => window.location.reload()} className="ds-btn-primary px-4 py-2 text-xs font-medium cursor-pointer">Ladda om</button>
+                    <IconActionButton action="refresh" type="button" onClick={() => window.location.reload()} className="ds-btn-primary px-4 py-2 text-xs font-medium cursor-pointer">Ladda om</IconActionButton>
                   </div>
                 </main>
               );
@@ -3078,7 +3079,7 @@ export default function App() {
                   <section className="ds-card p-5 sm:p-6 max-w-2xl">
                     <h1 className="text-xl font-semibold">Felanmälan</h1>
                     {canAccess(activeUser, 'workorders', 'edit') && (
-                      <button type="button" className="ds-btn-primary mt-4" onClick={() => openWorkOrderCreate()}>Nytt ärende</button>
+                      <IconActionButton action="add" type="button" className="ds-btn-primary mt-4" onClick={() => openWorkOrderCreate()}>Nytt ärende</IconActionButton>
                     )}
                   </section>
                 )}

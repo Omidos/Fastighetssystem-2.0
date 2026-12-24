@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FileText, Save, Upload, X } from 'lucide-react';
@@ -153,15 +154,15 @@ export const ContractParserModal: React.FC<ContractParserModalProps> = ({
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
             {loadedFile && (
-              <button
+              <IconActionButton action="preview"
                 type="button"
                 onClick={() => setPreviewOpen(true)}
                 className="ds-btn-secondary text-xs cursor-pointer"
               >
                 Förhandsgranska
-              </button>
+              </IconActionButton>
             )}
-            <button
+            <IconActionButton action="close"
               type="button"
               onClick={onClose}
               title="Stäng" aria-label="Stäng"
@@ -169,7 +170,7 @@ export const ContractParserModal: React.FC<ContractParserModalProps> = ({
               className="ds-icon-btn ds-btn-secondary cursor-pointer"
             >
               <X className="w-4 h-4" />
-            </button>
+            </IconActionButton>
           </div>
         </div>
 
@@ -388,14 +389,14 @@ export const ContractParserModal: React.FC<ContractParserModalProps> = ({
           className="flex justify-end gap-2 px-5 py-3 border-t shrink-0"
           style={{ borderColor: 'var(--ds-border-soft)' }}
         >
-          <button
+          <IconActionButton action="save"
             type="button"
             disabled={!parsed || saving}
             onClick={handleSave}
             className="ds-btn-primary inline-flex items-center gap-1.5 text-sm font-medium disabled:opacity-50 cursor-pointer"
           >
             <Save className="w-4 h-4" /> {saving ? 'Sparar...' : 'Spara till lokal'}
-          </button>
+          </IconActionButton>
         </div>
       </div>
 

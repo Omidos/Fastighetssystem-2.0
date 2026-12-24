@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { PurgeOnly } from './PurgeAccess.tsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -252,22 +253,22 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
     if (row.source === 'manual') {
       if (!canEdit || row.archived || row.lockedBy) return null;
       return <div className="inline-flex items-center gap-1">
-        <button type="button" className="ds-btn-secondary ds-icon-btn cursor-pointer"
+        <IconActionButton action="edit" type="button" className="ds-btn-secondary ds-icon-btn cursor-pointer"
           onClick={() => openPurchaseModal(row)} aria-label="Redigera beställning" data-tooltip="Redigera">
           <Pencil aria-hidden="true" className="w-4 h-4" />
-        </button>
-        <PurgeOnly><button type="button" onClick={() => void onDeletePurchase(row.id)}
+        </IconActionButton>
+        <PurgeOnly><IconActionButton action="delete" type="button" onClick={() => void onDeletePurchase(row.id)}
           className="p-1 text-slate-400 hover:text-red-600 cursor-pointer" aria-label="Ta bort rad" data-tooltip="Ta bort">
           <Trash2 aria-hidden="true" className="w-3.5 h-3.5" />
-        </button></PurgeOnly>
+        </IconActionButton></PurgeOnly>
       </div>;
     }
     if (!onOpenPurchaseSource || !canOpenPurchaseSource?.(row)) return null;
     const label = row.source === 'workorder' ? 'Öppna ärendet' : 'Öppna projektet';
-    return <button type="button" className="ds-btn-secondary ds-icon-btn cursor-pointer"
+    return <IconActionButton type="button" className="ds-btn-secondary ds-icon-btn cursor-pointer"
       onClick={() => onOpenPurchaseSource(row)} aria-label={label} data-tooltip={label}>
       <ArrowUpRight aria-hidden="true" className="w-4 h-4" />
-    </button>;
+    </IconActionButton>;
   }, [canEdit, openPurchaseModal, onDeletePurchase, onOpenPurchaseSource, canOpenPurchaseSource]);
 
   // Edit Budget Modal
@@ -783,7 +784,7 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
             </select>
 
             {onExportAnnualReport && (
-              <button
+              <IconActionButton action="export"
                 type="button"
                 onClick={() => void onExportAnnualReport(year)}
                 title={`Exportera sammanställd årsrapport för ${year} (projekt, årshjul och ekonomi) till PDF`}
@@ -791,28 +792,28 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
               >
                 <FileText className="w-3.5 h-3.5 text-teal-700" />
                 <span>Årsrapport PDF</span>
-              </button>
+              </IconActionButton>
             )}
 
             {activeTab === 'ledger' && canEdit && (
-              <button
+              <IconActionButton action="add"
                 onClick={() => openPurchaseModal()}
                 title="Registrera nytt inköp eller beställning (automatisk 25 000 kr drift/investeringsregel)"
                 aria-label="Ny beställning"
                 className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
-              </button>
+              </IconActionButton>
             )}
             {activeTab === 'suppliers' && canEdit && (
-              <button
+              <IconActionButton action="add"
                 onClick={openCreateSupplierModal}
                 title="Lägg till ramavtals- eller serviceleverantör"
                 aria-label="Ny leverantör"
                 className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
-              </button>
+              </IconActionButton>
             )}
           </div>
         )}
@@ -1361,7 +1362,7 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
                             >
                               {sup.email}
                             </a>
-                            <button
+                            <IconActionButton action="copy"
                               type="button"
                               onClick={() => handleCopySupplierEmail(sup)}
                               title="Kopiera e-postadress"
@@ -1372,13 +1373,13 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
                               ) : (
                                 <Copy className="w-3.5 h-3.5" />
                               )}
-                            </button>
+                            </IconActionButton>
                           </div>
                         </td>
                         {canEdit && (
                           <td className="py-1.5 px-2 text-right whitespace-nowrap">
                             <div className="inline-flex items-center gap-1.5">
-                              <button
+                              <IconActionButton action="edit"
                                 type="button"
                                 onClick={() => openEditSupplierModal(sup)}
                                 title="Ändra leverantörens uppgifter"
@@ -1386,8 +1387,8 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
                               >
                                 <Pencil className="w-3.5 h-3.5" />
                                 <span className="hidden sm:inline">Ändra</span>
-                              </button>
-                              <button
+                              </IconActionButton>
+                              <IconActionButton action="reset"
                                 type="button"
                                 onClick={() => {
                                   if (sup.archived) {
@@ -1400,7 +1401,7 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
                                 className="p-1.5 border border-slate-200 rounded-md text-slate-600 hover:text-slate-900 hover:bg-slate-50 cursor-pointer"
                               >
                                 {sup.archived ? <RotateCcw className="w-3.5 h-3.5" /> : <Archive className="w-3.5 h-3.5" />}
-                              </button>
+                              </IconActionButton>
                             </div>
                           </td>
                         )}
@@ -1442,7 +1443,7 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
 
                   {canEdit && (
                     <div className="flex items-center gap-1.5 shrink-0">
-                      <button
+                      <IconActionButton action="edit"
                         type="button"
                         onClick={() => openEditSupplierModal(sup)}
                         title="Ändra leverantörens uppgifter"
@@ -1450,8 +1451,8 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
                       >
                         <Pencil className="w-3.5 h-3.5" />
                         <span>Ändra</span>
-                      </button>
-                      <button
+                      </IconActionButton>
+                      <IconActionButton action="reset"
                         type="button"
                         onClick={() => {
                           if (sup.archived) {
@@ -1474,7 +1475,7 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
                             <span>Arkivera</span>
                           </>
                         )}
-                      </button>
+                      </IconActionButton>
                     </div>
                   )}
                 </div>
@@ -1496,7 +1497,7 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
                       <Mail className="w-3.5 h-3.5 shrink-0" />
                       <span className="truncate">{sup.email}</span>
                     </a>
-                    <button
+                    <IconActionButton action="copy"
                       type="button"
                       onClick={() => handleCopySupplierEmail(sup)}
                       title="Kopiera e-postadress"
@@ -1507,7 +1508,7 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
                       ) : (
                         <Copy className="w-3.5 h-3.5" />
                       )}
-                    </button>
+                    </IconActionButton>
                   </div>
                   {sup.notes && <p className="text-slate-500 italic">{sup.notes}</p>}
                 </div>
@@ -1531,12 +1532,12 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
           >
             <div className="px-5 py-3.5 border-b border-[var(--ds-border)] flex items-center justify-between shrink-0">
               <h3 id="purchase-dialog-title" className="text-base font-bold">{editingPurchase ? 'Redigera beställning' : 'Ny beställning'}</h3>
-              <button type="button" title="Stäng" aria-label="Stäng" data-tooltip="Stäng" disabled={purchaseSaving}
+              <IconActionButton action="close" type="button" title="Stäng" aria-label="Stäng" data-tooltip="Stäng" disabled={purchaseSaving}
                 onClick={() => setIsAddPurchaseOpen(false)}
                 className="ds-btn-secondary ds-icon-btn cursor-pointer"
               >
                 <X aria-hidden="true" className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
             <form onSubmit={handleSavePurchase} className="overflow-y-auto p-5 space-y-3">
               {purchaseError && <p role="alert" className="text-xs" style={{ color: 'var(--ds-danger)' }}>{purchaseError}</p>}
@@ -1707,12 +1708,12 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
           >
             <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900">Tilldelad ram {year}</h3>
-              <button
+              <IconActionButton action="close"
                 onClick={() => setIsBudgetModalOpen(false)}
                 className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
             <form onSubmit={handleSaveBudget} className="p-5 space-y-3">
               <div>
@@ -1767,14 +1768,14 @@ export const EconomyDashboard: React.FC<EconomyDashboardProps> = ({
               <h3 className="text-base font-bold text-slate-900">
                 {editingSupplier ? 'Ändra leverantör' : 'Ny leverantör'}
               </h3>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => setIsAddSupplierOpen(false)}
                 className="p-1 text-slate-400 hover:text-slate-700 cursor-pointer"
                 aria-label="Stäng"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
             <form onSubmit={handleSaveSupplierSubmit} className="p-5 space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

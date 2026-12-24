@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -468,9 +469,9 @@ export const DatabaseTableToolView: React.FC<DatabaseTableToolViewProps> = ({
             {notice.kind === 'ok' ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
             {notice.text}
           </span>
-          <button type="button" onClick={() => setNotice(null)} title="Stäng meddelande" aria-label="Stäng meddelande" className="p-1 cursor-pointer">
+          <IconActionButton action="close" type="button" onClick={() => setNotice(null)} title="Stäng meddelande" aria-label="Stäng meddelande" className="p-1 cursor-pointer">
             <X className="w-3.5 h-3.5" />
-          </button>
+          </IconActionButton>
         </div>
       )}
 
@@ -491,7 +492,7 @@ export const DatabaseTableToolView: React.FC<DatabaseTableToolViewProps> = ({
                 Koppla eller koppla bort den lokala databasen. När databasen är bortkopplad visas noll poster och all skrivning är spärrad.
               </p>
             </div>
-            <button
+            <IconActionButton action="refresh"
               type="button"
               disabled={schemaLoading}
               onClick={() => void loadSchema()}
@@ -499,7 +500,7 @@ export const DatabaseTableToolView: React.FC<DatabaseTableToolViewProps> = ({
             >
               <RefreshCw className={`w-3.5 h-3.5 ${schemaLoading ? 'animate-spin' : ''}`} />
               <span>Uppdatera</span>
-            </button>
+            </IconActionButton>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
@@ -540,7 +541,7 @@ export const DatabaseTableToolView: React.FC<DatabaseTableToolViewProps> = ({
               <span>Koppla DB ({dbFileName})</span>
             </button>
 
-            <button
+            <IconActionButton action="unlink"
               type="button"
               disabled={dbBusy || !dbConnected}
               onClick={() => void handleDisconnectDb()}
@@ -548,7 +549,7 @@ export const DatabaseTableToolView: React.FC<DatabaseTableToolViewProps> = ({
             >
               <Link2Off className="w-3.5 h-3.5" />
               <span>Koppla bort</span>
-            </button>
+            </IconActionButton>
 
             <button
               type="button"
@@ -583,7 +584,7 @@ export const DatabaseTableToolView: React.FC<DatabaseTableToolViewProps> = ({
             <p className="text-xs text-[var(--ds-muted)] max-w-md mx-auto">
               Databasen är bortkopplad. Inga tabellrader visas och ändringar är spärrade tills du kopplar databasen igen.
             </p>
-            <button
+            <IconActionButton action="link"
               type="button"
               disabled={dbBusy}
               onClick={() => void handleConnectDb()}
@@ -591,7 +592,7 @@ export const DatabaseTableToolView: React.FC<DatabaseTableToolViewProps> = ({
             >
               <Link2 className="w-3.5 h-3.5" />
               <span>Koppla DB</span>
-            </button>
+            </IconActionButton>
           </div>
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
@@ -599,14 +600,14 @@ export const DatabaseTableToolView: React.FC<DatabaseTableToolViewProps> = ({
             <aside className="ds-card p-3.5 lg:col-span-3 space-y-2.5">
               <div className="flex items-center justify-between gap-2 pb-0.5">
                 <span className="text-xs font-semibold text-[var(--ds-ink-strong)]">Tabeller ({tables.length})</span>
-                <button
+                <IconActionButton action="refresh"
                   type="button"
                   onClick={() => void loadSchema()}
                   className="p-1.5 rounded-md hover:bg-[var(--ds-surface-hover)] text-[var(--ds-ink)] cursor-pointer transition-colors"
                   aria-label="Ladda om tabeller"
                 >
                   <RefreshCw className={`w-3.5 h-3.5 ${schemaLoading ? 'animate-spin' : ''}`} />
-                </button>
+                </IconActionButton>
               </div>
               <input
                 type="text"
@@ -671,7 +672,7 @@ export const DatabaseTableToolView: React.FC<DatabaseTableToolViewProps> = ({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <button
+                  <IconActionButton action="copy"
                     type="button"
                     onClick={() => void handleCopyTsv()}
                     disabled={!rows.length}
@@ -679,7 +680,7 @@ export const DatabaseTableToolView: React.FC<DatabaseTableToolViewProps> = ({
                   >
                     <ClipboardCopy className="w-3.5 h-3.5" />
                     <span>Kopiera för Excel</span>
-                  </button>
+                  </IconActionButton>
                   <button
                     type="button"
                     onClick={() => {
@@ -691,14 +692,14 @@ export const DatabaseTableToolView: React.FC<DatabaseTableToolViewProps> = ({
                     <ClipboardPaste className="w-3.5 h-3.5" />
                     <span>Klistra in från Excel</span>
                   </button>
-                  <button
+                  <IconActionButton action="refresh"
                     type="button"
                     onClick={() => void loadRows()}
                     className="ds-btn-secondary !px-2 !py-1 text-xs inline-flex items-center gap-1"
                     aria-label="Ladda om rader"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${rowsLoading ? 'animate-spin' : ''}`} />
-                  </button>
+                  </IconActionButton>
                 </div>
               </div>
 
@@ -720,14 +721,14 @@ export const DatabaseTableToolView: React.FC<DatabaseTableToolViewProps> = ({
                 {fkFilter && (
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs border border-[var(--ds-accent-border)] bg-[var(--ds-accent-soft)] text-[var(--ds-accent)]">
                     Filter: {fkFilter.label}
-                    <button
+                    <IconActionButton action="clear"
                       type="button"
                       onClick={() => setFkFilter(null)}
                       className="cursor-pointer"
                       aria-label="Rensa relationsfilter"
                     >
                       <X className="w-3 h-3" />
-                    </button>
+                    </IconActionButton>
                   </span>
                 )}
               </div>
@@ -739,9 +740,9 @@ export const DatabaseTableToolView: React.FC<DatabaseTableToolViewProps> = ({
                     <span className="text-xs font-semibold text-[var(--ds-ink-strong)]">
                       Klistra in från Excel (tabbseparerat med rubrikrad)
                     </span>
-                    <button type="button" onClick={() => setShowTsvPanel(false)} className="p-1 cursor-pointer">
+                    <IconActionButton action="close" type="button" onClick={() => setShowTsvPanel(false)} className="p-1 cursor-pointer">
                       <X className="w-3.5 h-3.5" />
-                    </button>
+                    </IconActionButton>
                   </div>
                   <p className="text-[11px] text-[var(--ds-muted)]">
                     Tips: Klicka först <strong>Kopiera för Excel</strong> för att få rätt kolumnrubriker (inkl. <code>id</code> för uppdatering av befintliga rader).
@@ -889,7 +890,7 @@ export const DatabaseTableToolView: React.FC<DatabaseTableToolViewProps> = ({
                                       autoFocus
                                       className="ds-input text-xs !py-0.5 !px-1.5 min-w-[120px]"
                                     />
-                                    <button
+                                    <IconActionButton
                                       type="button"
                                       disabled={savingCell}
                                       onClick={() => void handleSaveCell()}
@@ -897,15 +898,15 @@ export const DatabaseTableToolView: React.FC<DatabaseTableToolViewProps> = ({
                                       aria-label="Spara cell"
                                     >
                                       <Check className="w-3 h-3" />
-                                    </button>
-                                    <button
+                                    </IconActionButton>
+                                    <IconActionButton action="close"
                                       type="button"
                                       onClick={() => setEditingCell(null)}
                                       className="ds-btn-secondary !px-1.5 !py-0.5 text-[11px]"
                                       aria-label="Avbryt"
                                     >
                                       <X className="w-3 h-3" />
-                                    </button>
+                                    </IconActionButton>
                                   </div>
                                 ) : (
                                   <div className="flex items-center gap-1.5 min-w-0">

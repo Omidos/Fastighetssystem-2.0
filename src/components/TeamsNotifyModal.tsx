@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Project } from '../types/index.ts';
@@ -104,7 +105,7 @@ export const TeamsNotifyModal: React.FC<TeamsNotifyModalProps> = ({
               </p>
             </div>
           </div>
-          <button
+          <IconActionButton action="close"
             type="button"
             onClick={onClose}
             aria-label="Stäng och backa"
@@ -113,7 +114,7 @@ export const TeamsNotifyModal: React.FC<TeamsNotifyModalProps> = ({
             className="ds-icon-btn ds-btn-secondary shrink-0 cursor-pointer"
           >
             <X className="w-4 h-4" />
-          </button>
+          </IconActionButton>
         </div>
 
         <div className="p-5 space-y-3.5 overflow-y-auto flex-1">
@@ -211,7 +212,7 @@ export const TeamsNotifyModal: React.FC<TeamsNotifyModalProps> = ({
           className="px-5 py-3 border-t flex flex-wrap items-center justify-between gap-2 shrink-0"
           style={{ borderColor: 'var(--ds-border-soft)' }}
         >
-          <button
+          <IconActionButton action="copy"
             type="button"
             onClick={() => void handleCopy()}
             title="Kopiera meddelande"
@@ -219,7 +220,7 @@ export const TeamsNotifyModal: React.FC<TeamsNotifyModalProps> = ({
           >
             {copied ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
             <span>{copied ? 'Kopierad' : 'Kopiera'}</span>
-          </button>
+          </IconActionButton>
 
           <a href="https://teams.microsoft.com/" target="_blank" rel="noopener noreferrer" className="ds-btn-primary">
             <Share2 className="w-3.5 h-3.5" aria-hidden="true" />

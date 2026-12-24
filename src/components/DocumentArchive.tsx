@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { PurgeOnly } from './PurgeAccess.tsx';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -189,26 +190,26 @@ export const DocumentArchive: React.FC<DocumentArchiveProps> = ({
         </div>
 
         {canEdit && (
-          <button
+          <IconActionButton action="add"
             onClick={() => openForm()}
             className="flex items-center gap-2 bg-teal-600 hover:bg-teal-700 text-white px-3.5 py-2 rounded-lg text-xs font-semibold shadow-xs transition-colors self-start sm:self-auto cursor-pointer"
           >
             <Upload className="w-4 h-4" />
             <span>Registrera dokument / ritning</span>
-          </button>
+          </IconActionButton>
         )}
       </div>
 
       {docNotice && (
         <div role="status" className="px-3.5 py-2.5 rounded-xl bg-teal-50 border border-teal-200 text-xs text-teal-900 flex items-center justify-between gap-2">
           <span>{docNotice}</span>
-          <button
+          <IconActionButton action="close"
             type="button"
             onClick={() => setDocNotice(null)}
             className="text-teal-700 hover:text-teal-950 font-semibold cursor-pointer"
           >
             Stäng
-          </button>
+          </IconActionButton>
         </div>
       )}
 
@@ -228,14 +229,14 @@ export const DocumentArchive: React.FC<DocumentArchiveProps> = ({
                 <Upload className="w-4 h-4 text-teal-600" />
                 <span>{repairDoc ? 'Koppla originalfil' : 'Ny handling'} · {projectName}</span>
               </h4>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => setIsUploading(false)}
                 aria-label="Stäng formulär"
                 className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -462,25 +463,25 @@ export const DocumentArchive: React.FC<DocumentArchiveProps> = ({
                             }
                             if (!url && !projectLocalFileId(doc.fileUrl)) return null;
                             return <>
-                              <button type="button" onClick={() => void showOriginal(doc)} className="ds-btn-secondary text-xs cursor-pointer">Visa original</button>
-                              <button type="button" onClick={() => void showOriginal(doc, true)} aria-label="Ladda ner originalfil"
+                              <IconActionButton action="preview" type="button" onClick={() => void showOriginal(doc)} className="ds-btn-secondary text-xs cursor-pointer">Visa original</IconActionButton>
+                              <IconActionButton action="export" type="button" onClick={() => void showOriginal(doc, true)} aria-label="Ladda ner originalfil"
                                 className="text-slate-500 hover:text-teal-700 p-1.5 rounded hover:bg-slate-100 cursor-pointer" title="Ladda ner originalfil">
                                 <Download className="w-3.5 h-3.5" />
-                              </button>
+                              </IconActionButton>
                             </>;
                           })()}
-                          {canEdit && <button type="button" onClick={() => openForm(doc)} aria-label="Koppla originalfil" title="Koppla originalfil"
+                          {canEdit && <IconActionButton action="link" type="button" onClick={() => openForm(doc)} aria-label="Koppla originalfil" title="Koppla originalfil"
                             className="text-slate-500 hover:text-teal-700 p-1.5 rounded hover:bg-slate-100 cursor-pointer">
                             <Edit3 className="w-3.5 h-3.5" />
-                          </button>}
+                          </IconActionButton>}
                           {canEdit && (
-                            <PurgeOnly><button
+                            <PurgeOnly><IconActionButton action="delete"
                               onClick={() => onDeleteDocument(doc.id)}
                               className="text-slate-400 hover:text-red-600 p-1.5 rounded hover:bg-slate-100 cursor-pointer"
                               title="Ta bort från arkiv"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
-                            </button></PurgeOnly>
+                            </IconActionButton></PurgeOnly>
                           )}
                         </div>
                       </td>

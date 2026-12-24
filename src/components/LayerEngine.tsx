@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { PurgeOnly } from './PurgeAccess.tsx';
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
@@ -788,14 +789,14 @@ export const LayerEngine: React.FC<LayerEngineProps> = ({
             onChange={handleBlueprintUpload}
             className="hidden"
           />
-          <button
+          <IconActionButton action="import"
             onClick={() => fileInputRef.current?.click()}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold cursor-pointer transition-colors"
             title="Välj ritningsbild (PNG/JPG/SVG)"
           >
             <Upload className="w-3.5 h-3.5 text-teal-400" />
             <span>Ritningsbild</span>
-          </button>
+          </IconActionButton>
 
           <CameraCaptureButton
             onCapture={(file) => {
@@ -812,7 +813,7 @@ export const LayerEngine: React.FC<LayerEngineProps> = ({
           />
 
           {blueprintImageUrl && (
-            <button
+            <IconActionButton action="reset"
               onClick={() => {
                 setBlueprintImageUrl(undefined);
                 setHasUnsavedChanges(true);
@@ -823,11 +824,11 @@ export const LayerEngine: React.FC<LayerEngineProps> = ({
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>CAD-vy</span>
-            </button>
+            </IconActionButton>
           )}
 
           {/* Grid & Snap Toggles */}
-          <button
+          <IconActionButton action="preview"
             onClick={() => setShowCoordinateGrid(!showCoordinateGrid)}
             className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium border cursor-pointer transition-colors ${
               showCoordinateGrid
@@ -838,31 +839,31 @@ export const LayerEngine: React.FC<LayerEngineProps> = ({
           >
             <Grid className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">Koordinatnät</span>
-          </button>
+          </IconActionButton>
 
           {/* Zoom Controls */}
           <div className="flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700 text-xs">
-            <button
+            <IconActionButton
               onClick={() => setZoomLevel((z) => Math.max(60, z - 15))}
               className="p-1.5 hover:bg-slate-700 rounded text-slate-300 cursor-pointer"
               title="Zooma ut"
             >
               <ZoomOut className="w-3.5 h-3.5" />
-            </button>
+            </IconActionButton>
             <span className="px-2 font-mono text-[11px] font-bold text-slate-200">
               {zoomLevel}%
             </span>
-            <button
+            <IconActionButton
               onClick={() => setZoomLevel((z) => Math.min(200, z + 15))}
               className="p-1.5 hover:bg-slate-700 rounded text-slate-300 cursor-pointer"
               title="Zooma in"
             >
               <ZoomIn className="w-3.5 h-3.5" />
-            </button>
+            </IconActionButton>
           </div>
 
           {/* Save Button */}
-          <button
+          <IconActionButton action="save"
             onClick={handleSaveAll}
             disabled={isSaving}
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
@@ -875,16 +876,16 @@ export const LayerEngine: React.FC<LayerEngineProps> = ({
             <span>
               {isSaving ? 'Sparar...' : hasUnsavedChanges ? 'Spara lager *' : 'Sparat'}
             </span>
-          </button>
+          </IconActionButton>
 
           {onClose && (
-            <button
+            <IconActionButton action="close"
               onClick={onClose}
               className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white cursor-pointer"
               title="Stäng"
             >
               <X className="w-4 h-4" />
-            </button>
+            </IconActionButton>
           )}
         </div>
       </div>
@@ -896,12 +897,12 @@ export const LayerEngine: React.FC<LayerEngineProps> = ({
             <CheckCircle2 className="w-3.5 h-3.5 text-teal-400" />
             <span>{statusToast}</span>
           </div>
-          <button
+          <IconActionButton action="close"
             onClick={() => setStatusToast(null)}
             className="text-teal-400 hover:text-white text-[11px]"
           >
             Stäng
-          </button>
+          </IconActionButton>
         </div>
       )}
 
@@ -1020,12 +1021,12 @@ export const LayerEngine: React.FC<LayerEngineProps> = ({
                       <span>
                         Start: ({lineStartPoint.x}%, {lineStartPoint.y}%) — Klicka slutpunkt!
                       </span>
-                      <button
+                      <IconActionButton action="clear"
                         onClick={() => setLineStartPoint(null)}
                         className="text-xs font-bold text-rose-400 underline ml-1 cursor-pointer"
                       >
                         Rensa
-                      </button>
+                      </IconActionButton>
                     </div>
                   ) : (
                     <span>Klicka på startkoordinat (X1, Y1) och sedan slutkoordinat (X2, Y2) på ritningen.</span>
@@ -1699,12 +1700,12 @@ export const LayerEngine: React.FC<LayerEngineProps> = ({
                 {soloLayerId && (
                   <div className="p-2 rounded-lg bg-amber-950/70 border border-amber-700 text-[11px] text-amber-200 flex items-center justify-between">
                     <span>Solo-läge aktivt (endast 1 lager visas)</span>
-                    <button
+                    <IconActionButton action="restore"
                       onClick={() => setSoloLayerId(null)}
                       className="px-2 py-0.5 rounded bg-amber-600 text-slate-950 font-bold cursor-pointer"
                     >
                       Återställ
-                    </button>
+                    </IconActionButton>
                   </div>
                 )}
 
@@ -1761,7 +1762,7 @@ export const LayerEngine: React.FC<LayerEngineProps> = ({
                             </button>
 
                             {/* Lock toggle */}
-                            <button
+                            <IconActionButton
                               onClick={() => toggleLayerLock(layer.id)}
                               className={`p-1 rounded hover:bg-slate-700 cursor-pointer ${
                                 layer.locked ? 'text-amber-400' : 'text-slate-500'
@@ -1773,10 +1774,10 @@ export const LayerEngine: React.FC<LayerEngineProps> = ({
                               ) : (
                                 <Unlock className="w-3.5 h-3.5" />
                               )}
-                            </button>
+                            </IconActionButton>
 
                             {/* Visibility toggle */}
-                            <button
+                            <IconActionButton action="preview"
                               onClick={() => toggleLayerVisibility(layer.id)}
                               className={`p-1 rounded hover:bg-slate-700 cursor-pointer ${
                                 isRendered ? 'text-teal-400' : 'text-slate-600'
@@ -1788,7 +1789,7 @@ export const LayerEngine: React.FC<LayerEngineProps> = ({
                               ) : (
                                 <EyeOff className="w-4 h-4" />
                               )}
-                            </button>
+                            </IconActionButton>
                           </div>
                         </div>
 
@@ -1852,13 +1853,13 @@ export const LayerEngine: React.FC<LayerEngineProps> = ({
                           {selectedAnnotation.label}
                         </h4>
                       </div>
-                      <PurgeOnly><button
+                      <PurgeOnly><IconActionButton action="delete"
                         onClick={() => handleDeleteAnnotation(selectedAnnotation.id)}
                         className="p-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-900 text-rose-300 border border-rose-800 cursor-pointer"
                         title="Radera objekt"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
-                      </button></PurgeOnly>
+                      </IconActionButton></PurgeOnly>
                     </div>
 
                     {/* Editable Coordinates (X, Y) */}
@@ -2072,13 +2073,13 @@ export const LayerEngine: React.FC<LayerEngineProps> = ({
 
           {/* Bottom Export Bar */}
           <div className="p-3 border-t border-slate-800 bg-slate-900">
-            <button
+            <IconActionButton action="export"
               onClick={handleExportCoordinatesJson}
               className="w-full flex items-center justify-center gap-1.5 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-semibold cursor-pointer transition-colors"
             >
               <Download className="w-3.5 h-3.5 text-teal-400" />
               <span>Exportera JSON</span>
-            </button>
+            </IconActionButton>
           </div>
         </div>
       </div>
@@ -2103,13 +2104,13 @@ export const LayerEngine: React.FC<LayerEngineProps> = ({
                     : 'Placera Textnotering'}
                 </h4>
               </div>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => setPendingPlacement(null)}
                 className="ds-btn-secondary ds-icon-btn cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
 
             <div className="space-y-3 text-xs">

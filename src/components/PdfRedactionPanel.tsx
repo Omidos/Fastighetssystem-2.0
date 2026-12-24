@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDownToLine, ChevronLeft, ChevronRight } from 'lucide-react';
 import { drawPdfPage, exportMaskedPdf, openPdfForRedaction } from '../utils/pdfRedaction.ts';
@@ -252,8 +253,8 @@ export function PdfRedactionPanel({ file, contractContext, batchReview }: {
             </label>
             {loadedTemplate && <>
               <span role="status">Sparade rutor visas som förslag. Kontrollera att avtalet har samma layout.</span>
-              <button type="button" className="ds-btn-secondary px-3 py-2" disabled={busy || !totalManual}
-                onClick={() => { setManual({}); setReviewed(false); }}>Ta bort mallrutorna</button>
+              <IconActionButton action="delete" type="button" className="ds-btn-secondary px-3 py-2" disabled={busy || !totalManual}
+                onClick={() => { setManual({}); setReviewed(false); }}>Ta bort mallrutorna</IconActionButton>
             </>}
             {templateSlot > 0 && <label className="flex gap-2 items-center">
               <input type="checkbox" checked={remember} disabled={busy || (!totalManual && !loadedTemplate)}
@@ -262,9 +263,9 @@ export function PdfRedactionPanel({ file, contractContext, batchReview }: {
             </label>}
           </div>}
           <div className="flex items-center flex-wrap gap-2 text-sm">
-            <button type="button" className="ds-btn-secondary p-2" title="Föregående sida" aria-label="Föregående sida" disabled={pageIndex === 0 || !ready || busy} onClick={() => { setReady(false); setPageIndex((i) => i - 1); }}><ChevronLeft size={16} aria-hidden="true" /></button>
+            <IconActionButton type="button" className="ds-btn-secondary p-2" title="Föregående sida" aria-label="Föregående sida" disabled={pageIndex === 0 || !ready || busy} onClick={() => { setReady(false); setPageIndex((i) => i - 1); }}><ChevronLeft size={16} aria-hidden="true" /></IconActionButton>
             <span>Sida {pageIndex + 1} av {input.pages.length}</span>
-            <button type="button" className="ds-btn-secondary p-2" title="Nästa sida" aria-label="Nästa sida" disabled={pageIndex + 1 === input.pages.length || !ready || busy} onClick={() => { setReady(false); setPageIndex((i) => i + 1); }}><ChevronRight size={16} aria-hidden="true" /></button>
+            <IconActionButton type="button" className="ds-btn-secondary p-2" title="Nästa sida" aria-label="Nästa sida" disabled={pageIndex + 1 === input.pages.length || !ready || busy} onClick={() => { setReady(false); setPageIndex((i) => i + 1); }}><ChevronRight size={16} aria-hidden="true" /></IconActionButton>
             {batchReview && batchReview.requiredPages.length > 0 && (
               <label className="flex items-center gap-2">
                 Markera sida
@@ -349,8 +350,8 @@ export function PdfRedactionPanel({ file, contractContext, batchReview }: {
                   <option value="">Välj ansvarig</option>
                   {SCAN_PARTIES.map(party=><option key={party}>{party}</option>)}
                 </select>}
-                <button type="button" className="ds-btn-secondary text-xs px-2 py-1" disabled={busy}
-                  onClick={()=>setPageIndex(row.page-1)}>Visa sida {row.page}</button>
+                <IconActionButton action="preview" type="button" className="ds-btn-secondary text-xs px-2 py-1" disabled={busy}
+                  onClick={()=>setPageIndex(row.page-1)}>Visa sida {row.page}</IconActionButton>
               </div>;
             })}
             <div className="flex flex-wrap items-center gap-2">
@@ -358,11 +359,11 @@ export function PdfRedactionPanel({ file, contractContext, batchReview }: {
                 <option value="">Välj område</option>
                 {RESP_AREAS.filter(area=>!boundaryIsExisting(area) && !boundaryRows.some(row=>row.area===area)).map(area=><option key={area}>{area}</option>)}
               </select>
-              <button type="button" className="ds-btn-secondary px-2 py-1 text-xs" disabled={!manualArea || busy} onClick={()=>{
+              <IconActionButton action="add" type="button" className="ds-btn-secondary px-2 py-1 text-xs" disabled={!manualArea || busy} onClick={()=>{
                 if (boundaryIsExisting(manualArea) || boundaryRows.some(row=>row.area===manualArea)) return;
                 setBoundaryRows(rows=>[...rows,{area:manualArea, page:pageIndex+1,responsible:'',included:false}]);
                 setManualArea('');
-              }}>Lägg till från sidan</button>
+              }}>Lägg till från sidan</IconActionButton>
             </div>
           </section>}
           {saveError && <p role="alert" className="text-sm" style={{ color: 'var(--ds-danger)' }}>{saveError}</p>}
@@ -375,9 +376,9 @@ export function PdfRedactionPanel({ file, contractContext, batchReview }: {
               <input type="checkbox" checked={reviewed} disabled={!canReview || busy} onChange={(event) => setReviewed(event.target.checked)} />
               {batchReview ? 'Jag har granskat de markerade sidorna och kontrollerat maskningen' : 'Jag har granskat alla sidor och täckt uppgifterna som ska bort'}
             </label>
-            <button type="button" className="ds-btn-primary inline-flex items-center gap-2 px-3 py-2 text-sm" disabled={!reviewed || !canReview || busy || savedContract} onClick={() => void savePdf()}>
+            <IconActionButton action="export" type="button" className="ds-btn-primary inline-flex items-center gap-2 px-3 py-2 text-sm" disabled={!reviewed || !canReview || busy || savedContract} onClick={() => void savePdf()}>
               <ArrowDownToLine size={16} aria-hidden="true" />{busy ? 'Sparar PDF…' : batchReview ? 'Godkänn och koppla maskerad PDF' : contractContext ? 'Godkänn och spara avtal' : 'Spara maskerad PDF'}
-            </button>
+            </IconActionButton>
           </div>
           {notice && <p role="status" className="text-sm">{notice}</p>}
           <p className="text-xs" style={{ color: 'var(--ds-muted)' }}>

@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { Building2, Lock } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -109,7 +110,7 @@ export function LocalCoordinator({ onAdmin, ready }: { onAdmin: () => void; read
         <h1 className="text-xl font-semibold">Fastigheter</h1>
         <p>Öppna Admin för att koppla arbetsdatabasen och aktivera appen.</p>
       </div> : loading ? <p role="status">Hämtar fastigheter…</p> : error ? <div className="ds-card p-4 space-y-3">
-        <p role="alert">{error}</p><button className="ds-btn-secondary" type="button" onClick={() => void refresh()}>Försök igen</button>
+        <p role="alert">{error}</p><IconActionButton action="refresh" className="ds-btn-secondary" type="button" onClick={() => void refresh()}>Försök igen</IconActionButton>
       </div> : <PropertyRegister
         key={generation} localCoordinator properties={properties} occupancies={occupancies}
         projects={EMPTY_PROJECTS} workorders={EMPTY_WORKORDERS} installations={EMPTY_INSTALLATIONS} keys={EMPTY_KEYS} propDocs={EMPTY_PROP_DOCS}

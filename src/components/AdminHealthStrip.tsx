@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowUpCircle,
@@ -211,7 +212,7 @@ export const AdminHealthStrip: React.FC<AdminHealthStripProps> = ({
           <span className="truncate" style={{ color: 'var(--ds-muted)' }}>
             {dbText}
           </span>
-          <button
+          <IconActionButton action="refresh"
             type="button"
             disabled={syncingNow}
             onClick={() => void handleSyncNow()}
@@ -219,7 +220,7 @@ export const AdminHealthStrip: React.FC<AdminHealthStripProps> = ({
           >
             <RefreshCw className={`w-3 h-3 ${syncingNow ? 'animate-spin' : ''}`} />
             <span>{syncSummary?.syncActive ? 'Synka' : 'Öppna'}</span>
-          </button>
+          </IconActionButton>
         </div>
 
         {/* 2. System Version / Update */}

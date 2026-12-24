@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { PurgeOnly } from './PurgeAccess.tsx';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -266,7 +267,7 @@ export const ProjectTemplateManager: React.FC<ProjectTemplateManagerProps> = ({
               </div>
             </div>
 
-            <button
+            <IconActionButton action="close"
               type="button"
               onClick={onClose}
               aria-label="Stäng och backa"
@@ -274,11 +275,11 @@ export const ProjectTemplateManager: React.FC<ProjectTemplateManagerProps> = ({
               className="shrink-0 w-9 h-9 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 hover:text-white flex items-center justify-center cursor-pointer"
             >
               <X className="w-5 h-5" />
-            </button>
+            </IconActionButton>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <button
+            <IconActionButton action="add"
               type="button"
               onClick={() => setIsCreatingNew(!isCreatingNew)}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
@@ -289,7 +290,7 @@ export const ProjectTemplateManager: React.FC<ProjectTemplateManagerProps> = ({
             >
               <Plus className="w-4 h-4 shrink-0" />
               <span>{isCreatingNew ? 'Visa sparade mallar' : 'Skapa ny projektmall'}</span>
-            </button>
+            </IconActionButton>
 
             <button
               type="button"
@@ -401,13 +402,13 @@ export const ProjectTemplateManager: React.FC<ProjectTemplateManagerProps> = ({
                         </span>
                       )}
                     </div>
-                    <button
+                    <IconActionButton action="delete"
                       type="button"
                       onClick={() => setPhases((prev) => prev.filter((p) => p.id !== ph.id))}
                       className="text-slate-400 hover:text-rose-600 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    </IconActionButton>
                   </div>
                 ))}
               </div>
@@ -434,13 +435,13 @@ export const ProjectTemplateManager: React.FC<ProjectTemplateManagerProps> = ({
                   />
                   <span>Kritisk</span>
                 </label>
-                <button
+                <IconActionButton action="add"
                   type="button"
                   onClick={handleAddPhase}
                   className="px-3 py-1.5 bg-slate-800 text-white rounded-lg text-xs font-semibold cursor-pointer"
                 >
                   + Lägg till fas
-                </button>
+                </IconActionButton>
               </div>
             </div>
 
@@ -473,13 +474,13 @@ export const ProjectTemplateManager: React.FC<ProjectTemplateManagerProps> = ({
                         Ansvarig roll: {tk.assignedRole} — {tk.description}
                       </p>
                     </div>
-                    <button
+                    <IconActionButton action="delete"
                       type="button"
                       onClick={() => setTasks((prev) => prev.filter((t) => t.id !== tk.id))}
                       className="text-slate-400 hover:text-rose-600 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    </IconActionButton>
                   </div>
                 ))}
               </div>
@@ -539,7 +540,7 @@ export const ProjectTemplateManager: React.FC<ProjectTemplateManagerProps> = ({
                       <span className="font-semibold text-slate-900">{dc.title}</span>
                       <span className="text-[11px] text-slate-500">({dc.documentType})</span>
                     </div>
-                    <button
+                    <IconActionButton action="delete"
                       type="button"
                       onClick={() =>
                         setStandardDocuments((prev) => prev.filter((d) => d.id !== dc.id))
@@ -547,7 +548,7 @@ export const ProjectTemplateManager: React.FC<ProjectTemplateManagerProps> = ({
                       className="text-slate-400 hover:text-rose-600 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    </IconActionButton>
                   </div>
                 ))}
               </div>
@@ -612,13 +613,13 @@ export const ProjectTemplateManager: React.FC<ProjectTemplateManagerProps> = ({
                           {cl.items.join(' · ')}
                         </p>
                       </div>
-                      <button
+                      <IconActionButton action="delete"
                         type="button"
                         onClick={() => setChecklists((prev) => prev.filter((c) => c.id !== cl.id))}
                         className="text-slate-400 hover:text-rose-600 cursor-pointer shrink-0"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      </IconActionButton>
                     </div>
                   ))}
                 </div>
@@ -638,13 +639,13 @@ export const ProjectTemplateManager: React.FC<ProjectTemplateManagerProps> = ({
                   onChange={(e) => setNewChecklistLines(e.target.value)}
                   className="w-full text-xs px-3 py-1.5 border border-slate-300 rounded-lg"
                 />
-                <button
+                <IconActionButton action="add"
                   type="button"
                   onClick={handleAddChecklist}
                   className="px-3 py-1.5 bg-slate-800 text-white rounded-lg text-xs font-semibold cursor-pointer"
                 >
                   + Lägg till checklista i mall
-                </button>
+                </IconActionButton>
               </div>
             </div>
 
@@ -732,15 +733,15 @@ export const ProjectTemplateManager: React.FC<ProjectTemplateManagerProps> = ({
 
                   <div className="flex items-center gap-2 shrink-0">
                     {!activeTemplate.isSystemTemplate && (
-                      <PurgeOnly><button
+                      <PurgeOnly><IconActionButton action="delete"
                         onClick={() => onDeleteTemplate(activeTemplate.id)}
                         className="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 cursor-pointer"
                         title="Ta bort mall"
                       >
                         <Trash2 className="w-4 h-4" />
-                      </button></PurgeOnly>
+                      </IconActionButton></PurgeOnly>
                     )}
-                    <button
+                    <IconActionButton action="add"
                       type="button"
                       onClick={() => {
                         onSelectTemplateForNewProject(activeTemplate);
@@ -751,7 +752,7 @@ export const ProjectTemplateManager: React.FC<ProjectTemplateManagerProps> = ({
                     >
                       <FolderPlus className="w-4 h-4" />
                       <span>Använd mall</span>
-                    </button>
+                    </IconActionButton>
                   </div>
                 </div>
 

@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { PurgeOnly } from './PurgeAccess.tsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -452,7 +453,7 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
 
           <div className="flex flex-wrap items-center gap-2">
             {canEdit && (
-                <button
+                <IconActionButton action="add"
                   type="button"
                   onClick={() => openCreateModal()}
                   data-tooltip="Ny inventeringspost"
@@ -461,7 +462,7 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
                   className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" aria-hidden="true" />
-                </button>
+                </IconActionButton>
             )}
             <ViewModeToggle mode={viewMode} onChange={setViewMode} />
           </div>
@@ -555,14 +556,14 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
               </p>
               {items.length === 0 && canEdit && (
                 <div className="flex flex-wrap items-center justify-center gap-2">
-                  <button
+                  <IconActionButton action="add"
                     type="button"
                     onClick={() => openCreateModal()}
                     className="ds-btn-secondary cursor-pointer"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Lägg till post</span>
-                  </button>
+                  </IconActionButton>
                 </div>
               )}
             </div>
@@ -670,7 +671,7 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
                             onClick={(e) => e.stopPropagation()}
                           >
                             <div className="ds-btn-group justify-end">
-                              <button
+                              <IconActionButton action="edit"
                                 type="button"
                                 onClick={() => openEditModal(item)}
                                 data-tooltip={canEdit ? 'Redigera' : 'Visa detaljer'}
@@ -678,9 +679,9 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
                                 className="ds-icon-btn ds-btn-secondary cursor-pointer"
                               >
                                 <Pencil className="w-4 h-4" />
-                              </button>
+                              </IconActionButton>
                               {canEdit && (
-                                <PurgeOnly><button
+                                <PurgeOnly><IconActionButton action="delete"
                                   type="button"
                                   onClick={() =>
                                     confirmDeleteId === item.id
@@ -695,7 +696,7 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
                                   }`}
                                 >
                                   <Trash2 className="w-4 h-4" />
-                                </button></PurgeOnly>
+                                </IconActionButton></PurgeOnly>
                               )}
                             </div>
                           </td>
@@ -818,7 +819,7 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
               <h2 className="text-base font-bold truncate">
                 {editingId ? draft.propertyName || 'Redigera post' : 'Ny inventeringspost'}
               </h2>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => setModalOpen(false)}
                 data-tooltip="Stäng"
@@ -827,7 +828,7 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
                 className="ds-icon-btn ds-btn-secondary cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
 
             <form onSubmit={handleSaveModal} className="overflow-y-auto p-5 space-y-5">
@@ -1338,7 +1339,7 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
                 >
                   <div>
                     {editingId && (
-                      <PurgeOnly><button
+                      <PurgeOnly><IconActionButton action="delete"
                         type="button"
                         onClick={() =>
                           confirmDeleteId === editingId
@@ -1349,7 +1350,7 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
                       >
                         <Trash2 className="w-4 h-4" />
                         <span>{confirmDeleteId === editingId ? 'Bekräfta radering' : 'Ta bort'}</span>
-                      </button></PurgeOnly>
+                      </IconActionButton></PurgeOnly>
                     )}
                   </div>
                   <button type="submit" className="ds-btn-primary cursor-pointer">
@@ -1384,7 +1385,7 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
               style={{ borderColor: 'var(--ds-border)' }}
             >
               <h2 className="text-base font-bold">Importera CSV (lokalt)</h2>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => setImportModalOpen(false)}
                 data-tooltip="Stäng"
@@ -1393,7 +1394,7 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
                 className="ds-icon-btn ds-btn-secondary cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
 
             <div className="p-5 space-y-4 overflow-y-auto">
@@ -1408,14 +1409,14 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
                     e.target.value = '';
                   }}
                 />
-                <button
+                <IconActionButton action="import"
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   className="ds-btn-secondary cursor-pointer"
                 >
                   <Upload className="w-4 h-4" />
                   <span>Välj CSV-fil</span>
-                </button>
+                </IconActionButton>
 
                 <select
                   value={importMode}

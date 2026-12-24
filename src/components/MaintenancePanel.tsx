@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Activity, CalendarClock, RefreshCw, Wrench } from 'lucide-react';
 import type { ModuleConfig } from '../types/index.ts';
@@ -107,9 +108,9 @@ export const MaintenancePanel: React.FC<{
         <span className={`text-xs font-semibold px-2 py-1 rounded-full ${status.active ? 'bg-amber-100 text-amber-900' : 'bg-emerald-100 text-emerald-900'}`}>
           {status.active ? 'Underhåll pågår' : status.scheduled ? 'Underhåll schemalagt' : 'Normal drift'}
         </span>
-        <button type="button" onClick={() => void loadHealth()} className="ds-btn-control inline-flex items-center gap-1 px-3 py-1.5 text-xs rounded-lg border cursor-pointer" title="Uppdatera systemhälsa" aria-label="Uppdatera systemhälsa">
+        <IconActionButton action="refresh" type="button" onClick={() => void loadHealth()} className="ds-btn-control inline-flex items-center gap-1 px-3 py-1.5 text-xs rounded-lg border cursor-pointer" title="Uppdatera systemhälsa" aria-label="Uppdatera systemhälsa">
           <RefreshCw className="w-4 h-4" />
-        </button>
+        </IconActionButton>
         <button type="button" onClick={() => void restart()} className="ds-btn-control px-3 py-1.5 text-xs rounded-lg border cursor-pointer" title="Starta om systemet (watchdog startar det igen)" aria-label="Starta om systemet">
           Starta om systemet
         </button>

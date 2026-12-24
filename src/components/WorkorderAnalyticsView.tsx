@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useMemo, useRef, useState } from 'react';
 import { AppUser, Property, WorkOrder } from '../types/index.ts';
 import { FAULT_CATEGORIES } from '../utils/fastighetDomain.ts';
@@ -728,7 +729,7 @@ export const WorkorderAnalyticsView: React.FC<WorkorderAnalyticsViewProps> = ({
             </label>
 
             {isFiltered && (
-              <button
+              <IconActionButton action="reset"
                 type="button"
                 onClick={() => {
                   setDrilldown(null);
@@ -742,7 +743,7 @@ export const WorkorderAnalyticsView: React.FC<WorkorderAnalyticsViewProps> = ({
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Nollställ filter</span>
-              </button>
+              </IconActionButton>
             )}
           </div>
 
@@ -1252,7 +1253,7 @@ export const WorkorderAnalyticsView: React.FC<WorkorderAnalyticsViewProps> = ({
                 {drilldown.subtitle}
               </p>
             </div>
-            <button
+            <IconActionButton action="close"
               type="button"
               onClick={() => setDrilldown(null)}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border cursor-pointer"
@@ -1264,7 +1265,7 @@ export const WorkorderAnalyticsView: React.FC<WorkorderAnalyticsViewProps> = ({
             >
               <X className="w-3.5 h-3.5" />
               <span>Stäng</span>
-            </button>
+            </IconActionButton>
           </div>
 
           <div className="overflow-x-auto max-h-96 overflow-y-auto">
@@ -1345,7 +1346,7 @@ export const WorkorderAnalyticsView: React.FC<WorkorderAnalyticsViewProps> = ({
                         {formatResolutionDuration(resHrs)}
                       </td>
                       <td className="py-2.5 px-2 text-right whitespace-nowrap">
-                        <button
+                        <IconActionButton action="open"
                           type="button"
                           onClick={() => onOpenWorkOrder(wo.id)}
                           className="inline-flex items-center gap-1 font-semibold hover:underline cursor-pointer"
@@ -1353,7 +1354,7 @@ export const WorkorderAnalyticsView: React.FC<WorkorderAnalyticsViewProps> = ({
                         >
                           <span>Öppna</span>
                           <ExternalLink className="w-3 h-3" />
-                        </button>
+                        </IconActionButton>
                       </td>
                     </tr>
                   );
@@ -1483,7 +1484,7 @@ export const WorkorderAnalyticsView: React.FC<WorkorderAnalyticsViewProps> = ({
                         {item.count} st
                       </span>
                       {!item.mappedCategory && (
-                        <button
+                        <IconActionButton action="link"
                           type="button"
                           onClick={() => {
                             setAssigningWord(assigningWord === item.word ? null : item.word);
@@ -1494,7 +1495,7 @@ export const WorkorderAnalyticsView: React.FC<WorkorderAnalyticsViewProps> = ({
                         >
                           <Plus className="w-3 h-3" />
                           <span>Koppla</span>
-                        </button>
+                        </IconActionButton>
                       )}
                     </div>
                   </div>
@@ -1529,7 +1530,7 @@ export const WorkorderAnalyticsView: React.FC<WorkorderAnalyticsViewProps> = ({
                       >
                         Spara regel
                       </button>
-                      <button
+                      <IconActionButton action="close"
                         type="button"
                         onClick={() => setAssigningWord(null)}
                         title="Stäng" aria-label="Stäng"
@@ -1537,7 +1538,7 @@ export const WorkorderAnalyticsView: React.FC<WorkorderAnalyticsViewProps> = ({
                         className="ds-icon-btn ds-btn-secondary cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
-                      </button>
+                      </IconActionButton>
                     </div>
                   )}
                 </div>
@@ -1605,14 +1606,14 @@ export const WorkorderAnalyticsView: React.FC<WorkorderAnalyticsViewProps> = ({
             }}
           >
             <span>{bulkMessage.text}</span>
-            <button
+            <IconActionButton action="close"
               type="button"
               onClick={() => setBulkMessage(null)}
               className="cursor-pointer"
               style={{ color: 'var(--ds-muted)' }}
             >
               <X className="w-3.5 h-3.5" />
-            </button>
+            </IconActionButton>
           </div>
         )}
 
@@ -1876,7 +1877,7 @@ export const WorkorderAnalyticsView: React.FC<WorkorderAnalyticsViewProps> = ({
                     Ord på 4+ tecken matchar även sammansatta ord (t.ex. "läcka" matchar "vattenläcka"). Ändringar sparas lokalt.
                   </p>
                 </div>
-                <button
+                <IconActionButton action="reset"
                   type="button"
                   onClick={handleResetRules}
                   className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-lg border cursor-pointer whitespace-nowrap"
@@ -1888,7 +1889,7 @@ export const WorkorderAnalyticsView: React.FC<WorkorderAnalyticsViewProps> = ({
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Återställ standard</span>
-                </button>
+                </IconActionButton>
               </div>
 
               <form

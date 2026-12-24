@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { PurgeOnly } from './PurgeAccess.tsx';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -309,7 +310,7 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
           <h2 id="task-modal-title" className="text-base font-bold truncate">
             {task ? 'Redigera uppgift' : 'Ny uppgift'}
           </h2>
-          <button
+          <IconActionButton action="close"
             type="button"
             onClick={onClose}
             disabled={saving}
@@ -319,7 +320,7 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
             data-tooltip-align="right"
           >
             <X className="w-4 h-4" />
-          </button>
+          </IconActionButton>
         </div>
 
         {/* Body */}
@@ -400,7 +401,7 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
                     key={sub.id}
                     className="flex items-center gap-2.5 py-1.5 px-2 rounded-lg hover:bg-[var(--ds-surface-2)]"
                   >
-                    <button
+                    <IconActionButton
                       type="button"
                       onClick={() =>
                         setSubtasks((prev) =>
@@ -412,7 +413,7 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
                       aria-label={sub.done ? 'Avmarkera steg' : 'Slutför steg'}
                     >
                       <Check className="w-3 h-3" />
-                    </button>
+                    </IconActionButton>
                     <span
                       className={`text-xs flex-1 min-w-0 break-words ${
                         sub.done ? 'line-through opacity-60' : ''
@@ -420,14 +421,14 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
                     >
                       {sub.text}
                     </span>
-                    <button
+                    <IconActionButton action="delete"
                       type="button"
                       onClick={() => setSubtasks((prev) => prev.filter((s) => s.id !== sub.id))}
                       className="ds-no-touch-min p-1 rounded opacity-60 hover:opacity-100 cursor-pointer"
                       aria-label="Ta bort steg"
                     >
                       <X className="w-3.5 h-3.5" />
-                    </button>
+                    </IconActionButton>
                   </div>
                 ))}
               </div>
@@ -447,7 +448,7 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
                 placeholder="Lägg till nästa steg..."
                 className="ds-input text-xs flex-1"
               />
-              <button
+              <IconActionButton action="add"
                 type="button"
                 onClick={handleAddSubtask}
                 className="ds-icon-btn shrink-0"
@@ -455,7 +456,7 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
                 data-tooltip="Lägg till steg"
               >
                 <Plus className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
           </div>
 
@@ -495,7 +496,7 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
                   Nästa vecka
                 </button>
                 {dueDate && (
-                  <button
+                  <IconActionButton action="clear"
                     type="button"
                     onClick={() => {
                       setDueDate('');
@@ -504,7 +505,7 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
                     className="ds-segmented-btn cursor-pointer"
                   >
                     Rensa
-                  </button>
+                  </IconActionButton>
                 )}
               </div>
             </div>
@@ -542,14 +543,14 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
                   <span>Påminn mig</span>
                 </span>
                 {reminderAt && (
-                  <button
+                  <IconActionButton action="delete"
                     type="button"
                     onClick={() => setReminderAt(null)}
                     className="text-[11px] font-medium hover:underline cursor-pointer"
                     style={{ color: 'var(--ds-muted)' }}
                   >
                     Ta bort
-                  </button>
+                  </IconActionButton>
                 )}
               </div>
               <select
@@ -692,14 +693,14 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
                     >
                       <img src={im.dataUrl} alt={im.name} className="w-full h-full object-cover" />
                     </button>
-                    <button
+                    <IconActionButton action="close"
                       type="button"
                       onClick={() => setImages((prev) => prev.filter((x) => x.id !== im.id))}
                       aria-label={`Ta bort ${im.name}`}
                       className="absolute top-1 right-1 w-6 h-6 rounded-full bg-black/70 text-white flex items-center justify-center cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" />
-                    </button>
+                    </IconActionButton>
                   </div>
                 ))}
               </div>
@@ -713,14 +714,14 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
             onClick={() => setPreviewImg(null)}
           >
             <div className="relative max-w-4xl max-h-[90vh]" onClick={(e) => e.stopPropagation()}>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => setPreviewImg(null)}
                 aria-label="Stäng bildförhandsvisning"
                 className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-white text-slate-900 shadow-lg flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
               <img
                 src={previewImg.dataUrl}
                 alt={previewImg.name}
@@ -738,7 +739,7 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
         >
           <div>
             {task && onDelete && (
-              <PurgeOnly><button
+              <PurgeOnly><IconActionButton action="delete"
                 type="button"
                 onClick={handleDeleteClick}
                 disabled={saving}
@@ -747,7 +748,7 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
               >
                 <Trash2 className="w-3.5 h-3.5" />
                 <span>Ta bort</span>
-              </button></PurgeOnly>
+              </IconActionButton></PurgeOnly>
             )}
           </div>
           <div className="flex items-center gap-2">

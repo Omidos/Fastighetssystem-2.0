@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -350,7 +351,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
             Visar {visibleOwners.length} av {owners.length}
           </span>
           {canEdit && (
-            <button
+            <IconActionButton action="add"
               type="button"
               onClick={openCreateModal}
               aria-label="Ny fastighetsägare"
@@ -358,7 +359,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
               className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
-            </button>
+            </IconActionButton>
           )}
           <StandardExportButton
             label="Ladda ner"
@@ -482,7 +483,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                               >
                                 {primaryEmail}
                               </a>
-                              <button
+                              <IconActionButton action="copy"
                                 type="button"
                                 onClick={() => handleCopyEmail(owner.id, primaryEmail)}
                                 data-tooltip="Kopiera e-post"
@@ -494,7 +495,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                                 ) : (
                                   <Copy className="w-3.5 h-3.5" />
                                 )}
-                              </button>
+                              </IconActionButton>
                             </div>
                           )}
                           {!owner.phone &&
@@ -537,7 +538,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                       {canEdit && (
                         <td className="py-2.5 px-3 sm:px-4 text-right whitespace-nowrap">
                           <div className="ds-btn-group justify-end">
-                            <button
+                            <IconActionButton action="link"
                               type="button"
                               onClick={() => openLinkModal(owner)}
                               data-tooltip="Koppla lokaler"
@@ -545,8 +546,8 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                               className="ds-icon-btn ds-btn-secondary cursor-pointer"
                             >
                               <Link2 className="w-4 h-4" />
-                            </button>
-                            <button
+                            </IconActionButton>
+                            <IconActionButton action="add"
                               type="button"
                               onClick={() => onCreatePropertyForOwner(owner)}
                               data-tooltip="Ny lokal för ägare"
@@ -554,8 +555,8 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                               className="ds-icon-btn ds-btn-secondary cursor-pointer"
                             >
                               <Plus className="w-4 h-4" />
-                            </button>
-                            <button
+                            </IconActionButton>
+                            <IconActionButton action="edit"
                               type="button"
                               onClick={() => openEditModal(owner)}
                               data-tooltip="Ändra"
@@ -564,7 +565,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                               className="ds-icon-btn ds-btn-secondary cursor-pointer"
                             >
                               <Pencil className="w-4 h-4" />
-                            </button>
+                            </IconActionButton>
                           </div>
                         </td>
                       )}
@@ -615,7 +616,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
 
                   {canEdit && (
                     <div className="ds-btn-group shrink-0">
-                      <button
+                      <IconActionButton action="link"
                         type="button"
                         onClick={() => openLinkModal(owner)}
                         data-tooltip="Koppla lokaler"
@@ -623,8 +624,8 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                         className="ds-icon-btn ds-btn-secondary cursor-pointer"
                       >
                         <Link2 className="w-4 h-4" />
-                      </button>
-                      <button
+                      </IconActionButton>
+                      <IconActionButton action="add"
                         type="button"
                         onClick={() => onCreatePropertyForOwner(owner)}
                         data-tooltip="Ny lokal för ägare"
@@ -632,8 +633,8 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                         className="ds-icon-btn ds-btn-secondary cursor-pointer"
                       >
                         <Plus className="w-4 h-4" />
-                      </button>
-                      <button
+                      </IconActionButton>
+                      <IconActionButton action="edit"
                         type="button"
                         onClick={() => openEditModal(owner)}
                         data-tooltip="Ändra"
@@ -642,7 +643,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                         className="ds-icon-btn ds-btn-secondary cursor-pointer"
                       >
                         <Pencil className="w-4 h-4" />
-                      </button>
+                      </IconActionButton>
                     </div>
                   )}
                 </div>
@@ -687,7 +688,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                       >
                         {primaryEmail}
                       </a>
-                      <button
+                      <IconActionButton action="copy"
                         type="button"
                         onClick={() => handleCopyEmail(owner.id, primaryEmail)}
                         data-tooltip="Kopiera e-post"
@@ -699,7 +700,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                         ) : (
                           <Copy className="w-3.5 h-3.5" />
                         )}
-                      </button>
+                      </IconActionButton>
                     </div>
                   )}
                   {owner.notes && (
@@ -770,7 +771,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
                   {canEdit && (
-                    <button
+                    <IconActionButton action="edit"
                       type="button"
                       onClick={() => {
                         const o = viewingOwner;
@@ -781,16 +782,16 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                     >
                       <Pencil className="w-3.5 h-3.5" />
                       <span>Redigera</span>
-                    </button>
+                    </IconActionButton>
                   )}
-                  <button
+                  <IconActionButton action="close"
                     type="button"
                     onClick={() => setViewingOwner(null)}
                     className="ds-icon-btn ds-btn-secondary cursor-pointer"
                     aria-label="Stäng"
                   >
                     <X className="w-4 h-4" />
-                  </button>
+                  </IconActionButton>
                 </div>
               </div>
 
@@ -846,7 +847,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                     </div>
                     {canEdit && (
                       <div className="flex items-center gap-1.5">
-                        <button
+                        <IconActionButton action="link"
                           type="button"
                           onClick={() => {
                             const o = viewingOwner;
@@ -857,9 +858,9 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                         >
                           <Link2 className="w-3.5 h-3.5" />
                           <span>Koppla lokaler</span>
-                        </button>
+                        </IconActionButton>
                         {onCreatePropertyForOwner && (
-                          <button
+                          <IconActionButton action="add"
                             type="button"
                             onClick={() => {
                               const o = viewingOwner;
@@ -870,7 +871,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                           >
                             <Plus className="w-3.5 h-3.5" />
                             <span>Ny lokal</span>
-                          </button>
+                          </IconActionButton>
                         )}
                       </div>
                     )}
@@ -889,7 +890,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                             </div>
                           </div>
                           {onOpenProperty && (
-                            <button
+                            <IconActionButton action="open"
                               type="button"
                               onClick={() => {
                                 setViewingOwner(null);
@@ -898,7 +899,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                               className="ds-btn-secondary px-2.5 py-1 text-xs cursor-pointer shrink-0"
                             >
                               Öppna
-                            </button>
+                            </IconActionButton>
                           )}
                         </div>
                       ))}
@@ -911,13 +912,13 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                 className="px-5 py-3 border-t flex items-center justify-end shrink-0"
                 style={{ borderColor: 'var(--ds-border-soft)' }}
               >
-                <button
+                <IconActionButton action="close"
                   type="button"
                   onClick={() => setViewingOwner(null)}
                   className="ds-btn-secondary cursor-pointer"
                 >
                   Stäng
-                </button>
+                </IconActionButton>
               </div>
             </div>
           </div>,
@@ -943,7 +944,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
               <h2 className="text-sm font-bold truncate">
                 {editingOwner ? editingOwner.name : 'Ny fastighetsägare'}
               </h2>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => !saving && setModalOpen(false)}
                 data-tooltip="Stäng"
@@ -952,7 +953,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                 className="ds-icon-btn ds-btn-secondary cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
 
             <form onSubmit={handleSaveOwner} className="p-5 space-y-4 overflow-y-auto">
@@ -1099,7 +1100,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                       <span>Bekräfta borttagning</span>
                     </button>
                   ) : (
-                    <button
+                    <IconActionButton action="delete"
                       type="button"
                       onClick={() => setConfirmDeleteId(editingOwner.id)}
                       data-tooltip="Ta bort fastighetsägare"
@@ -1107,7 +1108,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                       className="ds-icon-btn ds-btn-secondary text-rose-600 cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />
-                    </button>
+                    </IconActionButton>
                   )
                 ) : (
                   <span />
@@ -1143,7 +1144,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
               <div className="min-w-0">
                 <h2 className="text-sm font-bold truncate">Koppla lokaler — {linkingOwner.name}</h2>
               </div>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => !savingLinks && setLinkingOwner(null)}
                 data-tooltip="Stäng"
@@ -1152,7 +1153,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                 className="ds-icon-btn ds-btn-secondary cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
 
             <div className="p-4 space-y-3 overflow-y-auto flex-1">
@@ -1212,7 +1213,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                 className="flex items-center justify-between gap-2 pt-2 border-t"
                 style={{ borderColor: 'var(--ds-border-soft)' }}
               >
-                <button
+                <IconActionButton action="add"
                   type="button"
                   onClick={() => {
                     const owner = linkingOwner;
@@ -1223,7 +1224,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                 >
                   <Plus className="w-4 h-4 shrink-0" />
                   <span>Skapa ny lokal</span>
-                </button>
+                </IconActionButton>
                 <button
                   type="button"
                   disabled={savingLinks}

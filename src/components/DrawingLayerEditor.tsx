@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Download, Layers, X } from 'lucide-react';
@@ -157,7 +158,7 @@ export function DrawingLayerEditor({blob,title,draftId,onClose}:Props) {
           <h2 id="drawing-layer-title" className="font-bold flex items-center gap-2"><Layers size={17}/>Ritningslager</h2>
           <p className="text-xs truncate opacity-75">{title}</p>
         </div>
-        <button ref={closeButton} type="button" className="ds-icon-btn ds-btn-secondary" title="Stäng ritningslager" aria-label="Stäng ritningslager" disabled={saving} onClick={close}><X size={16}/></button>
+        <IconActionButton action="close" ref={closeButton} type="button" className="ds-icon-btn ds-btn-secondary" title="Stäng ritningslager" aria-label="Stäng ritningslager" disabled={saving} onClick={close}><X size={16}/></IconActionButton>
       </header>
       {openError && <p role="alert" className="p-3 text-sm">{openError}</p>}
       {!documentPdf&&!openError&&<p role="status" className="p-3 text-sm">Öppnar PDF-ritningen…</p>}
@@ -187,8 +188,8 @@ export function DrawingLayerEditor({blob,title,draftId,onClose}:Props) {
             <label className="grid gap-1 text-xs flex-1 min-w-36">Projektnamn (valfritt)
               <input className="ds-input" value={project} maxLength={100} disabled={saving} onChange={e=>{setProject(e.target.value);changed();}}/>
             </label>
-            <button type="button" className="ds-btn-primary px-3 py-1.5 text-xs inline-flex items-center gap-1"
-              disabled={saving||!marks.length||confirmClose} onClick={()=>void exportCopy()}><Download size={15}/>Ladda ner projektkopia</button>
+            <IconActionButton action="export" type="button" className="ds-btn-primary px-3 py-1.5 text-xs inline-flex items-center gap-1"
+              disabled={saving||!marks.length||confirmClose} onClick={()=>void exportCopy()}><Download size={15}/>Ladda ner projektkopia</IconActionButton>
           </div>
           <p className="text-xs opacity-75">{moving?'Klicka på den nya platsen.':tagline}</p>
           {status&&<p role="status" className="text-xs">{status}</p>}
@@ -248,9 +249,9 @@ export function DrawingLayerEditor({blob,title,draftId,onClose}:Props) {
                   <button type="button" className="ds-btn-secondary text-xs px-2" disabled={saving} onClick={()=>{setMoving(v=>!v);setHidden(prev=>prev.filter(x=>x!==active.layer));}}>
                     {moving?'Avbryt flytt':'Flytta'}
                   </button>
-                  <button type="button" className="ds-btn-secondary text-xs px-2" disabled={saving} onClick={()=>{setMarks(prev=>prev.filter(m=>m.id!==active.id));setSelected(undefined);setMoving(false);changed();}}>
+                  <IconActionButton action="delete" type="button" className="ds-btn-secondary text-xs px-2" disabled={saving} onClick={()=>{setMarks(prev=>prev.filter(m=>m.id!==active.id));setSelected(undefined);setMoving(false);changed();}}>
                     Ta bort markering
-                  </button>
+                  </IconActionButton>
                 </div>
               </>}
             </div>

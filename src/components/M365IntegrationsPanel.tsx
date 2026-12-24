@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useState } from 'react';
 import { M365LogEntry, Project } from '../types/index.ts';
 import { api } from '../services/api.ts';
@@ -72,7 +73,7 @@ export const M365IntegrationsPanel: React.FC<M365IntegrationsPanelProps> = () =>
           </p>
         </div>
 
-        <button
+        <IconActionButton action="refresh"
           type="button"
           onClick={() => void fetchStatusAndLogs()}
           disabled={isLoading}
@@ -80,7 +81,7 @@ export const M365IntegrationsPanel: React.FC<M365IntegrationsPanelProps> = () =>
         >
           <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
           <span>Kontrollera SSO-status</span>
-        </button>
+        </IconActionButton>
       </div>
 
       {/* Statuskort för framtida Entra ID / Graph SSO */}

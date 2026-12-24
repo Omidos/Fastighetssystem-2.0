@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -434,7 +435,7 @@ export const BoundariesView: React.FC<BoundariesViewProps> = ({
         align: 'right',
         tdClassName: 'py-2 px-2.5 sm:py-2.5 sm:px-4 text-right whitespace-nowrap',
         render: (r) => r.propertyId === 'global-sef' ? null : (
-          <button
+          <IconActionButton action="edit"
             type="button"
             onClick={() => openModal(r)}
             aria-label={`Redigera gränsdragning för ${r.area}`}
@@ -443,7 +444,7 @@ export const BoundariesView: React.FC<BoundariesViewProps> = ({
             className="ds-icon-btn ds-btn-secondary cursor-pointer"
           >
             <Pencil className="w-3.5 h-3.5" />
-          </button>
+          </IconActionButton>
         ),
       });
     }
@@ -522,7 +523,7 @@ export const BoundariesView: React.FC<BoundariesViewProps> = ({
               </button>
             )}
             {canEdit && (
-              <button
+              <IconActionButton action="add"
                 type="button"
                 onClick={() => openModal()}
                 aria-label="Lägg till regel"
@@ -530,7 +531,7 @@ export const BoundariesView: React.FC<BoundariesViewProps> = ({
                 className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
-              </button>
+              </IconActionButton>
             )}
           </div>
         </div>
@@ -618,7 +619,7 @@ export const BoundariesView: React.FC<BoundariesViewProps> = ({
             </label>
           )}
           {!property && canEdit && (
-            <button
+            <IconActionButton action="add"
               type="button"
               onClick={() => openModal()}
               aria-label="Ny regel"
@@ -626,7 +627,7 @@ export const BoundariesView: React.FC<BoundariesViewProps> = ({
               className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
-            </button>
+            </IconActionButton>
           )}
         </div>
       </div>
@@ -723,7 +724,7 @@ export const BoundariesView: React.FC<BoundariesViewProps> = ({
               <h2 id="boundary-modal-title" className="text-base font-bold truncate">
                 Gränsdragningsregel
               </h2>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => setModalOpen(false)}
                 className="ds-icon-btn ds-btn-secondary cursor-pointer"
@@ -731,7 +732,7 @@ export const BoundariesView: React.FC<BoundariesViewProps> = ({
                 data-tooltip="Stäng"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
 
             <div className="p-5 space-y-3 overflow-y-auto flex-1">

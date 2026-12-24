@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { indexPropertyStats } from '../utils/propertyStats.ts';
 import { PropertyEditConflict, type VersionedPropertyUpdate } from '../utils/propertyEditConflict';
 import { LinkedReminderButton } from './LinkedReminderButton.tsx';
@@ -104,7 +105,6 @@ import {
   Link2,
   List,
   MapPin,
-  MoreHorizontal,
   Pencil,
   Plus,
   Printer,
@@ -125,55 +125,6 @@ const COMPACT_PROPERTY_COLUMN = 'text-[var(--ds-muted)]';
 function compactPropertyText(text: string | null | undefined, displayText = text) {
   return <span className="block min-w-0 max-w-[8rem] truncate sm:max-w-[10rem] xl:max-w-[12rem]" title={text || undefined}>{displayText || '–'}</span>;
 }
-
-/** Sekundära åtgärder samlade bakom en enda "Mer"-knapp i stället för många synliga knappar. */
-function MoreMenu({
-  label = 'Mer',
-  activeLabel,
-  children,
-}: {
-  label?: string;
-  activeLabel?: string;
-  children: React.ReactNode;
-}) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div
-      className="relative"
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget as Node)) setOpen(false);
-      }}
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') setOpen(false);
-      }}
-    >
-      <button
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        onClick={() => setOpen((v) => !v)}
-        className="ds-btn-secondary inline-flex items-center gap-1.5 text-xs cursor-pointer whitespace-nowrap"
-      >
-        <MoreHorizontal className="w-3.5 h-3.5" aria-hidden="true" />
-        <span>{activeLabel || label}</span>
-        <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
-      </button>
-      {open && (
-        <div
-          role="menu"
-          className="absolute right-0 top-full z-40 mt-1.5 min-w-52 rounded-xl border p-1.5 shadow-lg flex flex-col gap-0.5"
-          style={{ backgroundColor: 'var(--ds-surface-solid, var(--ds-surface))', borderColor: 'var(--ds-border)' }}
-          onClick={() => setOpen(false)}
-        >
-          {children}
-        </div>
-      )}
-    </div>
-  );
-}
-
-const moreMenuItemClass =
-  'w-full inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-left cursor-pointer hover:bg-[var(--ds-surface-2)]';
 
 function agreementDateInput(value?: string) {
   return value?.match(/^\d{4}-\d{2}-\d{2}(?=$|T| )/)?.[0] || '';
@@ -1427,7 +1378,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
               className="inline-flex items-center justify-end gap-1"
               onClick={(e) => e.stopPropagation()}
             >
-              <button
+              <IconActionButton
                 type="button"
                 disabled={inlinePropSaving || !inlinePropDraft.name.trim()}
                 onClick={() => void saveInlineEditProperty(p)}
@@ -1437,8 +1388,8 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                 className="ds-icon-btn w-7 h-7 text-emerald-700 bg-emerald-50 hover:bg-emerald-100 rounded-md cursor-pointer disabled:opacity-50"
               >
                 <Check className="w-3.5 h-3.5" />
-              </button>
-              <button
+              </IconActionButton>
+              <IconActionButton action="close"
                 type="button"
                 disabled={inlinePropSaving}
                 onClick={cancelInlineEditProperty}
@@ -1448,12 +1399,12 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                 className="ds-icon-btn w-7 h-7 text-[var(--ds-muted)] hover:text-red-700 hover:bg-[var(--ds-surface-3)] rounded-md cursor-pointer"
               >
                 <X className="w-3.5 h-3.5" />
-              </button>
+              </IconActionButton>
             </div>
           ) : (
             <div className="inline-flex items-center justify-end gap-1">
               {canEdit && onUpdateProperty && !localCoordinator && (
-                <button
+                <IconActionButton action="edit"
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -1465,7 +1416,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                   className="ds-icon-btn w-7 h-7 text-[var(--ds-muted)] hover:text-teal-700 hover:bg-[var(--ds-surface-3)] rounded-md cursor-pointer"
                 >
                   <Pencil className="w-3.5 h-3.5" />
-                </button>
+                </IconActionButton>
               )}
               <ChevronRight className="w-4 h-4 text-[var(--ds-muted)] group-hover:text-teal-700 inline" />
             </div>
@@ -1749,7 +1700,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                   Redigera lokal · {editingProperty.name}
                 </h3>
               </div>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => {
                   setEditingProperty(null);
@@ -1760,7 +1711,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                 className="ds-icon-btn w-8 h-8 rounded-lg text-[var(--ds-muted)] hover:text-[var(--ds-ink-strong)] hover:bg-[var(--ds-surface-3)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
 
             <div className="p-5 overflow-y-auto space-y-4 text-xs">
@@ -1909,7 +1860,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                   <label className="block font-medium text-[var(--ds-ink)]">
                     Förvaltare ({editPropForm.propertyManagers.length})
                   </label>
-                  <button
+                  <IconActionButton action="add"
                     type="button"
                     onClick={() =>
                       setEditPropForm((f) => ({
@@ -1922,7 +1873,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                     className="ds-btn-secondary ds-icon-btn shrink-0 cursor-pointer"
                   >
                     <Plus className="w-4 h-4" aria-hidden="true" />
-                  </button>
+                  </IconActionButton>
                 </div>
                 {editPropForm.propertyManagers.map((mgr, idx) => (
                   <div
@@ -1975,7 +1926,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                       className="ds-input font-mono"
                     />
                     {editPropForm.propertyManagers.length > 1 && (
-                      <button
+                      <IconActionButton action="delete"
                         type="button"
                         onClick={() =>
                           setEditPropForm((f) => ({
@@ -1988,7 +1939,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                         className="ds-icon-btn ds-btn-secondary cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      </IconActionButton>
                     )}
                   </div>
                 ))}
@@ -2135,14 +2086,14 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                       </button>
                     </div>
                   ) : (
-                    <button
+                    <IconActionButton action="delete"
                       type="button"
                       onClick={() => setConfirmDeletePropId(editingProperty.id)}
                       className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 rounded-lg cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       <span>Ta bort</span>
-                    </button>
+                    </IconActionButton>
                   )
                 )}
               </div>
@@ -2178,7 +2129,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
               <h3 className="text-sm font-bold text-[var(--ds-ink-strong)] truncate">
                 {editingOcc ? `Redigera verksamhet · ${editingOcc.name}` : 'Ny verksamhet'}
               </h3>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => {
                   setOccModalOpen(false);
@@ -2190,7 +2141,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                 className="ds-icon-btn w-8 h-8 rounded-lg text-[var(--ds-muted)] hover:text-[var(--ds-ink-strong)] hover:bg-[var(--ds-surface-3)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
 
             <div className="p-5 overflow-y-auto space-y-3.5 text-xs">
@@ -2361,7 +2312,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                   ) : (
                     <div className="inline-flex items-center gap-1.5">
                       {!localCoordinator && onUpdateOccupancy && (
-                        <button
+                        <IconActionButton action="archive"
                           type="button"
                           onClick={async () => {
                             if (editingOcc.archived) {
@@ -2379,16 +2330,16 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                         >
                           <Archive className="w-3.5 h-3.5" />
                           <span>{editingOcc.archived ? 'Återställ' : 'Arkivera'}</span>
-                        </button>
+                        </IconActionButton>
                       )}
-                      {onDeleteOccupancy && <button
+                      {onDeleteOccupancy && <IconActionButton action="delete"
                         type="button"
                         onClick={() => setConfirmDeleteOccId(editingOcc.id)}
                         className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 rounded-lg cursor-pointer"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                         <span>Ta bort</span>
-                      </button>}
+                      </IconActionButton>}
                     </div>
                   )
                 )}
@@ -2533,14 +2484,14 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                     {archivePropModal.name}
                   </h2>
                 </div>
-                <button
+                <IconActionButton action="close"
                   type="button"
                   onClick={() => !archivingProp && setArchivePropModal(null)}
                   className="ds-icon-btn ds-btn-secondary cursor-pointer"
                   aria-label="Stäng"
                 >
                   <X className="w-4 h-4" />
-                </button>
+                </IconActionButton>
               </div>
 
               <div className="p-5 space-y-4 overflow-y-auto flex-1 text-xs">
@@ -2781,15 +2732,11 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
 
           <div className="flex flex-wrap ml-auto justify-end items-center gap-1.5 sm:gap-2">
             {onSetLinkedReminder && !selectedProperty.archived && (
-              <span className="[&_button]:w-full [&_button]:justify-start">
-                <LinkedReminderButton
-                  when={linkedReminderOf?.(selectedProperty.id)}
-                  onClick={() => onSetLinkedReminder(selectedProperty)}
-                />
-              </span>
+              <LinkedReminderButton when={linkedReminderOf?.(selectedProperty.id)}
+                onClick={() => onSetLinkedReminder(selectedProperty)} />
             )}
             {!localCoordinator && canEdit && onUpdateProperty && (
-              <button
+              <IconActionButton action="archive"
                 type="button"
                 onClick={() => {
                   if (selectedProperty.archived) {
@@ -2805,20 +2752,13 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
               >
                 <Archive className="w-4 h-4" style={{ color: 'var(--ds-warn)' }} aria-hidden="true" />
                 <span>{selectedProperty.archived ? 'Återställ fastighet' : 'Arkivera fastighet'}</span>
-              </button>
+              </IconActionButton>
             )}
             {!localCoordinator && (
-              <MoreMenu>
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => openQrModal(selectedProperty)}
-                  className={moreMenuItemClass}
-                >
-                  <QrCode className="w-4 h-4" aria-hidden="true" />
-                  <span>QR-kod och kundportal</span>
-                </button>
-              </MoreMenu>
+              <IconActionButton type="button" onClick={() => openQrModal(selectedProperty)}
+                label="QR-kod och kundportal" className="ds-btn-secondary cursor-pointer">
+                <QrCode className="w-4 h-4" aria-hidden="true" />
+              </IconActionButton>
             )}
             <button
               type="button"
@@ -2936,7 +2876,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                     Fastighetsägare &amp; kontakt
                   </h3>
                   {canEdit && onUpdateProperty && (
-                    <button
+                    <IconActionButton action="edit"
                       type="button"
                       onClick={() => openEditPropertyModal(selectedProperty)}
                       data-tooltip="Redigera lokal"
@@ -2945,7 +2885,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                       className="ds-icon-btn w-7 h-7 rounded-md text-[var(--ds-muted)] hover:text-teal-700 hover:bg-[var(--ds-surface-3)] cursor-pointer"
                     >
                       <Pencil className="w-3.5 h-3.5" />
-                    </button>
+                    </IconActionButton>
                   )}
                 </div>
                 <dl className="space-y-2 text-xs">
@@ -3077,7 +3017,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                   </h3>
                   <div className="flex items-center gap-2">
                     {canEdit && onCreateOccupancy && (
-                      <button
+                      <IconActionButton action="add"
                         type="button"
                         onClick={() => openCreateOccupancyModal(selectedProperty.id)}
                         aria-label="Lägg till verksamhet"
@@ -3085,7 +3025,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                         className="ds-btn-secondary ds-icon-btn shrink-0 cursor-pointer"
                       >
                         <Plus className="w-4 h-4" aria-hidden="true" />
-                      </button>
+                      </IconActionButton>
                     )}
                     {!localCoordinator && (
                     <button
@@ -3143,7 +3083,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                           {canEdit && (onUpdateOccupancy || onDeleteOccupancy) && (
                             <div className="flex items-center gap-1 shrink-0">
                               {onUpdateOccupancy && (
-                                <button
+                                <IconActionButton action="edit"
                                   type="button"
                                   onClick={() => openEditOccupancyModal(occ)}
                                   data-tooltip="Redigera verksamhet"
@@ -3152,7 +3092,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                                   className="ds-icon-btn w-7 h-7 rounded-md text-[var(--ds-muted)] hover:text-teal-700 hover:bg-[var(--ds-surface-solid)] cursor-pointer"
                                 >
                                   <Pencil className="w-3.5 h-3.5" />
-                                </button>
+                                </IconActionButton>
                               )}
                               {onDeleteOccupancy && (
                                 confirmDeleteOccId === occ.id ? (
@@ -3164,7 +3104,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                                     Ta bort?
                                   </button>
                                 ) : (
-                                  <button
+                                  <IconActionButton action="delete"
                                     type="button"
                                     onClick={() => setConfirmDeleteOccId(occ.id)}
                                     data-tooltip="Ta bort verksamhet"
@@ -3173,7 +3113,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                                     className="ds-icon-btn w-7 h-7 rounded-md text-[var(--ds-muted)] hover:text-red-600 hover:bg-[var(--ds-surface-solid)] cursor-pointer"
                                   >
                                     <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
+                                  </IconActionButton>
                                 )
                               )}
                             </div>
@@ -3263,13 +3203,13 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                 }`}
               >
                 <span>{docToast.msg}</span>
-                <button
+                <IconActionButton action="close"
                   type="button"
                   onClick={() => setDocToast(null)}
                   className="p-0.5 hover:opacity-75 cursor-pointer"
                 >
                   <X className="w-3.5 h-3.5" />
-                </button>
+                </IconActionButton>
               </div>
             )}
 
@@ -3319,15 +3259,15 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                       <FileText className="w-3.5 h-3.5" style={{ color: 'var(--ds-accent)' }} />
                       <span>Tolka PDF</span>
                     </button>
-                    <button
+                    <IconActionButton action="link"
                       type="button"
                       onClick={() => openDocCreateModal('link')}
                       className="ds-btn-secondary inline-flex items-center gap-1.5 text-xs cursor-pointer"
                     >
                       <Link2 className="w-3.5 h-3.5" style={{ color: 'var(--ds-accent)' }} />
                       <span>Länk</span>
-                    </button>
-                    <button
+                    </IconActionButton>
+                    <IconActionButton action="add"
                       type="button"
                       onClick={() => openDocCreateModal('create')}
                       aria-label="Lägg till dokument"
@@ -3335,7 +3275,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                       className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
                     >
                       <Plus className="w-4 h-4" aria-hidden="true" />
-                    </button>
+                    </IconActionButton>
                     <CameraCaptureButton
                       tooltipAlign="right"
                       onCapture={async (file) => {
@@ -3427,10 +3367,10 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                     <span>Visa arkiverade</span>
                   </label>
                   {showArchivedDocs && onPurgeArchivedPropDocs && archivedToPurge.length > 0 && (
-                    <button type="button" className="ds-btn-secondary text-xs" style={{ color: 'var(--ds-danger)' }}
+                    <IconActionButton action="delete" type="button" className="ds-btn-secondary text-xs" style={{ color: 'var(--ds-danger)' }}
                       onClick={() => setPurgeDocs({ propertyId: selectedProperty.id, propertyName: selectedProperty.name, docs: archivedToPurge })}>
                       Rensa arkiverade ({archivedToPurge.length})
-                    </button>
+                    </IconActionButton>
                   )}
                 </div>
 
@@ -3535,7 +3475,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                         {canEdit && (
                           <div className="ds-btn-group shrink-0">
                             {!doc.current && !doc.archived && (
-                              <button
+                              <IconActionButton
                                 type="button"
                                 onClick={() => onUpdatePropDoc(doc.id, { current: true })}
                                 data-tooltip="Markera som gällande version"
@@ -3543,9 +3483,9 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                                 className="ds-icon-btn ds-btn-secondary cursor-pointer"
                               >
                                 <Star className="w-3.5 h-3.5" style={{ color: 'var(--ds-warn)' }} />
-                              </button>
+                              </IconActionButton>
                             )}
-                            <button
+                            <IconActionButton action="edit"
                               type="button"
                               onClick={() => openDocCreateModal('create', doc)}
                               data-tooltip="Ändra metadata"
@@ -3553,9 +3493,9 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                               className="ds-icon-btn ds-btn-secondary cursor-pointer"
                             >
                               <Pencil className="w-3.5 h-3.5" />
-                            </button>
+                            </IconActionButton>
                             {doc.archived ? (
-                              <button
+                              <IconActionButton action="reset"
                                 type="button"
                                 onClick={() => onUpdatePropDoc(doc.id, { archived: false })}
                                 data-tooltip="Återställ dokument"
@@ -3563,9 +3503,9 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                                 className="ds-icon-btn ds-btn-secondary cursor-pointer"
                               >
                                 <RotateCcw className="w-3.5 h-3.5" style={{ color: 'var(--ds-accent)' }} />
-                              </button>
+                              </IconActionButton>
                             ) : (
-                              <button
+                              <IconActionButton action="archive"
                                 type="button"
                                 onClick={() => setArchiveDocModal(doc)}
                                 data-tooltip="Arkivera dokument"
@@ -3573,15 +3513,15 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                                 className="ds-icon-btn ds-btn-secondary cursor-pointer"
                               >
                                 <Archive className="w-3.5 h-3.5" style={{ color: 'var(--ds-warn)' }} />
-                              </button>
+                              </IconActionButton>
                             )}
                             {doc.archived && onPurgeArchivedPropDocs && (
-                              <button type="button"
+                              <IconActionButton action="clear" type="button"
                                 onClick={() => setPurgeDocs({ propertyId: selectedProperty.id, propertyName: selectedProperty.name, docs: [doc] })}
                                 data-tooltip="Rensa arkiverat dokument" aria-label="Rensa arkiverat dokument"
                                 className="ds-icon-btn ds-btn-secondary cursor-pointer" style={{ color: 'var(--ds-danger)' }}>
                                 <Trash2 className="w-3.5 h-3.5" />
-                              </button>
+                              </IconActionButton>
                             )}
                           </div>
                         )}
@@ -3610,25 +3550,25 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
               renderManagement={canEdit ? (doc) => (
                 <div className="ds-btn-group inline-flex ml-1">
                   {!doc.current && !doc.archived && (
-                    <button type="button" className="ds-icon-btn ds-btn-secondary" title="Markera som gällande version"
+                    <IconActionButton type="button" className="ds-icon-btn ds-btn-secondary" title="Markera som gällande version"
                       aria-label="Markera som gällande version" onClick={() => void onUpdatePropDoc(doc.id, { current: true })}>
                       <Star className="w-3.5 h-3.5" />
-                    </button>
+                    </IconActionButton>
                   )}
-                  <button type="button" className="ds-icon-btn ds-btn-secondary" title="Ändra metadata" aria-label="Ändra metadata"
-                    onClick={() => openDocCreateModal('create', doc)}><Pencil className="w-3.5 h-3.5" /></button>
+                  <IconActionButton action="edit" type="button" className="ds-icon-btn ds-btn-secondary" title="Ändra metadata" aria-label="Ändra metadata"
+                    onClick={() => openDocCreateModal('create', doc)}><Pencil className="w-3.5 h-3.5" /></IconActionButton>
                   {doc.archived ? (
-                    <button type="button" className="ds-icon-btn ds-btn-secondary" title="Återställ ritning" aria-label="Återställ ritning"
-                      onClick={() => void onUpdatePropDoc(doc.id, { archived: false })}><RotateCcw className="w-3.5 h-3.5" /></button>
+                    <IconActionButton action="reset" type="button" className="ds-icon-btn ds-btn-secondary" title="Återställ ritning" aria-label="Återställ ritning"
+                      onClick={() => void onUpdatePropDoc(doc.id, { archived: false })}><RotateCcw className="w-3.5 h-3.5" /></IconActionButton>
                   ) : (
-                    <button type="button" className="ds-icon-btn ds-btn-secondary" title="Arkivera ritning" aria-label="Arkivera ritning"
-                      onClick={() => setArchiveDocModal(doc)}><Archive className="w-3.5 h-3.5" /></button>
+                    <IconActionButton action="archive" type="button" className="ds-icon-btn ds-btn-secondary" title="Arkivera ritning" aria-label="Arkivera ritning"
+                      onClick={() => setArchiveDocModal(doc)}><Archive className="w-3.5 h-3.5" /></IconActionButton>
                   )}
                   {doc.archived && onPurgeArchivedPropDocs && (
-                    <button type="button" className="ds-icon-btn ds-btn-secondary" title="Rensa arkiverad ritning" aria-label="Rensa arkiverad ritning"
+                    <IconActionButton action="delete" type="button" className="ds-icon-btn ds-btn-secondary" title="Rensa arkiverad ritning" aria-label="Rensa arkiverad ritning"
                       onClick={() => setPurgeDocs({ propertyId: selectedProperty.id, propertyName: selectedProperty.name, docs: [doc] })}>
                       <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                    </IconActionButton>
                   )}
                 </div>
               ) : undefined}
@@ -3651,7 +3591,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                   </h3>
                 </div>
                 {(canEditPassage || canEdit) && onCreateInstallation && (
-                  <button
+                  <IconActionButton action="add"
                     type="button"
                     onClick={() => openPropInstModal('create', 'Aktiv')}
                     aria-label="Lägg till eller planera installation"
@@ -3659,7 +3599,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                     className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
                   >
                     <Plus className="w-4 h-4" aria-hidden="true" />
-                  </button>
+                  </IconActionButton>
                 )}
               </div>
               {insA.length === 0 ? (
@@ -3825,7 +3765,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                 <h3 className="text-sm font-semibold text-[var(--ds-ink-strong)]">
                   Taggar med kvittens ({propKeys.length})
                 </h3>
-                {canEdit && <button
+                {canEdit && <IconActionButton action="print"
                   type="button"
                   onClick={() => setIdCardModalKey('new')}
                   className="ds-btn-secondary inline-flex items-center gap-1.5 text-xs px-2.5 py-1 cursor-pointer"
@@ -3833,7 +3773,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                 >
                   <Printer className="w-3.5 h-3.5 text-teal-700" />
                   <span>Personal-ID</span>
-                </button>}
+                </IconActionButton>}
               </div>
 
               {canEdit && (
@@ -3899,7 +3839,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
                         {(k.receipt?.token || canEdit) && (
-                          <button
+                          <IconActionButton action="link"
                             type="button"
                             onClick={async () => {
                               let token = k.receipt?.token;
@@ -3943,9 +3883,9 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                                 ? 'Visa kvittens'
                                 : 'Kvittens'}
                             </span>
-                          </button>
+                          </IconActionButton>
                         )}
-                        {canEdit && <button
+                        {canEdit && <IconActionButton action="print"
                           type="button"
                           onClick={() => setIdCardModalKey(k)}
                           title="Skapa personal-ID med förifyllt namn"
@@ -3958,7 +3898,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                         >
                           <Printer className="w-3 h-3 text-teal-700" />
                           <span>ID-kort</span>
-                        </button>}
+                        </IconActionButton>}
                         <select
                           disabled={!canEdit}
                           value={k.status}
@@ -3990,7 +3930,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                 </h3>
               </div>
               {(canEditPassage || canEdit) && onCreateEquipment && (
-                <button
+                <IconActionButton action="add"
                   type="button"
                   onClick={() => setShowAddEq((v) => !v)}
                   aria-label="Lägg till utrustning"
@@ -3998,7 +3938,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                   className="ds-btn-secondary ds-icon-btn shrink-0 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" aria-hidden="true" />
-                </button>
+                </IconActionButton>
               )}
             </div>
 
@@ -4033,14 +3973,14 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                 >
                   <div className="flex items-center justify-between pb-2 border-b border-[var(--ds-border-soft)]">
                     <h4 className="text-sm font-bold text-[var(--ds-ink-strong)]">Ny utrustning</h4>
-                    <button
+                    <IconActionButton action="close"
                       type="button"
                       onClick={() => setShowAddEq(false)}
                       aria-label="Stäng formulär"
                       className="p-1.5 text-[var(--ds-muted)] hover:text-[var(--ds-ink-strong)] hover:bg-[var(--ds-surface-3)] rounded-lg cursor-pointer"
                     >
                       <X className="w-4 h-4" />
-                    </button>
+                    </IconActionButton>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     <select
@@ -4410,14 +4350,14 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                     {selectedProperty.address}
                   </p>
                 </div>
-                <button
+                <IconActionButton action="close"
                   type="button"
                   onClick={() => setDocModalMode('none')}
                   aria-label="Stäng och backa"
                   className="shrink-0 p-1.5 rounded-lg bg-[var(--ds-surface-3)] hover:bg-[var(--ds-surface-3)] text-[var(--ds-muted)] hover:text-[var(--ds-ink-strong)] cursor-pointer"
                 >
                   <X className="w-5 h-5" />
-                </button>
+                </IconActionButton>
               </div>
 
               <form onSubmit={handleDocModalSubmit} className="space-y-3">
@@ -4588,14 +4528,14 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                       Skanna med mobilkamera för direkt felanmälan
                     </p>
                   </div>
-                  <button
+                  <IconActionButton action="close"
                     type="button"
                     onClick={() => setQrModalProp(null)}
                     aria-label="Stäng QR-dialog"
                     className="p-1.5 rounded-lg text-[var(--ds-muted)] hover:text-[var(--ds-ink-strong)] hover:bg-[var(--ds-surface-3)] cursor-pointer shrink-0"
                   >
                     <X className="w-4 h-4" />
-                  </button>
+                  </IconActionButton>
                 </div>
 
                 {/* Printable poster area */}
@@ -4634,7 +4574,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
 
                 <div className="px-5 py-3.5 bg-[var(--ds-surface-2)] border-t border-[var(--ds-border)] flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <button
+                    <IconActionButton action="copy"
                       type="button"
                       onClick={async () => {
                         try {
@@ -4653,7 +4593,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                         <Copy className="w-3.5 h-3.5" />
                       )}
                       <span>{qrCopied ? 'Kopierad' : 'Kopiera länk'}</span>
-                    </button>
+                    </IconActionButton>
 
                     {qrDataUrl && (
                       <a
@@ -4666,18 +4606,18 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                       </a>
                     )}
 
-                    <button
+                    <IconActionButton action="print"
                       type="button"
                       onClick={handlePrintQrPoster}
                       className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium bg-[var(--ds-surface-solid)] border border-[var(--ds-border)] hover:bg-[var(--ds-surface-3)] text-[var(--ds-ink)] rounded-lg cursor-pointer"
                     >
                       <Printer className="w-3.5 h-3.5" />
                       <span>Skriv ut</span>
-                    </button>
+                    </IconActionButton>
                   </div>
 
                   {onOpenCustomerPortal && (
-                    <button
+                    <IconActionButton action="open"
                       type="button"
                       onClick={() => {
                         const id = qrModalProp.id;
@@ -4688,7 +4628,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                       <span>Öppna kundportal</span>
-                    </button>
+                    </IconActionButton>
                   )}
                 </div>
               </div>
@@ -4716,14 +4656,14 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                   </h3>
                   <p className="text-xs text-[var(--ds-muted)] truncate">{selectedProperty.address}</p>
                 </div>
-                <button
+                <IconActionButton action="close"
                   type="button"
                   onClick={() => setInstModalMode('none')}
                   aria-label="Stäng"
                   className="shrink-0 p-1.5 rounded-lg bg-[var(--ds-surface-3)] hover:bg-[var(--ds-surface-3)] text-[var(--ds-muted)] cursor-pointer"
                 >
                   <X className="w-4 h-4" />
-                </button>
+                </IconActionButton>
               </div>
 
               <form onSubmit={handlePropInstSubmit} className="space-y-3 text-xs">
@@ -4997,23 +4937,23 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                 <option value="all">Alla (inkl. arkiverade)</option>
               </select>
               {canEdit && (listTab === 'occupancies' && onCreateOccupancy ? (
-                <button
+                <IconActionButton action="add"
                   type="button"
                   onClick={() => openCreateOccupancyModal()}
                   className="ds-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs whitespace-nowrap cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Ny verksamhet</span>
-                </button>
+                </IconActionButton>
               ) : (
-                <button
+                <IconActionButton action="add"
                   type="button"
                   onClick={() => setIsCreating(!isCreating)}
                   className="ds-btn-primary inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs whitespace-nowrap cursor-pointer"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Ny lokal</span>
-                </button>
+                </IconActionButton>
               ))}
             </div>
           )}
@@ -5322,7 +5262,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                           >
                             {isEditingOcc ? (
                               <div className="inline-flex items-center justify-end gap-1">
-                                <button
+                                <IconActionButton
                                   type="button"
                                   disabled={inlineOccSaving || !inlineOccDraft.name.trim()}
                                   onClick={() => void saveInlineEditOccupancy(occ)}
@@ -5332,8 +5272,8 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                                   className="ds-icon-btn w-7 h-7 rounded-md text-emerald-700 bg-emerald-50 hover:bg-emerald-100 cursor-pointer disabled:opacity-50"
                                 >
                                   <Check className="w-3.5 h-3.5" />
-                                </button>
-                                <button
+                                </IconActionButton>
+                                <IconActionButton action="close"
                                   type="button"
                                   disabled={inlineOccSaving}
                                   onClick={cancelInlineEditOccupancy}
@@ -5343,12 +5283,12 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                                   className="ds-icon-btn w-7 h-7 rounded-md text-[var(--ds-muted)] hover:text-red-700 hover:bg-[var(--ds-surface-3)] cursor-pointer"
                                 >
                                   <X className="w-3.5 h-3.5" />
-                                </button>
+                                </IconActionButton>
                               </div>
                             ) : (
                               <div className="inline-flex items-center justify-end gap-1">
                                 {onUpdateOccupancy && (
-                                  <button
+                                  <IconActionButton action="edit"
                                     type="button"
                                     onClick={() => localCoordinator ? openEditOccupancyModal(occ) : startInlineEditOccupancy(occ)}
                                     data-tooltip="Ändra direkt i raden"
@@ -5357,9 +5297,9 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                                     className="ds-icon-btn w-7 h-7 rounded-md text-[var(--ds-muted)] hover:text-teal-700 hover:bg-[var(--ds-surface-3)] cursor-pointer"
                                   >
                                     <Pencil className="w-3.5 h-3.5" />
-                                  </button>
+                                  </IconActionButton>
                                 )}
-                                {!localCoordinator && onUpdateOccupancy && <button type="button" className="ds-icon-btn ds-btn-secondary" title={occ.archived ? 'Återställ verksamhet' : 'Arkivera verksamhet'} aria-label={(occ.archived ? 'Återställ ' : 'Arkivera ') + occ.name} onClick={()=>occ.archived ? void onUpdateOccupancy(occ.id,{archived:false,archivedAt:undefined}) : setArchiveOccModal(occ)}><Archive className="w-3.5 h-3.5"/></button>}
+                                {!localCoordinator && onUpdateOccupancy && <IconActionButton action="archive" type="button" className="ds-icon-btn ds-btn-secondary" title={occ.archived ? 'Återställ verksamhet' : 'Arkivera verksamhet'} aria-label={(occ.archived ? 'Återställ ' : 'Arkivera ') + occ.name} onClick={()=>occ.archived ? void onUpdateOccupancy(occ.id,{archived:false,archivedAt:undefined}) : setArchiveOccModal(occ)}><Archive className="w-3.5 h-3.5"/></IconActionButton>}
                                 {onDeleteOccupancy && (
                                   confirmDeleteOccId === occ.id ? (
                                     <button
@@ -5370,7 +5310,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                                       Ta bort?
                                     </button>
                                   ) : (
-                                    <button
+                                    <IconActionButton action="delete"
                                       type="button"
                                       onClick={() => setConfirmDeleteOccId(occ.id)}
                                       data-tooltip="Ta bort verksamhet"
@@ -5379,7 +5319,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                                       className="ds-icon-btn w-7 h-7 rounded-md text-[var(--ds-muted)] hover:text-red-600 hover:bg-[var(--ds-surface-3)] cursor-pointer"
                                     >
                                       <Trash2 className="w-3.5 h-3.5" />
-                                    </button>
+                                    </IconActionButton>
                                   )
                                 )}
                               </div>
@@ -5430,7 +5370,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                 <Scale className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Jämför ({compareSelectedIds.length})</span>
               </button>
-              <button
+              <IconActionButton action="clear"
                 type="button"
                 onClick={() => setCompareSelectedIds([])}
                 className="ds-btn-secondary px-2 py-1.5 text-xs cursor-pointer"
@@ -5438,25 +5378,25 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                 aria-label="Rensa valda lokaler för jämförelse"
               >
                 Rensa
-              </button>
+              </IconActionButton>
             </div>
           )}
         </div>
         <div className="flex flex-wrap items-center justify-between sm:justify-end gap-3">
           {viewMode === 'list' && (scrollEdges.left || scrollEdges.right) && (
             <div className="inline-flex shrink-0 items-center gap-1" role="group" aria-label="Rulla i lokallistan">
-              <button type="button" className="ds-icon-btn disabled:opacity-40"
+              <IconActionButton type="button" className="ds-icon-btn disabled:opacity-40"
                 aria-label="Rulla lokallistan åt vänster" title="Rulla åt vänster"
                 aria-controls={propertyScrollId} disabled={!scrollEdges.left}
                 onClick={() => scrollPropertyList(-1)}>
                 <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-              </button>
-              <button type="button" className="ds-icon-btn disabled:opacity-40"
+              </IconActionButton>
+              <IconActionButton type="button" className="ds-icon-btn disabled:opacity-40"
                 aria-label="Rulla lokallistan åt höger" title="Rulla åt höger"
                 aria-controls={propertyScrollId} disabled={!scrollEdges.right}
                 onClick={() => scrollPropertyList(1)}>
                 <ChevronRight className="h-4 w-4" aria-hidden="true" />
-              </button>
+              </IconActionButton>
             </div>
           )}
           {viewMode === 'list' && (
@@ -5480,8 +5420,8 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                     {col.label}
                   </label>
                 ))}
-                <button type="button" className="text-xs text-[var(--ds-accent)] hover:underline"
-                  onClick={() => savePropertyColumns(DEFAULT_HIDDEN_PROPERTY_COLUMNS)}>Visa standardkolumner</button>
+                <IconActionButton action="preview" type="button" className="text-xs text-[var(--ds-accent)] hover:underline"
+                  onClick={() => savePropertyColumns(DEFAULT_HIDDEN_PROPERTY_COLUMNS)}>Visa standardkolumner</IconActionButton>
               </div>
             </details>
           )}
@@ -5514,14 +5454,14 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
               <h4 className="text-sm font-bold text-[var(--ds-ink-strong)]">
                 Registrera ny lokal
               </h4>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => setIsCreating(false)}
                 aria-label="Stäng formulär"
                 className="ds-icon-btn w-8 h-8 rounded-lg text-[var(--ds-muted)] hover:text-[var(--ds-ink-strong)] hover:bg-[var(--ds-surface-3)] cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
 
             <div className="p-5 overflow-y-auto space-y-4">

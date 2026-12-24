@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -213,10 +214,10 @@ export const SystemUpdatePanel: React.FC = () => {
       <section className="ds-card p-5 space-y-4" aria-label="Systemuppdatering">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-base font-bold flex items-center gap-2"><ArrowUpCircle className="w-5 h-5" /> Systemuppdatering</h2>
-          <button type="button" onClick={handleCheck} disabled={checking || updating} className="ds-btn-secondary inline-flex items-center gap-2 text-sm">
+          <IconActionButton action="refresh" type="button" onClick={handleCheck} disabled={checking || updating} className="ds-btn-secondary inline-flex items-center gap-2 text-sm">
             <RefreshCw className={`w-4 h-4 ${checking ? 'animate-spin' : ''}`} />
             {checking ? 'Söker…' : 'Sök efter uppdatering'}
-          </button>
+          </IconActionButton>
         </div>
 
         {updating ? (

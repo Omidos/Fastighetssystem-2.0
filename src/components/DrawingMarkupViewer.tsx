@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { PurgeOnly } from './PurgeAccess.tsx';
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
@@ -681,21 +682,21 @@ export const DrawingMarkupViewer: React.FC<DrawingMarkupViewerProps> = ({
 
               {/* Zoom Controls */}
               <div className="flex items-center bg-slate-800 rounded-lg p-0.5 border border-slate-700 text-xs">
-                <button
+                <IconActionButton
                   onClick={() => setZoomLevel(prev => Math.max(50, prev - 15))}
                   className="p-1.5 hover:bg-slate-700 rounded text-slate-300 hover:text-white cursor-pointer"
                   title="Zooma ut"
                 >
                   <ZoomOut className="w-3.5 h-3.5" />
-                </button>
+                </IconActionButton>
                 <span className="px-2 font-mono text-[11px] text-slate-300 font-semibold">{zoomLevel}%</span>
-                <button
+                <IconActionButton
                   onClick={() => setZoomLevel(prev => Math.min(200, prev + 15))}
                   className="p-1.5 hover:bg-slate-700 rounded text-slate-300 hover:text-white cursor-pointer"
                   title="Zooma in"
                 >
                   <ZoomIn className="w-3.5 h-3.5" />
-                </button>
+                </IconActionButton>
                 <button
                   onClick={() => setZoomLevel(100)}
                   className="px-2 py-1 hover:bg-slate-700 rounded text-[11px] text-slate-400 hover:text-white cursor-pointer"
@@ -705,7 +706,7 @@ export const DrawingMarkupViewer: React.FC<DrawingMarkupViewerProps> = ({
               </div>
 
               {/* Save Button */}
-              <button
+              <IconActionButton action="save"
                 onClick={handleSaveToServer}
                 disabled={isSaving}
                 className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold shadow-xs transition-all cursor-pointer ${
@@ -716,12 +717,12 @@ export const DrawingMarkupViewer: React.FC<DrawingMarkupViewerProps> = ({
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>{isSaving ? 'Sparar...' : hasUnsavedChanges ? 'Spara ändringar *' : 'Sparad'}</span>
-              </button>
+              </IconActionButton>
             </div>
           </div>
 
           {/* Pinned Close Button */}
-          <button
+          <IconActionButton action="close"
             type="button"
             onClick={onClose}
             className="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white transition-colors shrink-0 cursor-pointer"
@@ -729,7 +730,7 @@ export const DrawingMarkupViewer: React.FC<DrawingMarkupViewerProps> = ({
             aria-label="Stäng ritningsvy"
           >
             <X className="w-4 h-4" />
-          </button>
+          </IconActionButton>
         </div>
 
         {viewerNotice && (
@@ -741,13 +742,13 @@ export const DrawingMarkupViewer: React.FC<DrawingMarkupViewerProps> = ({
             }`}
           >
             <span>{viewerNotice.text}</span>
-            <button
+            <IconActionButton action="close"
               type="button"
               onClick={() => setViewerNotice(null)}
               className="underline font-semibold cursor-pointer shrink-0"
             >
               Stäng
-            </button>
+            </IconActionButton>
           </div>
         )}
 
@@ -1496,20 +1497,20 @@ export const DrawingMarkupViewer: React.FC<DrawingMarkupViewerProps> = ({
                             <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-slate-900 text-slate-300 border border-slate-700">
                               {layer.itemCount}
                             </span>
-                            <button
+                            <IconActionButton
                               onClick={() => toggleLayerLock(layer.id)}
                               className={`p-1 rounded hover:bg-slate-700 cursor-pointer ${layer.locked ? 'text-amber-400' : 'text-slate-500'}`}
                               title={layer.locked ? 'Låst' : 'Upplåst'}
                             >
                               {layer.locked ? <Lock className="w-3.5 h-3.5" /> : <Unlock className="w-3.5 h-3.5" />}
-                            </button>
-                            <button
+                            </IconActionButton>
+                            <IconActionButton action="preview"
                               onClick={() => toggleLayerVisibility(layer.id)}
                               className={`p-1 rounded hover:bg-slate-700 cursor-pointer ${layer.visible ? 'text-teal-400' : 'text-slate-600'}`}
                               title={layer.visible ? 'Dölj lager' : 'Visa lager'}
                             >
                               {layer.visible ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
-                            </button>
+                            </IconActionButton>
                           </div>
                         </div>
                       );
@@ -1541,9 +1542,9 @@ export const DrawingMarkupViewer: React.FC<DrawingMarkupViewerProps> = ({
                           </span>
                           <h4 className="text-sm font-bold text-white mt-1">{selectedRoom.name}</h4>
                         </div>
-                        <button onClick={() => setSelectedRoom(null)} className="text-slate-400 hover:text-white p-1">
+                        <IconActionButton action="close" onClick={() => setSelectedRoom(null)} className="text-slate-400 hover:text-white p-1">
                           <X className="w-4 h-4" />
-                        </button>
+                        </IconActionButton>
                       </div>
 
                       <div className="space-y-1.5 text-slate-300 text-[11px]">
@@ -1629,9 +1630,9 @@ export const DrawingMarkupViewer: React.FC<DrawingMarkupViewerProps> = ({
                           {renderSymbolIcon(selectedAnnotation.symbolType)}
                           <span className="font-bold text-white uppercase">{selectedAnnotation.label}</span>
                         </div>
-                        <button onClick={() => setSelectedAnnotationId(null)} className="text-slate-400 hover:text-white">
+                        <IconActionButton action="close" onClick={() => setSelectedAnnotationId(null)} className="text-slate-400 hover:text-white">
                           <X className="w-4 h-4" />
-                        </button>
+                        </IconActionButton>
                       </div>
 
                       <div className="space-y-1 text-[11px] text-slate-300">
@@ -1661,7 +1662,7 @@ export const DrawingMarkupViewer: React.FC<DrawingMarkupViewerProps> = ({
                       </div>
 
                       <div className="pt-2 border-t border-slate-700 flex justify-between">
-                        <button
+                        <IconActionButton action="add"
                           onClick={async () => {
                             try {
                               await api.createTask({
@@ -1687,14 +1688,14 @@ export const DrawingMarkupViewer: React.FC<DrawingMarkupViewerProps> = ({
                         >
                           <CheckSquare className="w-3.5 h-3.5" />
                           <span>Skapa underhållsärende</span>
-                        </button>
-                        <PurgeOnly><button
+                        </IconActionButton>
+                        <PurgeOnly><IconActionButton action="delete"
                           onClick={() => handleDeleteAnnotation(selectedAnnotation.id)}
                           className="text-rose-400 hover:text-rose-300 cursor-pointer"
                           title="Ta bort symbol"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
-                        </button></PurgeOnly>
+                        </IconActionButton></PurgeOnly>
                       </div>
                     </div>
                   ) : (
@@ -1755,7 +1756,7 @@ export const DrawingMarkupViewer: React.FC<DrawingMarkupViewerProps> = ({
 
             {/* Sidebar Bottom Export Actions */}
             <div className="p-3 border-t border-slate-800 bg-slate-900 space-y-2 shrink-0">
-              <button
+              <IconActionButton action="export"
                 onClick={() => {
                   const csvRows = [
                     'Rumsnr;Namn;Kategori;Area_m2;Takhöjd_m;Golv;Väggfärg;Avdelning;Notering',
@@ -1780,9 +1781,9 @@ export const DrawingMarkupViewer: React.FC<DrawingMarkupViewerProps> = ({
               >
                 <Table className="w-3.5 h-3.5 text-purple-400" />
                 <span>Exportera Rumsdatabas (LEB)</span>
-              </button>
+              </IconActionButton>
 
-              <button
+              <IconActionButton action="export"
                 onClick={() => {
                   const entries = Object.entries(installationSummary);
                   const csvRows = [
@@ -1805,7 +1806,7 @@ export const DrawingMarkupViewer: React.FC<DrawingMarkupViewerProps> = ({
               >
                 <Download className="w-3.5 h-3.5 text-teal-400" />
                 <span>Exportera Apparatlista (BOM)</span>
-              </button>
+              </IconActionButton>
             </div>
           </div>
         </div>
@@ -1822,9 +1823,9 @@ export const DrawingMarkupViewer: React.FC<DrawingMarkupViewerProps> = ({
                 </span>
                 <h4 className="text-sm font-bold capitalize">Placera {selectedSymbol}</h4>
               </div>
-              <button onClick={() => setIsAddingSymbolModal(false)} className="text-slate-400 hover:text-white">
+              <IconActionButton action="close" onClick={() => setIsAddingSymbolModal(false)} className="text-slate-400 hover:text-white">
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
 
             <div className="space-y-2.5 text-xs">
@@ -1907,9 +1908,9 @@ export const DrawingMarkupViewer: React.FC<DrawingMarkupViewerProps> = ({
                 <Edit3 className="w-4 h-4 text-teal-400" />
                 <span>Lägg till textanteckning</span>
               </h4>
-              <button onClick={() => setIsAddingTextModal(false)} className="text-slate-400 hover:text-white">
+              <IconActionButton action="close" onClick={() => setIsAddingTextModal(false)} className="text-slate-400 hover:text-white">
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
 
             <div className="space-y-3 text-xs">

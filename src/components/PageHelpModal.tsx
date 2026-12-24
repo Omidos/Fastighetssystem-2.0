@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { HelpCircle, Keyboard, X } from 'lucide-react';
@@ -215,7 +216,7 @@ export const PageHelpModal: React.FC<PageHelpModalProps> = ({ isOpen, pageKey, o
               Fastighetshjälpen hjälper dig — {entry.title}
             </h3>
           </div>
-          <button
+          <IconActionButton action="close"
             type="button"
             onClick={onClose}
             className="ds-icon-btn ds-btn-secondary shrink-0 cursor-pointer"
@@ -223,7 +224,7 @@ export const PageHelpModal: React.FC<PageHelpModalProps> = ({ isOpen, pageKey, o
             data-tooltip="Stäng"
           >
             <X className="w-4 h-4" />
-          </button>
+          </IconActionButton>
         </div>
 
         <div className="p-5 space-y-4 text-sm overflow-y-auto flex-1">

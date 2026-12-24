@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { DetailDialogPanel } from './DetailDialogPanel.tsx';
 import { LinkedReminderButton } from './LinkedReminderButton.tsx';
 import React, { useDeferredValue, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
@@ -1365,7 +1366,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-1.5">
-              <button
+              <IconActionButton action="export"
                 type="button"
                 onClick={() =>
                   exportWorkOrderPdf({
@@ -1378,9 +1379,9 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                 className="ds-icon-btn ds-btn-secondary cursor-pointer"
               >
                 <FileText className="w-4 h-4" style={{ color: 'var(--ds-accent)' }} />
-              </button>
+              </IconActionButton>
               {canEdit && onCloneWorkOrder && (
-                <button
+                <IconActionButton
                   type="button"
                   onClick={async () => {
                     const cloned = await onCloneWorkOrder(selectedWo.id);
@@ -1391,10 +1392,10 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                   className="ds-icon-btn ds-btn-secondary cursor-pointer"
                 >
                   <CopyPlus className="w-4 h-4" />
-                </button>
+                </IconActionButton>
               )}
               {canEdit && (
-                <button
+                <IconActionButton action="archive"
                   type="button"
                   onClick={async () => {
                     if (selectedWo.archived) {
@@ -1412,7 +1413,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                   style={{ color: 'var(--ds-warn)' }}
                 >
                   <Archive className="w-4 h-4" />
-                </button>
+                </IconActionButton>
               )}
               {canEdit && selectedWo.locked && onUnlockWorkOrder && (
                 <button
@@ -1430,7 +1431,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                 </button>
               )}
               {canOrder && (
-                <button
+                <IconActionButton
                   type="button"
                   disabled={sideShareSending}
                   onClick={() => openSupplierOrderModal(selectedWo)}
@@ -1439,9 +1440,9 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                   className="ds-icon-btn ds-btn-secondary cursor-pointer disabled:opacity-60"
                 >
                   <OutlookBrandIcon className="w-4 h-4" />
-                </button>
+                </IconActionButton>
               )}
-              <button
+              <IconActionButton action="share"
                 type="button"
                 onClick={() => handleShareWorkOrderTeams(selectedWo)}
                 aria-label="Dela ärende via Teams i sidofönster"
@@ -1450,8 +1451,8 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                 className="ds-icon-btn ds-btn-secondary cursor-pointer"
               >
                 <TeamsBrandIcon className="w-4 h-4" />
-              </button>
-              <button
+              </IconActionButton>
+              <IconActionButton action="close"
                 type="button"
                 onClick={handleCloseDetail}
                 title="Stäng ärende och gå tillbaka" aria-label="Stäng ärende och gå tillbaka"
@@ -1460,7 +1461,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                 className="ds-icon-btn ds-btn-secondary cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
           </header>
           <div className="ds-detail-dialog-body p-4 sm:p-5 space-y-4" tabIndex={0} aria-label="Ärendeinnehåll">
@@ -1477,7 +1478,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
               }}
             >
               <span>{sideShareFeedback}</span>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => setSideShareFeedback(null)}
                 title="Stäng meddelande" aria-label="Stäng meddelande"
@@ -1485,7 +1486,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                 style={{ color: 'var(--ds-muted)' }}
               >
                 <X className="w-3.5 h-3.5" />
-              </button>
+              </IconActionButton>
             </div>
           )}
 
@@ -1566,7 +1567,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                   </span>
                 )}
                 {canEdit && !editingHeader && (
-                  <button
+                  <IconActionButton action="edit"
                     type="button"
                     onClick={() => startEditHeader(selectedWo)}
                     aria-label="Ändra rubrik och kategori"
@@ -1575,7 +1576,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                     className="ds-icon-btn ds-btn-secondary cursor-pointer"
                   >
                     <Pencil className="w-3.5 h-3.5" />
-                  </button>
+                  </IconActionButton>
                 )}
               </div>
             </div>
@@ -1625,7 +1626,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                   >
                     <Check className="w-4 h-4" />
                   </button>
-                  <button
+                  <IconActionButton action="close"
                     type="button"
                     disabled={savingHeader}
                     onClick={() => setEditingHeader(false)}
@@ -1634,7 +1635,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                     className="ds-icon-btn ds-btn-secondary cursor-pointer"
                   >
                     <X className="w-4 h-4" />
-                  </button>
+                  </IconActionButton>
                 </div>
               </form>
             ) : (
@@ -2094,7 +2095,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                                 </span>
                               </button>
                               {canEdit && (
-                                <button
+                                <IconActionButton action="close"
                                   type="button"
                                   onClick={() =>
                                     void onUpdateWorkOrder(selectedWo.id, {
@@ -2106,7 +2107,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                                   style={{ color: 'var(--ds-muted)' }}
                                 >
                                   <X className="w-3.5 h-3.5" />
-                                </button>
+                                </IconActionButton>
                               )}
                             </div>
                           ))}
@@ -2205,7 +2206,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                       )}
                       {ord.supToken && (
                         <div className="flex flex-wrap items-center gap-1.5 pt-0.5">
-                          <button
+                          <IconActionButton action="link"
                             type="button"
                             onClick={async () => {
                               const url = `${window.location.origin}/?supplier=${encodeURIComponent(ord.supToken!)}`;
@@ -2230,15 +2231,15 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                                 ? 'Länk kopierad!'
                                 : 'Kopiera rapportlänk'}
                             </span>
-                          </button>
-                          <button
+                          </IconActionButton>
+                          <IconActionButton action="open"
                             type="button"
                             onClick={() => setSupplierPreviewToken(ord.supToken!)}
                             className="ds-no-touch-min ds-btn-primary inline-flex items-center gap-1 px-2 py-1 text-[11px] font-medium cursor-pointer"
                           >
                             <ExternalLink className="w-3 h-3" />
                             <span>Öppna leverantörsvy</span>
-                          </button>
+                          </IconActionButton>
                         </div>
                       )}
                     </div>
@@ -2290,7 +2291,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
 
             {canEdit && (
               <div className="flex flex-wrap items-center gap-2">
-                <button
+                <IconActionButton action="add"
                   type="button"
                   onClick={() => openCreateForm()}
                   title="Registrera ny felanmälan eller arbetsorder"
@@ -2298,7 +2299,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                   className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
                 >
                   <Plus className="w-4 h-4" aria-hidden="true" />
-                </button>
+                </IconActionButton>
               </div>
             )}
           </div>
@@ -2519,18 +2520,18 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
               </div>
 
               {filterScope !== 'archived' && (
-                <button
+                <IconActionButton action="close"
                   type="button"
                   disabled={batchBusy}
                   onClick={() => setBatchCloseIds([...selectedIds])}
                   className="ds-btn-secondary text-xs cursor-pointer disabled:opacity-50"
                 >
                   Stäng valda…
-                </button>
+                </IconActionButton>
               )}
 
               {filterScope === 'archived' ? (
-                <button
+                <IconActionButton action="archive"
                   type="button"
                   disabled={batchBusy}
                   onClick={() => void runBatchAction({ action: 'unarchive', ids: selectedIds })}
@@ -2538,9 +2539,9 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                 >
                   <Archive className="w-3.5 h-3.5" />
                   <span>{batchBusy ? 'Återställer...' : `Återställ (${selectedIds.length})`}</span>
-                </button>
+                </IconActionButton>
               ) : (
-                <button
+                <IconActionButton action="archive"
                   type="button"
                   disabled={batchBusy}
                   onClick={() => setBatchArchiveModalOpen(true)}
@@ -2549,7 +2550,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                 >
                   <Archive className="w-3.5 h-3.5" />
                   <span>{batchBusy ? 'Arkiverar...' : `Arkivera (${selectedIds.length})`}</span>
-                </button>
+                </IconActionButton>
               )}
 
               {selectedIds.length >= 2 && (
@@ -2575,7 +2576,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                 </button>
               )}
 
-              <button
+              <IconActionButton action="clear"
                 type="button"
                 disabled={batchBusy}
                 onClick={() => setSelectedIds([])}
@@ -2584,7 +2585,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
               >
                 <X className="w-3 h-3" />
                 <span>Rensa</span>
-              </button>
+              </IconActionButton>
             </div>
           )}
 
@@ -2800,21 +2801,21 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
               </div>
               {filtered.length > visibleCount && (
                 <div className="flex flex-wrap items-center justify-center gap-2 pt-2 text-xs">
-                  <button
+                  <IconActionButton action="preview"
                     type="button"
                     onClick={() => setVisibleCount((c) => c + WORKORDER_PAGE_SIZE)}
                     className="ds-btn-secondary text-xs cursor-pointer"
                   >
                     Visa {Math.min(WORKORDER_PAGE_SIZE, filtered.length - visibleCount)} till (av {filtered.length})
-                  </button>
+                  </IconActionButton>
                   {filtered.length - visibleCount > WORKORDER_PAGE_SIZE && (
-                    <button
+                    <IconActionButton action="preview"
                       type="button"
                       onClick={() => setVisibleCount((c) => c + 500)}
                       className="ds-btn-secondary text-xs cursor-pointer"
                     >
                       Visa 500 till
-                    </button>
+                    </IconActionButton>
                   )}
                 </div>
               )}
@@ -2969,21 +2970,21 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                     Visar {visibleCount} av {woTable.sortedRows.length} ärenden
                   </span>
                   <div className="flex items-center gap-2">
-                    <button
+                    <IconActionButton action="preview"
                       type="button"
                       onClick={() => setVisibleCount((c) => c + WORKORDER_PAGE_SIZE)}
                       className="ds-btn-secondary text-xs cursor-pointer"
                     >
                       Visa {Math.min(WORKORDER_PAGE_SIZE, woTable.sortedRows.length - visibleCount)} till
-                    </button>
+                    </IconActionButton>
                     {woTable.sortedRows.length - visibleCount > WORKORDER_PAGE_SIZE && (
-                      <button
+                      <IconActionButton action="preview"
                         type="button"
                         onClick={() => setVisibleCount((c) => c + 500)}
                         className="ds-btn-secondary text-xs cursor-pointer"
                       >
                         Visa 500 till
-                      </button>
+                      </IconActionButton>
                     )}
                   </div>
                 </div>
@@ -3181,14 +3182,14 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                     Kasta utkast
                   </button>
                 )}
-                <button
+                <IconActionButton action="close"
                   type="button"
                   onClick={() => setIsCreateOpen(false)}
                   disabled={creating}
                   title="Stäng" aria-label="Stäng" className="ds-icon-btn ds-btn-secondary"
                 >
                   <X className="w-4 h-4" />
-                </button>
+                </IconActionButton>
               </div>
             </div>
 
@@ -3197,7 +3198,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
               <div>
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <label htmlFor="new-workorder-location" className="text-xs font-medium">Lokal *</label>
-                  <button
+                  <IconActionButton
                     type="button"
                     onClick={() => runCreateGpsLookup(false)}
                     title="Hämta Min plats via GPS och föreslå närmaste lokal"
@@ -3205,7 +3206,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                   >
                     <LocateFixed className="w-3 h-3" />
                     <span>{gpsLoading ? 'Hämtar GPS...' : gpsRef ? 'Uppdatera min plats' : 'Hämta min plats'}</span>
-                  </button>
+                  </IconActionButton>
                 </div>
                 <input id="new-workorder-location" type="search" ref={localSearchRef}
                   value={newLocalSearch} onChange={(e) => setNewLocalSearch(e.target.value)}
@@ -3228,8 +3229,8 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                 ) : newProperty && !newProperty.archived ? (
                   <div className="ds-card mt-2 flex items-center justify-between gap-2 px-3 py-2 text-sm">
                     <span>{[newProperty.objectNo, newProperty.name, newProperty.address].filter(Boolean).join(' · ')}</span>
-                    <button type="button" className="ds-icon-btn ds-btn-secondary" title="Rensa vald lokal" aria-label="Rensa vald lokal"
-                      onClick={() => { chooseCreateLocal(''); localSearchRef.current?.focus(); }}><X className="h-4 w-4" /></button>
+                    <IconActionButton action="clear" type="button" className="ds-icon-btn ds-btn-secondary" title="Rensa vald lokal" aria-label="Rensa vald lokal"
+                      onClick={() => { chooseCreateLocal(''); localSearchRef.current?.focus(); }}><X className="h-4 w-4" /></IconActionButton>
                   </div>
                 ) : null}
                 {(gpsError || nearestCreateSuggestions.length > 0) && (
@@ -3543,7 +3544,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                     Dela &amp; beställ hos leverantör
                   </h2>
                 </div>
-                <button
+                <IconActionButton action="close"
                   type="button"
                   onClick={() => setOrderModalOpen(false)}
                   title="Stäng beställningsruta" aria-label="Stäng beställningsruta"
@@ -3552,7 +3553,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                   className="ds-icon-btn ds-btn-secondary cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
-                </button>
+                </IconActionButton>
               </div>
 
               {/* Scrollable Body */}
@@ -3568,7 +3569,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                       Leverantör ({activeSuppliers.length})
                     </label>
                     {onCreateSupplier && (
-                      <button
+                      <IconActionButton action="add"
                         type="button"
                         onClick={() => setInlineSupOpen((v) => !v)}
                         title="Lägg till ny leverantör direkt utan att lämna ärendet"
@@ -3577,7 +3578,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                       >
                         <Plus className="w-3.5 h-3.5" />
                         <span>{inlineSupOpen ? 'Dölj' : 'Ny leverantör'}</span>
-                      </button>
+                      </IconActionButton>
                     )}
                   </div>
 
@@ -3621,7 +3622,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                       <p className="text-xs font-bold" style={{ color: 'var(--ds-ink-strong)' }}>
                         Ny leverantör
                       </p>
-                      <button
+                      <IconActionButton action="close"
                         type="button"
                         onClick={() => setInlineSupOpen(false)}
                         title="Stäng" aria-label="Stäng"
@@ -3629,7 +3630,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                         style={{ width: '28px', height: '28px', minWidth: '28px', minHeight: '28px' }}
                       >
                         <X className="w-3.5 h-3.5" />
-                      </button>
+                      </IconActionButton>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -3870,7 +3871,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                   Avsluta ärende · {selectedWo.caseNo}
                 </h2>
               </div>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => setFinishModalOpen(false)}
                 title="Stäng" aria-label="Stäng"
@@ -3879,7 +3880,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                 className="ds-icon-btn ds-btn-secondary cursor-pointer shrink-0"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
 
             <form onSubmit={handleFinishSubmit} className="flex flex-col flex-1 min-h-0">
@@ -4039,7 +4040,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                   <Merge className="w-4 h-4 shrink-0" style={{ color: 'var(--ds-accent)' }} />
                   <h2 className="text-sm font-bold truncate">Slå ihop ärenden</h2>
                 </div>
-                <button
+                <IconActionButton action="close"
                   type="button"
                   onClick={() => !merging && setMergeModalOpen(false)}
                   data-tooltip="Stäng"
@@ -4048,7 +4049,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                   className="ds-icon-btn ds-btn-secondary cursor-pointer"
                 >
                   <X className="w-4 h-4" />
-                </button>
+                </IconActionButton>
               </div>
 
               <div className="p-5 space-y-4 overflow-y-auto">

@@ -2170,3 +2170,38 @@ tbody tr:hover { background-color: var(--ds-table-row-hover); }
   .component-register td button { white-space: normal; }
   .component-register td:last-child > div { flex-wrap: wrap; }
 }
+
+/* Compact, consistent action buttons. Existing design tokens, colors and
+   density settings are authoritative; labels are available on hover / focus
+   and to assistive technology through the native button. */
+button.ds-action-icon {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--ds-ctl-h) !important;
+  height: var(--ds-ctl-h) !important;
+  min-width: var(--ds-ctl-h) !important;
+  min-height: var(--ds-ctl-h) !important;
+  max-width: var(--ds-ctl-h) !important;
+  padding: 0 !important;
+  border-radius: var(--ds-btn-r) !important;
+}
+button.ds-action-icon > svg { width: 1rem; height: 1rem; flex-shrink: 0; }
+.ds-action-row { display: inline-flex; flex-wrap: wrap; align-items: center; gap: .375rem; max-width: 100%; min-width: 0; }
+.ds-file-action-row { justify-content: flex-end; max-width: calc(3 * var(--ds-ctl-h) + .75rem); margin-left: auto; }
+.ds-file-action-row .ds-file-confirm { flex-basis: 100%; white-space: normal; }
+@media (max-width: 640px) {
+  .ds-file-action-row { max-width: calc(2 * var(--ds-ctl-h) + .375rem); }
+  .ds-project-action-bar { flex-basis: 100%; justify-content: flex-end; }
+}
+/* Action-only flex groups wrap before they can widen a dialog or narrow view. */
+:where(.flex, .inline-flex):not(.flex-col):has(> button.ds-action-icon + button.ds-action-icon) {
+  flex-wrap: wrap;
+  gap: .375rem;
+  max-width: 100%;
+  min-width: 0;
+}
+button.ds-action-icon[data-action="delete"]:not(.ds-btn-danger) { color: var(--ds-danger); }
+button.ds-action-icon[data-action="archive"]:not(.ds-btn-danger) { color: var(--ds-warn); }

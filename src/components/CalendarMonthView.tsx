@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import type { ProjectSelection } from './ProjectPicker.tsx';
 import React, { useState, useMemo } from 'react';
 import { Project, Property, ProjectMeeting, ProjectMilestone } from '../types/index.ts';
@@ -236,26 +237,26 @@ export const CalendarMonthView: React.FC<CalendarMonthViewProps> = ({
         {/* Navigation & Current Month */}
         <div className="flex items-center gap-3">
           <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50 p-1">
-            <button
+            <IconActionButton
               onClick={handlePrevMonth}
               className="p-1.5 rounded-lg hover:bg-white text-slate-700 hover:shadow-xs transition-all cursor-pointer"
               title="Föregående månad"
             >
               <ChevronLeft className="w-4 h-4" />
-            </button>
+            </IconActionButton>
             <button
               onClick={handleGoToToday}
               className="px-3 py-1 text-xs font-bold text-slate-800 hover:bg-white rounded-lg transition-all cursor-pointer"
             >
               Idag
             </button>
-            <button
+            <IconActionButton
               onClick={handleNextMonth}
               className="p-1.5 rounded-lg hover:bg-white text-slate-700 hover:shadow-xs transition-all cursor-pointer"
               title="Nästa månad"
             >
               <ChevronRight className="w-4 h-4" />
-            </button>
+            </IconActionButton>
           </div>
 
           <h2 className="text-xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2">

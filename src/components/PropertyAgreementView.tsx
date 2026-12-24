@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { useId, useState, type ReactNode } from 'react';
 import { ExternalLink, Eye, Pencil } from 'lucide-react';
 import type { Property, PropertyDoc } from '../types/index.ts';
@@ -126,9 +127,9 @@ export function PropertyAgreementView({ property, documents, occupancyNames, onE
       <div className="flex items-center justify-between gap-2 border-b border-[var(--ds-border-soft)] pb-2">
         <h3 id={`${id}-heading`} className="text-sm font-semibold text-[var(--ds-ink-strong)]">Hyresavtal</h3>
         {onEdit && (
-          <button type="button" className="ds-icon-btn ds-btn-secondary" aria-label="Redigera avtalsuppgifter" title="Redigera avtalsuppgifter" onClick={onEdit}>
+          <IconActionButton action="edit" type="button" className="ds-icon-btn ds-btn-secondary" aria-label="Redigera avtalsuppgifter" title="Redigera avtalsuppgifter" onClick={onEdit}>
             <Pencil className="h-4 w-4" aria-hidden="true" />
-          </button>
+          </IconActionButton>
         )}
       </div>
       <AgreementFields fields={[

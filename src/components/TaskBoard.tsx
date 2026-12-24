@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { PurgeOnly } from './PurgeAccess.tsx';
 import React, { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -199,14 +200,14 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
         </div>
 
         {canEdit && (
-          <button
+          <IconActionButton action="add"
             onClick={() => setIsCreatingTask(!isCreatingTask)}
             aria-label="Ny uppgift"
             title="Ny uppgift"
             className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
-          </button>
+          </IconActionButton>
         )}
       </div>
 
@@ -223,14 +224,14 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
           >
             <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100">
               <h4 className="text-sm font-bold text-slate-900">Ny uppgift</h4>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => setIsCreatingTask(false)}
                 aria-label="Stäng formulär"
                 className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             <div className="sm:col-span-2">
@@ -431,21 +432,21 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
                           {/* Action Toolbar on hover */}
                           {canEdit && (
                             <div className="flex items-center justify-between pt-1 border-t border-slate-100">
-                              <button
+                              <IconActionButton action="move"
                                 onClick={() => advanceTaskStatus(task)}
                                 className="text-[11px] font-medium text-teal-700 hover:text-teal-900 flex items-center gap-1 cursor-pointer bg-teal-50 px-2 py-0.5 rounded hover:bg-teal-100"
                               >
                                 <span>Flytta till nästa steg</span>
                                 <ArrowRight className="w-3 h-3" />
-                              </button>
+                              </IconActionButton>
 
-                              <PurgeOnly><button
+                              <PurgeOnly><IconActionButton action="delete"
                                 onClick={() => onDeleteTask(task.id)}
                                 className="text-slate-400 hover:text-red-600 p-1 transition-colors cursor-pointer"
                                 title="Ta bort uppgift"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
-                              </button></PurgeOnly>
+                              </IconActionButton></PurgeOnly>
                             </div>
                           )}
                         </div>
@@ -542,12 +543,12 @@ export const TaskBoard: React.FC<TaskBoardProps> = ({
                         </td>
                         <td className="px-4 py-3 text-right">
                           {canEdit && (
-                            <PurgeOnly><button
+                            <PurgeOnly><IconActionButton action="delete"
                               onClick={() => onDeleteTask(task.id)}
                               className="text-slate-400 hover:text-red-600 p-1 transition-colors cursor-pointer"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
-                            </button></PurgeOnly>
+                            </IconActionButton></PurgeOnly>
                           )}
                         </td>
                       </tr>

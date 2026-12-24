@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { EntityFilesPanel } from './EntityFilesPanel.tsx';
 import { MeetingRecorder } from './MeetingRecorder.tsx';
 import { OutlookBrandIcon } from '../utils/sideWindowShare.tsx';
@@ -205,12 +206,12 @@ export const MeetingProtocolManager: React.FC<MeetingProtocolManagerProps> = ({
         simpleMode
         title="Mötesbilagor"
         meetingAction={canEdit && (
-          <button type="button" onClick={() => setIsCreatingMeeting(!isCreatingMeeting)}
+          <IconActionButton action="add" type="button" onClick={() => setIsCreatingMeeting(!isCreatingMeeting)}
             aria-label="Registrera nytt möte"
             title="Registrera nytt möte"
             className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer">
             <Plus className="w-4 h-4" aria-hidden="true" />
-          </button>
+          </IconActionButton>
         )}
       />
 
@@ -223,13 +224,13 @@ export const MeetingProtocolManager: React.FC<MeetingProtocolManagerProps> = ({
           }`}
         >
           <span>{protocolNotice.text}</span>
-          <button
+          <IconActionButton action="close"
             type="button"
             onClick={() => setProtocolNotice(null)}
             className="font-semibold underline cursor-pointer shrink-0"
           >
             Stäng
-          </button>
+          </IconActionButton>
         </div>
       )}
 
@@ -248,7 +249,7 @@ export const MeetingProtocolManager: React.FC<MeetingProtocolManagerProps> = ({
               <h4 className="text-sm font-bold text-slate-900">
                 Nytt möte · {projectName}
               </h4>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => setIsCreatingMeeting(false)}
                 aria-label="Stäng formulär"
@@ -256,7 +257,7 @@ export const MeetingProtocolManager: React.FC<MeetingProtocolManagerProps> = ({
                 className="ds-icon-btn w-8 h-8 cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -349,7 +350,7 @@ export const MeetingProtocolManager: React.FC<MeetingProtocolManagerProps> = ({
           <div className="space-y-2 pt-2 border-t border-teal-200">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-teal-900">Beslut och Åtgärdspunkter (Action Items)</label>
-              <button
+              <IconActionButton action="add"
                 type="button"
                 onClick={handleAddActionRow}
                 aria-label="Lägg till åtgärdsrad"
@@ -357,7 +358,7 @@ export const MeetingProtocolManager: React.FC<MeetingProtocolManagerProps> = ({
                 className="ds-btn-secondary ds-icon-btn shrink-0 cursor-pointer"
               >
                 <Plus className="w-4 h-4" aria-hidden="true" />
-              </button>
+              </IconActionButton>
             </div>
 
             {actionItemsInput.map((row, idx) => (
@@ -487,11 +488,11 @@ export const MeetingProtocolManager: React.FC<MeetingProtocolManagerProps> = ({
 
                   <div className="flex flex-wrap items-center gap-1.5 self-end sm:self-center" onClick={(e) => e.stopPropagation()}>
                     {canEdit && (
-                      <button type="button" className="ds-btn-secondary ds-icon-btn cursor-pointer"
+                      <IconActionButton type="button" className="ds-btn-secondary ds-icon-btn cursor-pointer"
                         onClick={() => handleCalendarFile(meeting)} aria-label="Hämta kalenderfil för Outlook"
                         data-tooltip="Kalenderfil för Outlook">
                         <OutlookBrandIcon className="w-4 h-4" />
-                      </button>
+                      </IconActionButton>
                     )}
 
                     <button
@@ -597,14 +598,14 @@ export const MeetingProtocolManager: React.FC<MeetingProtocolManagerProps> = ({
                                     <span>Uppgift i Kanban</span>
                                   </span>
                                 ) : canEdit ? (
-                                  <button
+                                  <IconActionButton action="add"
                                     onClick={() => handleConvertAction(meeting.id, item)}
                                     disabled={convertingId === item.id}
                                     className="inline-flex items-center gap-1 text-[11px] font-medium text-teal-800 bg-teal-50 hover:bg-teal-600 hover:text-white border border-teal-300 px-2.5 py-1 rounded transition-colors cursor-pointer shadow-xs"
                                   >
                                     <span>{convertingId === item.id ? 'Skapar uppgift...' : 'Konvertera till uppgift'}</span>
                                     <ArrowRight className="w-3 h-3" />
-                                  </button>
+                                  </IconActionButton>
                                 ) : (
                                   <span className="text-[11px] text-slate-400">Ej konverterad</span>
                                 )}

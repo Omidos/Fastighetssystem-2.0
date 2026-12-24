@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useState, type CSSProperties, type PropsWithChildren } from 'react';
 import { HelpCircle } from 'lucide-react';
 import './detailDialogScroll.css';
@@ -32,7 +33,7 @@ export function DetailDialogPanel({
       style={style}
       onMouseDown={(event) => event.stopPropagation()}
     >
-      <button
+      <IconActionButton action="help"
         type="button"
         className={`ds-icon-btn ds-btn-secondary ds-detail-help-btn absolute top-4 z-20 cursor-pointer${reserveHelpSpace ? ' ds-detail-help-btn--reserved' : ''}`}
         title="Hjälp om den här dialogrutan"
@@ -41,7 +42,7 @@ export function DetailDialogPanel({
         onClick={() => setHelpOpen((v) => !v)}
       >
         <HelpCircle className="w-4 h-4" aria-hidden="true" />
-      </button>
+      </IconActionButton>
       {helpOpen && (
         <div
           role="note"

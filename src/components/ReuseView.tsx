@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { PurgeOnly } from './PurgeAccess.tsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -434,7 +435,7 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
             getSheets={buildExportSheets}
           />
           {canEdit && (
-            <button
+            <IconActionButton action="add"
               type="button"
               onClick={() => openCreateModal()}
               aria-label="Ny artikel"
@@ -442,7 +443,7 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
               className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
-            </button>
+            </IconActionButton>
           )}
         </div>
       </div>
@@ -533,14 +534,14 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
               {items.length === 0 ? 'Inga återbruksartiklar ännu' : 'Inga artiklar matchar filtret'}
             </p>
             {canEdit && items.length === 0 && (
-              <button
+              <IconActionButton action="add"
                 type="button"
                 onClick={() => openCreateModal()}
                 className="ds-btn-primary inline-flex items-center gap-1.5 text-xs cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 <span>Lägg upp första artikeln</span>
-              </button>
+              </IconActionButton>
             )}
           </div>
         ) : (
@@ -567,7 +568,7 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                       <td className="py-2.5 px-3">
                         <div className="flex items-center gap-2.5 min-w-0">
                           {item.photoDataUrl && (
-                            <button
+                            <IconActionButton
                               type="button"
                               onClick={() =>
                                 setLightboxImage({
@@ -594,7 +595,7 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                               <span className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/35 flex items-center justify-center transition-colors">
                                 <ZoomIn className="w-3.5 h-3.5 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
                               </span>
-                            </button>
+                            </IconActionButton>
                           )}
                           <div className="min-w-0">
                             <p className="font-semibold text-slate-900 truncate">{item.title}</p>
@@ -662,15 +663,15 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                             )}
                             {item.status === 'Reserverad' && (
                               <>
-                                <button
+                                <IconActionButton action="move"
                                   type="button"
                                   onClick={() => void handleMarkMoved(item)}
                                   className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 cursor-pointer"
                                 >
                                   <Check className="w-3.5 h-3.5" />
                                   <span>Flyttad</span>
-                                </button>
-                                <button
+                                </IconActionButton>
+                                <IconActionButton action="reset"
                                   type="button"
                                   onClick={() => void handleResetAvailable(item)}
                                   data-tooltip="Släpp reservation"
@@ -678,10 +679,10 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                                   className="ds-icon-btn w-7 h-7 rounded-md text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
                                 >
                                   <RotateCcw className="w-3.5 h-3.5" />
-                                </button>
+                                </IconActionButton>
                               </>
                             )}
-                            <button
+                            <IconActionButton action="edit"
                               type="button"
                               onClick={() => openEditModal(item)}
                               data-tooltip="Redigera"
@@ -689,7 +690,7 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                               className="ds-icon-btn w-7 h-7 rounded-md text-slate-500 hover:text-teal-700 hover:bg-slate-100 cursor-pointer"
                             >
                               <Pencil className="w-3.5 h-3.5" />
-                            </button>
+                            </IconActionButton>
                             {confirmDeleteId === item.id ? (
                               <PurgeOnly><button
                                 type="button"
@@ -699,7 +700,7 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                                 Ta bort?
                               </button></PurgeOnly>
                             ) : (
-                              <PurgeOnly><button
+                              <PurgeOnly><IconActionButton action="delete"
                                 type="button"
                                 onClick={() => setConfirmDeleteId(item.id)}
                                 data-tooltip="Ta bort"
@@ -708,7 +709,7 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                                 className="ds-icon-btn w-7 h-7 rounded-md text-slate-400 hover:text-red-600 hover:bg-slate-100 cursor-pointer"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
-                              </button></PurgeOnly>
+                              </IconActionButton></PurgeOnly>
                             )}
                           </div>
                         </td>
@@ -740,7 +741,7 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
               <h3 className="text-sm font-bold text-slate-900">
                 {editingItem ? 'Redigera återbruksartikel' : 'Ny återbruksartikel'}
               </h3>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => {
                   setModalOpen(false);
@@ -750,7 +751,7 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                 className="ds-icon-btn w-8 h-8 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
 
             <div className="p-5 overflow-y-auto space-y-3.5 text-xs">
@@ -857,7 +858,7 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                   onChange={(e) => handlePhotoFile(e.target.files?.[0])}
                 />
                 <div className="flex items-center gap-3">
-                  <button
+                  <IconActionButton
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     aria-label={form.photoDataUrl ? 'Byt bild' : 'Lägg till bild'}
@@ -865,11 +866,11 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                     className="ds-btn-secondary ds-icon-btn cursor-pointer"
                   >
                     <ImagePlus aria-hidden="true" className="w-4 h-4" />
-                  </button>
+                  </IconActionButton>
                   <CameraCaptureButton onCapture={(file) => handlePhotoFile(file)} />
                   {form.photoDataUrl && (
                     <div className="flex items-center gap-2">
-                      <button
+                      <IconActionButton
                         type="button"
                         onClick={() =>
                           setLightboxImage({
@@ -890,8 +891,8 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                         <span className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/35 flex items-center justify-center transition-colors">
                           <ZoomIn className="w-3.5 h-3.5 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
                         </span>
-                      </button>
-                      <button
+                      </IconActionButton>
+                      <IconActionButton action="delete"
                         type="button"
                         onClick={() => setForm((f) => ({ ...f, photoDataUrl: '' }))}
                         aria-label="Ta bort bild"
@@ -899,7 +900,7 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                         className="ds-btn-secondary ds-icon-btn cursor-pointer text-red-700"
                       >
                         <Trash2 aria-hidden="true" className="w-4 h-4" />
-                      </button>
+                      </IconActionButton>
                     </div>
                   )}
                 </div>
@@ -941,14 +942,14 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
               <h3 className="text-sm font-bold text-slate-900 truncate">
                 Reservera · {reservingItem.title}
               </h3>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => setReservingItem(null)}
                 aria-label="Stäng"
                 className="ds-icon-btn w-8 h-8 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
             <div className="p-5 space-y-3.5 text-xs">
               <div>
@@ -1017,14 +1018,14 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                     </p>
                   )}
                 </div>
-                <button
+                <IconActionButton action="close"
                   type="button"
                   onClick={() => setLightboxImage(null)}
                   aria-label="Stäng bildvisning"
                   className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 cursor-pointer shrink-0"
                 >
                   <X className="w-4 h-4" />
-                </button>
+                </IconActionButton>
               </div>
               <div className="p-3 sm:p-5 bg-slate-900/95 flex items-center justify-center overflow-auto max-h-[78vh]">
                 <img

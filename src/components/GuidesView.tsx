@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { PurgeOnly } from './PurgeAccess.tsx';
 import { DetailDialogPanel } from './DetailDialogPanel.tsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -1077,7 +1078,7 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
                       <Pencil className="w-4 h-4" />
                     </button>
                   )}
-                  <button
+                  <IconActionButton action="close"
                     type="button"
                     onClick={() => setViewingGuide(null)}
                     className="ds-icon-btn ds-btn-secondary cursor-pointer"
@@ -1086,7 +1087,7 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
                     data-tooltip-align="right"
                   >
                     <X className="w-4 h-4" />
-                  </button>
+                  </IconActionButton>
                 </div>
               </div>
 
@@ -1367,13 +1368,13 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
                   >
                     <TeamsBrandIcon className="w-4 h-4" />
                   </button>
-                  <button
+                  <IconActionButton action="close"
                     type="button"
                     onClick={() => setViewingGuide(null)}
                     className="ds-btn-secondary text-xs cursor-pointer"
                   >
                     Stäng
-                  </button>
+                  </IconActionButton>
                 </div>
               </div>
             </div>

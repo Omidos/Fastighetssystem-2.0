@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -270,7 +271,7 @@ export const UserPermissionsManager: React.FC<UserPermissionsManagerProps> = ({
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex flex-wrap items-center gap-2">
           {canEditUsers && activeTab === 'users' && (
-            <button
+            <IconActionButton action="add"
               type="button"
               onClick={openNewUserModal}
               title="Skapa nytt användarkonto och ställ in roll och behörighet"
@@ -278,7 +279,7 @@ export const UserPermissionsManager: React.FC<UserPermissionsManagerProps> = ({
             >
               <UserPlus className="w-3.5 h-3.5" />
               <span>Ny användare</span>
-            </button>
+            </IconActionButton>
           )}
           {[
             { id: 'users', label: `Användare (${users.length})`, icon: Users, hint: 'Hantera användarkonton och byt aktiv användare' },
@@ -428,14 +429,14 @@ export const UserPermissionsManager: React.FC<UserPermissionsManagerProps> = ({
                                 </button>
                               )}
                               {canEditUsers && (
-                                <button
+                                <IconActionButton action="edit"
                                   type="button"
                                   onClick={() => openEditUserModal(u)}
                                   className="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-slate-700 border border-slate-200 rounded-md hover:bg-slate-50 cursor-pointer"
                                 >
                                   <Edit3 className="w-3.5 h-3.5" />
                                   <span>Ändra</span>
-                                </button>
+                                </IconActionButton>
                               )}
                             </div>
                           </td>
@@ -582,14 +583,14 @@ export const UserPermissionsManager: React.FC<UserPermissionsManagerProps> = ({
                       )}
 
                       {canEditUsers && (
-                        <button
+                        <IconActionButton action="edit"
                           type="button"
                           onClick={() => openEditUserModal(u)}
                           className="inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:text-slate-900 border border-slate-200 rounded-lg hover:bg-slate-50 cursor-pointer"
                         >
                           <Edit3 className="w-3.5 h-3.5" />
                           <span>Ändra</span>
-                        </button>
+                        </IconActionButton>
                       )}
                     </div>
                   </div>
@@ -692,7 +693,7 @@ export const UserPermissionsManager: React.FC<UserPermissionsManagerProps> = ({
                   Välj roll, översiktsprofil och finjustera behörigheten per modul.
                 </p>
               </div>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => setIsUserModalOpen(false)}
                 className="ds-icon-btn ds-btn-secondary shrink-0 cursor-pointer"
@@ -700,7 +701,7 @@ export const UserPermissionsManager: React.FC<UserPermissionsManagerProps> = ({
                 data-tooltip="Stäng"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
 
             <form onSubmit={handleSaveUser} className="p-5 space-y-4">
@@ -973,14 +974,14 @@ export const UserPermissionsManager: React.FC<UserPermissionsManagerProps> = ({
                   </span>
                 </p>
               </div>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => setPasswordTargetUser(null)}
                 className="p-1.5 text-slate-500 hover:text-slate-900 rounded-lg cursor-pointer"
                 aria-label="Stäng lösenordsdialog"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
 
             <div>

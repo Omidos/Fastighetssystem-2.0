@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { isMyProject } from '../utils/projectScope.ts';
 import { PROJECT_TYPES } from '../utils/projectTypes.ts';
 import React, { useState, useMemo } from 'react';
@@ -347,7 +348,7 @@ export const ProjectList: React.FC<ProjectListProps> = ({
 
         <div className="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
           {onExportAnnualReport && activeSubView !== 'annual' && (
-            <button
+            <IconActionButton action="export"
               type="button"
               onClick={() => void onExportAnnualReport(annualYear)}
               title={`Exportera sammanställd årsrapport för ${annualYear} (projekt, årshjul och ekonomi) till PDF`}
@@ -355,17 +356,17 @@ export const ProjectList: React.FC<ProjectListProps> = ({
             >
               <FileText className="w-3.5 h-3.5 text-teal-700" />
               <span>Årsrapport PDF</span>
-            </button>
+            </IconActionButton>
           )}
           {canEdit && (
-            <button
+            <IconActionButton action="add"
               onClick={onNewProject}
               title="Starta ett nytt fastighets- eller anpassningsprojekt"
               aria-label="Nytt projekt"
               className="ds-btn-primary ds-icon-btn shrink-0 cursor-pointer"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
-            </button>
+            </IconActionButton>
           )}
         </div>
       </div>
@@ -506,7 +507,7 @@ export const ProjectList: React.FC<ProjectListProps> = ({
 
             <ProjectPicker projects={matchingProjects} selection={{ ids: listIds, setIds: setListIds }} portfolio />
             {(listIds.length > 0 || selectedPropertyId !== 'all' || selectedStatus !== 'active' || selectedType !== 'all' || searchQuery) && (
-              <button
+              <IconActionButton action="reset"
                 onClick={() => {
                   setListIds([]);
                   setSelectedPropertyId('all');
@@ -518,7 +519,7 @@ export const ProjectList: React.FC<ProjectListProps> = ({
                 className="text-xs text-teal-700 hover:text-teal-900 font-medium px-2 py-1.5 cursor-pointer"
               >
                 Återställ
-              </button>
+              </IconActionButton>
             )}
 
             </div>

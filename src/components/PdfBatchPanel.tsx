@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { useMemo, useRef, useState } from 'react';
 import { ArrowDownToLine, Files, X } from 'lucide-react';
 import type { BoundaryRule, Occupancy, Property } from '../types/index.ts';
@@ -83,9 +84,9 @@ export function PdfBatchPanel({ batch, properties, occupancies, boundaries, user
         </p>
         {idle && counts.ready > 0 && !reviewing && !confirmClear && <div className="flex flex-wrap items-center gap-2">
           {!approveReady ?
-            <button type="button" className="ds-btn-primary" onClick={()=>setApproveReady(true)}>
+            <IconActionButton action="link" type="button" className="ds-btn-primary" onClick={()=>setApproveReady(true)}>
               <ArrowDownToLine className="h-4 w-4" aria-hidden="true" /> Koppla klara ({counts.ready})
-            </button>
+            </IconActionButton>
             : <>
               <span className="text-xs text-[var(--ds-muted)]">Spara de klara maskerade kopiorna på föreslagen fastighet? Osäkra filer lämnas kvar i kön.</span>
               <button type="button" className="ds-btn-secondary" onClick={()=>setApproveReady(false)}>Avbryt</button>
@@ -157,7 +158,7 @@ function BatchReview({ row, properties, occupancies, boundaries, userId, onClose
     <div className="space-y-3 rounded-lg border border-[var(--ds-border)] p-3" aria-label="Granska valt dokument">
       <div className="flex items-start justify-between gap-2">
         <h3 className="break-all text-sm font-semibold">{row.displayName}</h3>
-        <button type="button" className="ds-icon-btn ds-btn-secondary" title="Stäng granskning" aria-label="Stäng granskning" disabled={saving} onClick={onClose}><X size={16} aria-hidden="true" /></button>
+        <IconActionButton action="close" type="button" className="ds-icon-btn ds-btn-secondary" title="Stäng granskning" aria-label="Stäng granskning" disabled={saving} onClick={onClose}><X size={16} aria-hidden="true" /></IconActionButton>
       </div>
       {row.analysis?.routeIssue && <p className="text-xs text-[var(--ds-muted)]">{row.analysis.routeIssue}</p>}
       {(row.analysis?.pages ?? []).some(page=>page.issues.length) && <details className="text-xs">
@@ -189,7 +190,7 @@ function BatchReview({ row, properties, occupancies, boundaries, userId, onClose
           <input className="ds-input mt-1" maxLength={120} value={title} disabled={editing} onChange={e=>setTitle(e.target.value)} />
         </label>
       </div>
-      {!editing && <button type="button" className="ds-btn-primary" disabled={!property || !kind || !row.source} onClick={()=>setEditing(true)}>Öppna markerade sidor</button>}
+      {!editing && <IconActionButton action="open" type="button" className="ds-btn-primary" disabled={!property || !kind || !row.source} onClick={()=>setEditing(true)}>Öppna markerade sidor</IconActionButton>}
       {editing && property && row.source && <>
         <button type="button" className="ds-btn-secondary" disabled={saving} onClick={()=>setEditing(false)}>Byt dokumentuppgifter</button>
         <PdfRedactionPanel file={row.source} batchReview={review} contractContext={{

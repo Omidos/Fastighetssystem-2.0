@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { PurgeOnly } from './PurgeAccess.tsx';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
@@ -173,7 +174,7 @@ export const NewsFeedCard: React.FC<NewsFeedCardProps> = ({
             </button>
           )}
           {canManage && (
-            <button
+            <IconActionButton action="add"
               type="button"
               onClick={openCreate}
               aria-label="Ny nyhet"
@@ -181,7 +182,7 @@ export const NewsFeedCard: React.FC<NewsFeedCardProps> = ({
               className="ds-btn-secondary ds-icon-btn shrink-0 cursor-pointer"
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
-            </button>
+            </IconActionButton>
           )}
         </div>
       </div>
@@ -263,7 +264,7 @@ export const NewsFeedCard: React.FC<NewsFeedCardProps> = ({
 
               {canManage && (
                 <div className="flex items-center gap-1 shrink-0">
-                  <button
+                  <IconActionButton action="edit"
                     type="button"
                     onClick={() => openEdit(item)}
                     title="Redigera"
@@ -271,8 +272,8 @@ export const NewsFeedCard: React.FC<NewsFeedCardProps> = ({
                     style={{ color: 'var(--ds-muted)' }}
                   >
                     <Pencil className="w-3.5 h-3.5" />
-                  </button>
-                  <PurgeOnly><button
+                  </IconActionButton>
+                  <PurgeOnly><IconActionButton action="delete"
                     type="button"
                     onClick={() => onDeleteNews(item.id)}
                     title="Ta bort"
@@ -280,7 +281,7 @@ export const NewsFeedCard: React.FC<NewsFeedCardProps> = ({
                     style={{ color: 'var(--ds-muted)' }}
                   >
                     <Trash2 className="w-3.5 h-3.5" />
-                  </button></PurgeOnly>
+                  </IconActionButton></PurgeOnly>
                 </div>
               )}
               </div>
@@ -311,7 +312,7 @@ export const NewsFeedCard: React.FC<NewsFeedCardProps> = ({
                 <h3 className="text-sm font-bold">
                   {editing ? 'Redigera nyhet' : 'Publicera nyhet'}
                 </h3>
-                <button
+                <IconActionButton action="close"
                   type="button"
                   onClick={() => setModalOpen(false)}
                   className="ds-icon-btn"
@@ -320,7 +321,7 @@ export const NewsFeedCard: React.FC<NewsFeedCardProps> = ({
                   data-tooltip-align="right"
                 >
                   <X className="w-4 h-4" />
-                </button>
+                </IconActionButton>
               </div>
 
               <form onSubmit={handleSubmit} className="p-5 space-y-4 overflow-y-auto">

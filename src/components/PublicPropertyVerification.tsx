@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { useState } from 'react';
 import {
   EXEMPEL_PUBLIC_CARE_LIST,
@@ -38,9 +39,9 @@ export function PublicPropertyVerification({ address }: { address: string }) {
             />
             <span>Jag bekräftar att <strong>{publicAddress}</strong> är offentlig och får skickas till Exempelkommunensatlas.</span>
           </label>
-          <button type="button" className="ds-btn ds-btn-secondary text-xs" disabled={!confirmed} onClick={search}>
+          <IconActionButton action="search" type="button" className="ds-btn ds-btn-secondary text-xs" disabled={!confirmed} onClick={search}>
             Sök denna adress i Stadsatlas (ny flik)
-          </button>
+          </IconActionButton>
         </div>
       ) : (
         <p className="text-[var(--ds-muted)]">

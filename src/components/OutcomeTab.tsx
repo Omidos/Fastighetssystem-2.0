@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { PurgeOnly } from './PurgeAccess.tsx';
 import React, { useMemo, useRef, useState } from 'react';
 import { OutcomeData } from '../types/index.ts';
@@ -247,18 +248,18 @@ export const OutcomeTab: React.FC<OutcomeTabProps> = ({
             </select>
           </label>
           {outcomeData && (
-            <button
+            <IconActionButton action="export"
               type="button"
               onClick={handleExportRows}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium border border-slate-200 rounded-lg bg-white hover:bg-slate-50 cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-teal-700" />
               <span>Exportera .xlsx</span>
-            </button>
+            </IconActionButton>
           )}
           {canEdit && (
             <>
-              <button
+              <IconActionButton action="edit"
                 type="button"
                 onClick={() => {
                   setBDrift(String(outcomeData?.budget?.driftTotalSek ?? outcomeData?.budget?.driftSek ?? ''));
@@ -276,7 +277,7 @@ export const OutcomeTab: React.FC<OutcomeTabProps> = ({
               >
                 <PenLine className="w-3.5 h-3.5 text-teal-700" />
                 <span>Manuell / CSV</span>
-              </button>
+              </IconActionButton>
               <input
                 ref={fileRef}
                 type="file"
@@ -300,14 +301,14 @@ export const OutcomeTab: React.FC<OutcomeTabProps> = ({
             </>
           )}
           {canEdit && outcomeData && (
-            <PurgeOnly><button
+            <PurgeOnly><IconActionButton action="clear"
               type="button"
               onClick={() => onDeleteOutcome(outcomeData.year)}
               title="Rensa inläst utfall för detta år"
               className="p-1.5 border border-slate-200 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" />
-            </button></PurgeOnly>
+            </IconActionButton></PurgeOnly>
           )}
         </div>
       </div>
@@ -335,7 +336,7 @@ export const OutcomeTab: React.FC<OutcomeTabProps> = ({
                   e.target.value = '';
                 }}
               />
-              <button
+              <IconActionButton action="import"
                 type="button"
                 onClick={() => csvFileRef.current?.click()}
                 disabled={importing}
@@ -343,7 +344,7 @@ export const OutcomeTab: React.FC<OutcomeTabProps> = ({
               >
                 <UploadCloud className="w-3.5 h-3.5 text-teal-700" />
                 <span>Läs in CSV-rader</span>
-              </button>
+              </IconActionButton>
             </div>
           </div>
 
@@ -655,14 +656,14 @@ export const OutcomeTab: React.FC<OutcomeTabProps> = ({
                       </td>
                       {canEdit && onDeleteManualRow && (
                         <td className="py-2 px-3 text-right">
-                          <button
+                          <IconActionButton action="delete"
                             type="button"
                             onClick={() => onDeleteManualRow(outcomeData.year, r.id || String(i))}
                             title="Ta bort utfallsrad"
                             className="p-1 text-slate-400 hover:text-rose-600 cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
-                          </button>
+                          </IconActionButton>
                         </td>
                       )}
                     </tr>

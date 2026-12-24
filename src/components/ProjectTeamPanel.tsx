@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useState } from 'react';
 import { AppUser, Project, ProjectType } from '../types/index.ts';
 import { PROJECT_TYPES, PROJECT_FEATURES, isFeatureVisible, featureHasData, toggleFeature, isFixedProjectType, LEGACY_TYPE_SUGGESTION } from '../utils/projectTypes.ts';
@@ -93,7 +94,7 @@ export const ProjectTeamPanel: React.FC<Props> = ({ project, users = [], canEdit
           <span key={u.id} className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full border" style={{ borderColor: 'var(--ds-border)' }}>
             {u.name}
             {canEdit && (
-              <button
+              <IconActionButton action="close"
                 type="button"
                 aria-label={`Ta bort ${u.name} som medverkande`}
                 title={`Ta bort ${u.name}`}
@@ -101,7 +102,7 @@ export const ProjectTeamPanel: React.FC<Props> = ({ project, users = [], canEdit
                 onClick={() => void onUpdateProject({ memberUserIds: (project.memberUserIds || []).filter((id) => id !== u.id) })}
               >
                 <X className="w-3 h-3" aria-hidden="true" />
-              </button>
+              </IconActionButton>
             )}
           </span>
         ))}
@@ -113,7 +114,7 @@ export const ProjectTeamPanel: React.FC<Props> = ({ project, users = [], canEdit
                 <option key={u.id} value={u.id}>{u.name}</option>
               ))}
             </select>
-            <button
+            <IconActionButton action="add"
               type="button"
               aria-label="Lägg till medverkande"
               title="Lägg till medverkande"
@@ -126,7 +127,7 @@ export const ProjectTeamPanel: React.FC<Props> = ({ project, users = [], canEdit
               }}
             >
               <Plus className="w-4 h-4" aria-hidden="true" />
-            </button>
+            </IconActionButton>
           </span>
         )}
       </div>

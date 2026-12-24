@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useMemo, useState } from 'react';
 import {
   Project,
@@ -296,14 +297,14 @@ export const ProjectGanttInteractive: React.FC<ProjectGanttInteractiveProps> = (
           </label>
 
           <div className="flex items-center gap-1">
-            <button
+            <IconActionButton
               type="button"
               onClick={() => shiftAnchor(-1)}
               className="p-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 cursor-pointer"
               title="Tidigare period"
             >
               <ChevronLeft className="w-4 h-4" />
-            </button>
+            </IconActionButton>
             <button
               type="button"
               onClick={() => setAnchorIso(SYSTEM_TODAY)}
@@ -312,14 +313,14 @@ export const ProjectGanttInteractive: React.FC<ProjectGanttInteractiveProps> = (
               <Calendar className="w-3.5 h-3.5 text-teal-700" />
               <span>Idag</span>
             </button>
-            <button
+            <IconActionButton
               type="button"
               onClick={() => shiftAnchor(1)}
               className="p-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 cursor-pointer"
               title="Senare period"
             >
               <ChevronRight className="w-4 h-4" />
-            </button>
+            </IconActionButton>
           </div>
         </div>
       </div>
@@ -493,22 +494,22 @@ export const ProjectGanttInteractive: React.FC<ProjectGanttInteractiveProps> = (
                           </div>
                           {canEdit && (
                             <div className="flex items-center gap-0.5 shrink-0">
-                              <button
+                              <IconActionButton action="move"
                                 type="button"
                                 onClick={() => handleShiftTask(task, -7)}
                                 title="Flytta -7 dagar"
                                 className="px-1 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-mono text-slate-700 cursor-pointer"
                               >
                                 -7d
-                              </button>
-                              <button
+                              </IconActionButton>
+                              <IconActionButton action="move"
                                 type="button"
                                 onClick={() => handleShiftTask(task, 7)}
                                 title="Flytta +7 dagar"
                                 className="px-1 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-mono text-slate-700 cursor-pointer"
                               >
                                 +7d
-                              </button>
+                              </IconActionButton>
                             </div>
                           )}
                         </div>
@@ -626,22 +627,22 @@ export const ProjectGanttInteractive: React.FC<ProjectGanttInteractiveProps> = (
                           </button>
                           {canEdit && onUpdateWorkOrder && (
                             <div className="flex items-center gap-0.5 shrink-0">
-                              <button
+                              <IconActionButton action="move"
                                 type="button"
                                 onClick={() => handleShiftWo(wo, -3)}
                                 title="Flytta -3 dagar"
                                 className="px-1 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-mono text-slate-700 cursor-pointer"
                               >
                                 -3d
-                              </button>
-                              <button
+                              </IconActionButton>
+                              <IconActionButton action="move"
                                 type="button"
                                 onClick={() => handleShiftWo(wo, 3)}
                                 title="Flytta +3 dagar"
                                 className="px-1 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[10px] font-mono text-slate-700 cursor-pointer"
                               >
                                 +3d
-                              </button>
+                              </IconActionButton>
                             </div>
                           )}
                         </div>

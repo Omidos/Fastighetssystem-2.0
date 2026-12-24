@@ -1,3 +1,4 @@
+import { IconActionButton } from '../components/IconActionButton';
 import React, { useMemo, useState, useCallback, useEffect, useRef } from 'react';
 import { ArrowDown, ArrowUp, GripVertical, RotateCcw } from 'lucide-react';
 import { useUserPrefs } from './userPrefsContext.tsx';
@@ -232,7 +233,7 @@ export function ResetColumnOrderButton({
 }) {
   if (!visible) return null;
   return (
-    <button
+    <IconActionButton action="reset"
       type="button"
       onClick={onReset}
       data-tooltip="Återställ kolumnordning"
@@ -240,6 +241,6 @@ export function ResetColumnOrderButton({
       className="ds-btn-accent ds-icon-btn cursor-pointer"
     >
       <RotateCcw className="w-4 h-4" />
-    </button>
+    </IconActionButton>
   );
 }

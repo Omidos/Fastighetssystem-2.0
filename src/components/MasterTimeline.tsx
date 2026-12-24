@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useState, useMemo } from 'react';
 import { Project, Property, ProjectMeeting, ProjectMilestone } from '../types/index.ts';
 import { formatDate, formatSEK, getStatusBadgeClasses } from '../utils/formatters.ts';
@@ -502,13 +503,13 @@ export const MasterTimeline: React.FC<MasterTimelineProps> = ({
                       </p>
                     </div>
 
-                    <button
+                    <IconActionButton action="open"
                       onClick={() => onSelectProject(item.project.id)}
                       className="p-1.5 rounded-md text-teal-700 hover:bg-teal-50 cursor-pointer"
                       title="Öppna projekt"
                     >
                       <ChevronRight className="w-4 h-4" />
-                    </button>
+                    </IconActionButton>
                   </div>
                 </div>
               );
@@ -668,13 +669,13 @@ export const MasterTimeline: React.FC<MasterTimelineProps> = ({
                   </div>
 
                   {/* Action Link */}
-                  <button
+                  <IconActionButton action="open"
                     onClick={() => onSelectProject(item.project.id)}
                     className="w-full flex items-center justify-center gap-1.5 py-2 bg-teal-50 hover:bg-teal-600 text-teal-800 hover:text-white rounded-lg text-xs font-bold transition-colors cursor-pointer"
                   >
                     <span>Öppna projektets arbetsyta</span>
                     <ArrowRight className="w-3.5 h-3.5" />
-                  </button>
+                  </IconActionButton>
                 </div>
               );
             })}

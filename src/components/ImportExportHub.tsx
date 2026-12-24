@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { PurgeOnly } from './PurgeAccess.tsx';
 import { FastighetshjalpenFolderImportPanel } from './FastighetshjalpenPanels.tsx';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -887,7 +888,7 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
             <Database className="w-3.5 h-3.5 shrink-0" />
             <span>Migrera DB / SQL</span>
           </button>
-          <button
+          <IconActionButton action="archive"
             type="button"
             onClick={() => {
               setBackupNotice(null);
@@ -900,7 +901,7 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
           >
             <Archive className="w-3.5 h-3.5 shrink-0" />
             <span>Backup</span>
-          </button>
+          </IconActionButton>
         </div>
       </div>
 
@@ -924,13 +925,13 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
                 className="hidden"
                 id="omni-local-import-file"
               />
-              <button type="button"
+              <IconActionButton action="import" type="button"
                 onClick={() => fileInputRef.current?.click()}
                 className="ds-btn-primary inline-flex items-center gap-2 text-xs font-semibold cursor-pointer"
               >
                 <Upload className="w-4 h-4" />
                 <span>{isParsing ? 'Läser fil...' : parsedFile ? 'Byt fil' : 'Välj fil'}</span>
-              </button>
+              </IconActionButton>
 
               {parsedFile && (
                 <div className="flex items-center gap-2 text-xs" style={{ color: 'var(--ds-ink)' }}>
@@ -1137,7 +1138,7 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
                 {/* Radbläddrare för förhandsvisning per rad/fält */}
                 {activeSheet.rows.length > 0 && (
                   <div className="flex items-center gap-1.5">
-                    <button
+                    <IconActionButton
                       type="button"
                       disabled={previewRowIdx <= 0}
                       onClick={() => setPreviewRowIdx((i) => Math.max(0, i - 1))}
@@ -1146,14 +1147,14 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
                       className="ds-btn-secondary ds-icon-btn cursor-pointer disabled:opacity-40"
                     >
                       <ChevronLeft className="w-4 h-4" />
-                    </button>
+                    </IconActionButton>
                     <span
                       className="px-2 text-xs font-mono tabular-nums"
                       style={{ color: 'var(--ds-ink)' }}
                     >
                       Rad {previewRowIdx + 1} / {activeSheet.rows.length}
                     </span>
-                    <button
+                    <IconActionButton
                       type="button"
                       disabled={previewRowIdx >= activeSheet.rows.length - 1}
                       onClick={() =>
@@ -1165,7 +1166,7 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
                       className="ds-btn-secondary ds-icon-btn cursor-pointer disabled:opacity-40"
                     >
                       <ChevronRight className="w-4 h-4" />
-                    </button>
+                    </IconActionButton>
                   </div>
                 )}
               </div>
@@ -1730,7 +1731,7 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
                   Säkerhetskopior ({DAILY_BACKUP_RETENTION_DAYS} dagar)
                 </h3>
               </div>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => setBackupModalOpen(false)}
                 data-tooltip="Stäng"
@@ -1739,7 +1740,7 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
                 className="ds-btn-secondary ds-icon-btn cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
 
             <div className="p-4 space-y-3 overflow-y-auto">
@@ -1751,7 +1752,7 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
                 <span className="text-xs font-mono tabular-nums" style={{ color: 'var(--ds-muted)' }}>
                   {backups.length} sparad(e) kopia(or)
                 </span>
-                <button
+                <IconActionButton action="archive"
                   type="button"
                   disabled={backupBusy}
                   onClick={handleCreateManualBackup}
@@ -1759,7 +1760,7 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
                 >
                   <Archive className="w-3.5 h-3.5" />
                   <span>{backupBusy ? 'Skapar...' : 'Skapa manuell backup'}</span>
-                </button>
+                </IconActionButton>
               </div>
 
               {backupNotice && (
@@ -1815,7 +1816,7 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
                           </p>
                         </div>
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <button
+                          <IconActionButton action="export"
                             type="button"
                             onClick={() => {
                               const file = downloadLocalBackup(entry);
@@ -1826,8 +1827,8 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
                             className="ds-btn-secondary ds-icon-btn cursor-pointer"
                           >
                             <Download className="w-3.5 h-3.5" />
-                          </button>
-                          <PurgeOnly><button
+                          </IconActionButton>
+                          <PurgeOnly><IconActionButton action="delete"
                             type="button"
                             onClick={async () => {
                               await deleteLocalBackup(entry.id);
@@ -1839,7 +1840,7 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
                             className="ds-btn-danger ds-icon-btn cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
-                          </button></PurgeOnly>
+                          </IconActionButton></PurgeOnly>
                         </div>
                       </div>
                     );
@@ -1887,14 +1888,14 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
                         Migrera till PostgreSQL, MySQL, MS SQL Server eller SQLite
                       </h2>
                     </div>
-                    <button
+                    <IconActionButton action="close"
                       type="button"
                       onClick={() => setMigrationModalOpen(false)}
                       className="ds-icon-btn ds-btn-secondary cursor-pointer"
                       aria-label="Stäng"
                     >
                       <X className="w-4 h-4" />
-                    </button>
+                    </IconActionButton>
                   </div>
 
                   <div className="p-4 sm:p-5 space-y-4 overflow-y-auto flex-1 text-xs">
@@ -2042,7 +2043,7 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
                     <div className="flex flex-wrap items-center gap-2">
                       {migrationTab === 'sql' && (
                         <>
-                      <button
+                      <IconActionButton action="export"
                         type="button"
                         disabled={migrationBusy}
                         onClick={() => {
@@ -2054,7 +2055,7 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
                       >
                         <Download className="w-3.5 h-3.5" />
                         <span>Endast schema (DDL)</span>
-                      </button>
+                      </IconActionButton>
 
                       <button
                         type="button"
@@ -2077,7 +2078,7 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
                         <span>{migrationBusy ? 'Genererar...' : 'Komplett SQL (Schema + Data)'}</span>
                       </button>
 
-                      <button
+                      <IconActionButton action="export"
                         type="button"
                         disabled={migrationBusy}
                         onClick={async () => {
@@ -2104,9 +2105,9 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
                       >
                         <Download className="w-3.5 h-3.5" />
                         <span>Relationell JSON</span>
-                      </button>
+                      </IconActionButton>
 
-                      <button
+                      <IconActionButton action="export"
                         type="button"
                         disabled={migrationBusy}
                         onClick={async () => {
@@ -2126,18 +2127,18 @@ export const ImportExportHub: React.FC<ImportExportHubProps> = ({
                       >
                         <Download className="w-3.5 h-3.5" />
                         <span>CSV per samling</span>
-                      </button>
+                      </IconActionButton>
                         </>
                       )}
                     </div>
 
-                    <button
+                    <IconActionButton action="close"
                       type="button"
                       onClick={() => setMigrationModalOpen(false)}
                       className="ds-btn-secondary cursor-pointer"
                     >
                       Stäng
-                    </button>
+                    </IconActionButton>
                   </div>
                 </div>
               </div>

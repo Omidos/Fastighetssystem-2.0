@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { lazy, Suspense, useMemo, useState } from 'react';
 import {
   downloadOriginalDocument, originalDocumentUrl, readOriginalDocument, ORIGINAL_DOCUMENT_MISSING,
@@ -214,11 +215,11 @@ export const DrawingsView: React.FC<DrawingsViewProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {onCreateDrawing && assignable.length>0 && <button type="button" className="ds-btn-primary px-3 py-1.5 text-xs"
+          {onCreateDrawing && assignable.length>0 && <IconActionButton action="add" type="button" className="ds-btn-primary px-3 py-1.5 text-xs"
             onClick={()=>{
               setDrawingProperty(fixedPropertyId || (propertyFilter==='all'?(assignable.length===1?assignable[0].id:''):propertyFilter));
               setDrawingTitle('');setDrawingMode('file');setDrawingFile(undefined);setDrawingLink('');setDrawingError('');setAdding(true);
-            }} disabled={adding}>Lägg till ritning</button>}
+            }} disabled={adding}>Lägg till ritning</IconActionButton>}
           {!fixedPropertyId && <select
             value={propertyFilter}
             onChange={(e) => setPropertyFilter(e.target.value)}
@@ -397,11 +398,11 @@ export const DrawingsView: React.FC<DrawingsViewProps> = ({
                       <td className="py-2 px-3 align-middle text-right whitespace-nowrap">
                         {hasOriginal ? (
                           <div className="ds-btn-group inline-flex items-center justify-end">
-                            {onCreateDrawing && !doc.archived && !cad && (isPdf || format === 'unknown') && <button type="button" onClick={()=>void editLayers(doc)}
+                            {onCreateDrawing && !doc.archived && !cad && (isPdf || format === 'unknown') && <IconActionButton type="button" onClick={()=>void editLayers(doc)}
                               disabled={loadingLayer} className="ds-btn-secondary inline-flex items-center gap-1 px-2 text-xs"
                               aria-label={`Ritningslager: ${doc.title}`}>
                               <Layers className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Lager</span>
-                            </button>}
+                            </IconActionButton>}
                             {external ? (
                               <a href={originalUrl} target="_blank" rel="noopener noreferrer"
                                 className="ds-btn-secondary inline-flex items-center gap-1 px-2.5 text-xs">
@@ -409,16 +410,16 @@ export const DrawingsView: React.FC<DrawingsViewProps> = ({
                               </a>
                             ) : (
                               <>
-                                {!cad && <button type="button" onClick={() => void openPreview(doc)}
+                                {!cad && <IconActionButton action="preview" type="button" onClick={() => void openPreview(doc)}
                                   className="ds-btn-secondary inline-flex items-center gap-1 px-2.5 text-xs cursor-pointer"
                                   aria-label={`Visa original: ${doc.title}`}>
                                   <Eye className="w-3.5 h-3.5" /> <span className="hidden sm:inline">Visa</span>
-                                </button>}
-                                <button type="button" onClick={() => void openPreview(doc, true)}
+                                </IconActionButton>}
+                                <IconActionButton action="export" type="button" onClick={() => void openPreview(doc, true)}
                                   className="ds-icon-btn ds-btn-secondary cursor-pointer"
                                   aria-label={`Ladda ner original: ${doc.title}`} title={cad ? 'Ladda ner originalet och öppna det i ett CAD-program' : 'Ladda ner original'}>
                                   <Download className="w-3.5 h-3.5" />
-                                </button>
+                                </IconActionButton>
                               </>
                             )}
                           </div>

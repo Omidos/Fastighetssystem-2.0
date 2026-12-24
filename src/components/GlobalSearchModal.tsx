@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -387,7 +388,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             className="flex-1 text-sm focus:outline-none border-0"
             style={{ backgroundColor: 'transparent', color: 'var(--ds-ink-strong)' }}
           />
-          <button
+          <IconActionButton action="close"
             type="button"
             onClick={onClose}
             className="ds-icon-btn ds-btn-secondary shrink-0 cursor-pointer"
@@ -395,7 +396,7 @@ export const GlobalSearchModal: React.FC<GlobalSearchModalProps> = ({
             data-tooltip="Stäng"
           >
             <X className="w-4 h-4" />
-          </button>
+          </IconActionButton>
         </div>
 
         <div className="max-h-96 overflow-y-auto">

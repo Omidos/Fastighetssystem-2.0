@@ -1,3 +1,4 @@
+import { IconActionButton } from '../IconActionButton';
 import { PurgeOnly } from '../PurgeAccess.tsx';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
@@ -423,14 +424,14 @@ export const LbpView: React.FC<LbpViewProps> = ({ properties, occupancies, canEd
             getSheets={buildSheets}
           />
           {canEdit && manualInventory && activeTab === 'inventory' && (
-            <button
+            <IconActionButton action="add"
               type="button"
               onClick={openNew}
               className="ds-btn-primary inline-flex items-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Ny arbetsrad</span>
-            </button>
+            </IconActionButton>
           )}
         </div>
       </div>
@@ -573,7 +574,7 @@ export const LbpView: React.FC<LbpViewProps> = ({ properties, occupancies, canEd
                 <h2 className="text-sm font-bold" style={{ color: 'var(--ds-ink-strong)' }}>
                   Simulera lokalförsörjningsstrategi
                 </h2>
-                <button
+                <IconActionButton action="reset"
                   type="button"
                   onClick={() => {
                     setShareTargetPct(liveBaseline.sharedPct);
@@ -585,7 +586,7 @@ export const LbpView: React.FC<LbpViewProps> = ({ properties, occupancies, canEd
                   className="ds-icon-btn ds-btn-secondary cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
-                </button>
+                </IconActionButton>
               </div>
 
               {/* Slider 1: Samnyttjande */}
@@ -870,7 +871,7 @@ export const LbpView: React.FC<LbpViewProps> = ({ properties, occupancies, canEd
                         {fmtDec(rowEnd?.total || 0)} mnkr
                       </div>
                     </div>
-                    <button
+                    <IconActionButton action="reset"
                       type="button"
                       onClick={() => setExtraIndexRate(0)}
                       aria-label="Återställ basprognos"
@@ -879,7 +880,7 @@ export const LbpView: React.FC<LbpViewProps> = ({ properties, occupancies, canEd
                       className="ds-icon-btn ds-btn-secondary cursor-pointer"
                     >
                       <RotateCcw className="w-4 h-4" />
-                    </button>
+                    </IconActionButton>
                   </div>
                 </div>
 
@@ -1182,7 +1183,7 @@ export const LbpView: React.FC<LbpViewProps> = ({ properties, occupancies, canEd
                 <option value="dept">Sortera: Avdelning</option>
               </select>
               {hasActiveInventoryFilters && (
-                <button
+                <IconActionButton action="clear"
                   type="button"
                   onClick={() => {
                     setSearch('');
@@ -1194,7 +1195,7 @@ export const LbpView: React.FC<LbpViewProps> = ({ properties, occupancies, canEd
                   className="ds-icon-btn ds-btn-secondary cursor-pointer"
                 >
                   <RotateCcw className="w-4 h-4" />
-                </button>
+                </IconActionButton>
               )}
             </div>
             <ViewModeToggle mode={viewMode} onChange={setViewMode} />
@@ -1422,7 +1423,7 @@ export const LbpView: React.FC<LbpViewProps> = ({ properties, occupancies, canEd
               <h3 className="text-sm font-bold" style={{ color: 'var(--ds-ink-strong)' }}>
                 {editing ? 'Redigera lokalpost' : 'Ny lokalpost'}
               </h3>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Stäng"
@@ -1431,7 +1432,7 @@ export const LbpView: React.FC<LbpViewProps> = ({ properties, occupancies, canEd
                 className="ds-icon-btn ds-btn-secondary cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
 
             <div className="p-5 overflow-y-auto space-y-3">
@@ -1582,7 +1583,7 @@ export const LbpView: React.FC<LbpViewProps> = ({ properties, occupancies, canEd
               style={{ borderColor: 'var(--ds-border-soft)' }}
             >
               {editing ? (
-                <PurgeOnly><button
+                <PurgeOnly><IconActionButton action="delete"
                   type="button"
                   onClick={() => void handleDelete(editing.id)}
                   aria-label="Ta bort"
@@ -1591,7 +1592,7 @@ export const LbpView: React.FC<LbpViewProps> = ({ properties, occupancies, canEd
                   className="ds-icon-btn ds-btn-secondary text-rose-600 hover:bg-rose-50 hover:border-rose-200 cursor-pointer"
                 >
                   <Trash2 className="w-4 h-4" />
-                </button></PurgeOnly>
+                </IconActionButton></PurgeOnly>
               ) : (
                 <span />
               )}

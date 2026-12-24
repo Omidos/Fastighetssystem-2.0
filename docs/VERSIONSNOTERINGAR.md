@@ -1,5 +1,9 @@
 # Versionsnoteringar
 
+## v2026.12.24-2149
+
+Enhetliga ikonåtgärder, synliga alternativ från Mer-menyn och bibehållna behörigheter samt bekräftelser.
+
 ## v2026.12.22
 
 Underhållsplan ligger under Passageinventering och har mobilanpassade komponentkort och dialoger. Separata demobyggen, rensning av äldre byggfiler och synkroniserade versionsnummer.

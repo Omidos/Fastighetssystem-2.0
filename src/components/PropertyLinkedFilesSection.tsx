@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useCallback, useEffect, useState } from 'react';
 import { ExternalLink, Eye, FileText, FolderSync, Link2, Loader2 } from 'lucide-react';
 import { api } from '../services/api.ts';
@@ -115,7 +116,7 @@ export const PropertyLinkedFilesSection: React.FC<PropertyLinkedFilesSectionProp
             <div className="flex items-center gap-1.5 shrink-0">
               {item.url && (
                 <>
-                  <button
+                  <IconActionButton action="preview"
                     type="button"
                     onClick={() =>
                       setPreviewItem({
@@ -131,7 +132,7 @@ export const PropertyLinkedFilesSection: React.FC<PropertyLinkedFilesSectionProp
                   >
                     <Eye className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>Visa</span>
-                  </button>
+                  </IconActionButton>
                   <a
                     href={item.url}
                     target="_blank"
@@ -145,7 +146,7 @@ export const PropertyLinkedFilesSection: React.FC<PropertyLinkedFilesSectionProp
                 </>
               )}
               {canEdit && (
-                <button
+                <IconActionButton action="move"
                   type="button"
                   onClick={() =>
                     setReassignTarget({
@@ -162,7 +163,7 @@ export const PropertyLinkedFilesSection: React.FC<PropertyLinkedFilesSectionProp
                 >
                   <FolderSync className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Ändra koppling / Flytta</span>
-                </button>
+                </IconActionButton>
               )}
             </div>
           </div>

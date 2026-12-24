@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AppUser, WorkOrder } from '../types/index.ts';
@@ -308,7 +309,7 @@ export const PersonPicker: React.FC<PersonPickerProps> = ({
                       style={{ color: 'var(--ds-ink)' }}
                     />
                     {query && (
-                      <button
+                      <IconActionButton action="clear"
                         type="button"
                         onClick={() => setQuery('')}
                         aria-label="Rensa sökning"
@@ -316,10 +317,10 @@ export const PersonPicker: React.FC<PersonPickerProps> = ({
                         style={{ color: 'var(--ds-muted)' }}
                       >
                         <X className="w-3.5 h-3.5" />
-                      </button>
+                      </IconActionButton>
                     )}
                   </div>
-                  <button
+                  <IconActionButton action="close"
                     type="button"
                     onClick={() => setOpen(false)}
                     aria-label="Stäng"
@@ -330,7 +331,7 @@ export const PersonPicker: React.FC<PersonPickerProps> = ({
                     }}
                   >
                     <X className="w-4 h-4" />
-                  </button>
+                  </IconActionButton>
                 </div>
 
                 <div className="flex-1 min-h-0 overflow-y-auto divide-y divide-slate-100">
@@ -369,7 +370,7 @@ export const PersonPicker: React.FC<PersonPickerProps> = ({
                   style={{ color: 'var(--ds-ink)' }}
                 />
                 {query && (
-                  <button
+                  <IconActionButton action="clear"
                     type="button"
                     onClick={() => setQuery('')}
                     aria-label="Rensa sökning"
@@ -377,7 +378,7 @@ export const PersonPicker: React.FC<PersonPickerProps> = ({
                     style={{ color: 'var(--ds-muted)' }}
                   >
                     <X className="w-3 h-3" />
-                  </button>
+                  </IconActionButton>
                 )}
               </div>
 

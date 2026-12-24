@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
@@ -373,7 +374,7 @@ export const OneDriveSyncControl: React.FC<OneDriveSyncControlProps> = ({
     <>
       {/* Compact topbar status indicator (hidden when merged into Navbar's unified DB & Sync button) */}
       {!hideTrigger && (
-        <button
+        <IconActionButton
           type="button"
           onClick={() => {
             formDirtyRef.current = false;
@@ -421,7 +422,7 @@ export const OneDriveSyncControl: React.FC<OneDriveSyncControlProps> = ({
               style={{ backgroundColor: 'var(--ds-accent)' }}
             />
           )}
-        </button>
+        </IconActionButton>
       )}
 
       {/* Live SSE toast notification */}
@@ -442,14 +443,14 @@ export const OneDriveSyncControl: React.FC<OneDriveSyncControlProps> = ({
             <FolderSync className="w-4 h-4 shrink-0" style={{ color: 'var(--ds-ok)' }} />
           )}
           <span className="font-semibold leading-snug">{toast.message}</span>
-          <button
+          <IconActionButton action="close"
             type="button"
             onClick={() => setToast(null)}
             aria-label="Stäng synknotis"
             className="p-1 rounded hover:bg-[var(--ds-surface-hover)] cursor-pointer shrink-0"
           >
             <X className="w-3.5 h-3.5" />
-          </button>
+          </IconActionButton>
         </div>
       )}
 
@@ -507,14 +508,14 @@ export const OneDriveSyncControl: React.FC<OneDriveSyncControlProps> = ({
                   </p>
                 </div>
               </div>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => setModalOpen(false)}
                 aria-label="Stäng dialog"
                 className="ds-topbar-btn w-8 h-8 flex items-center justify-center shrink-0 cursor-pointer"
               >
                 <X className="w-4 h-4" />
-              </button>
+              </IconActionButton>
             </div>
 
             {/* Scrollable Body */}
@@ -701,7 +702,7 @@ export const OneDriveSyncControl: React.FC<OneDriveSyncControlProps> = ({
                     <span>{busyAction === 'config' ? 'Sparar…' : 'Spara inställningar'}</span>
                   </button>
 
-                  <button
+                  <IconActionButton action="refresh"
                     type="button"
                     disabled={busyAction !== null || !isActive}
                     onClick={() => void handleSyncNow()}
@@ -709,7 +710,7 @@ export const OneDriveSyncControl: React.FC<OneDriveSyncControlProps> = ({
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${busyAction === 'sync' ? 'animate-spin' : ''}`} />
                     <span>Synka nu</span>
-                  </button>
+                  </IconActionButton>
 
                   <button type="button" className="ds-btn-secondary text-xs" disabled={busyAction !== null || !isActive} onClick={() => void handleRepublish()}>Skicka arkiveringar igen</button>
                   <button
@@ -732,7 +733,7 @@ export const OneDriveSyncControl: React.FC<OneDriveSyncControlProps> = ({
                     <span>Simulera kollega</span>
                   </button>
 
-                  <button
+                  <IconActionButton action="export"
                     type="button"
                     disabled={busyAction !== null}
                     onClick={() => void handleExportDb()}
@@ -740,7 +741,7 @@ export const OneDriveSyncControl: React.FC<OneDriveSyncControlProps> = ({
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>Exportera fastighet.db</span>
-                  </button>
+                  </IconActionButton>
                 </div>
               </div>
 

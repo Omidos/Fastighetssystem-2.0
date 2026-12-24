@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowDown,
@@ -634,14 +635,14 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
             }}
           />
           {viewMode !== 'table' && (
-            <button
+            <IconActionButton action="open"
               type="button"
               onClick={() => fileInputRef.current?.click()}
               className="ds-btn-secondary text-xs px-3 cursor-pointer"
             >
               <Upload aria-hidden="true" className="w-3.5 h-3.5" />
               <span>Öppna JSON-fil</span>
-            </button>
+            </IconActionButton>
           )}
 
           {/* View mode switch */}
@@ -673,7 +674,7 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
             </button>
           </div>
 
-          {viewMode !== 'table' && <button
+          {viewMode !== 'table' && <IconActionButton
             type="button"
             onClick={() => setShowEditor((v) => !v)}
             title={showEditor ? 'Dölj JSON-redigerare' : 'Visa JSON-redigerare'}
@@ -684,7 +685,7 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
             ) : (
               <PanelLeftOpen className="w-4 h-4" />
             )}
-          </button>}
+          </IconActionButton>}
         </div>
       </div>
 
@@ -749,14 +750,14 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
           }}
         >
           <span>{statusNote}</span>
-          <button
+          <IconActionButton action="close"
             type="button"
             onClick={() => setStatusNote(null)}
             className="cursor-pointer opacity-70 hover:opacity-100"
             aria-label="Stäng meddelande"
           >
             <X className="w-3.5 h-3.5" />
-          </button>
+          </IconActionButton>
         </div>
       )}
 
@@ -853,7 +854,7 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                 )}
               </div>
               <div className="flex items-center gap-1 shrink-0">
-                <button
+                <IconActionButton action="copy"
                   type="button"
                   title="Kopiera JSON"
                   disabled={!rawText.trim()}
@@ -866,8 +867,8 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                   ) : (
                     <Copy className="w-3.5 h-3.5" />
                   )}
-                </button>
-                <button
+                </IconActionButton>
+                <IconActionButton action="export"
                   type="button"
                   title="Spara som ny JSON"
                   disabled={readOnly || !parsed?.ok}
@@ -876,8 +877,8 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                   style={{ color: 'var(--ds-muted)' }}
                 >
                   <Download className="w-3.5 h-3.5" />
-                </button>
-                <button
+                </IconActionButton>
+                <IconActionButton action="clear"
                   type="button"
                   title="Rensa"
                   disabled={!rawText.trim()}
@@ -895,7 +896,7 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                   style={{ color: 'var(--ds-muted)' }}
                 >
                   <Trash2 className="w-3.5 h-3.5" />
-                </button>
+                </IconActionButton>
               </div>
             </div>
           </div>
@@ -937,7 +938,7 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                   style={{ minHeight: '28px' }}
                 />
                 {searchQuery && (
-                  <button
+                  <IconActionButton action="clear"
                     type="button"
                     onClick={() => setSearchQuery('')}
                     aria-label="Rensa sökning"
@@ -945,7 +946,7 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                     style={{ color: 'var(--ds-muted)' }}
                   >
                     <X className="w-3.5 h-3.5" />
-                  </button>
+                  </IconActionButton>
                 )}
               </div>
               {searchQuery.trim() && viewMode === 'graph' && (
@@ -953,7 +954,7 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                   <span style={{ color: 'var(--ds-muted)' }}>
                     {matchedIds.length > 0 ? `${activeMatchIdx + 1}/${matchedIds.length}` : '0'}
                   </span>
-                  <button
+                  <IconActionButton
                     type="button"
                     disabled={matchedIds.length === 0}
                     onClick={() => handleJumpMatch(-1)}
@@ -962,8 +963,8 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                     aria-label="Föregående träff"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" />
-                  </button>
-                  <button
+                  </IconActionButton>
+                  <IconActionButton
                     type="button"
                     disabled={matchedIds.length === 0}
                     onClick={() => handleJumpMatch(1)}
@@ -972,7 +973,7 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                     aria-label="Nästa träff"
                   >
                     <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
+                  </IconActionButton>
                 </div>
               )}
             </div>
@@ -980,7 +981,7 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
             {/* Graph Action Buttons */}
             {viewMode === 'graph' && (
               <div className="flex items-center gap-1 flex-wrap">
-                <button
+                <IconActionButton
                   type="button"
                   title={
                     direction === 'RIGHT'
@@ -1002,9 +1003,9 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                       <span className="hidden sm:inline">Vertikal</span>
                     </>
                   )}
-                </button>
+                </IconActionButton>
 
-                <button
+                <IconActionButton
                   type="button"
                   title="Fäll ut alla grenar"
                   disabled={!layout}
@@ -1013,8 +1014,8 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                   style={{ minHeight: '28px' }}
                 >
                   <Maximize2 className="w-3.5 h-3.5" />
-                </button>
-                <button
+                </IconActionButton>
+                <IconActionButton
                   type="button"
                   title="Fäll ihop djupa grenar"
                   disabled={!layout}
@@ -1023,8 +1024,8 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                   style={{ minHeight: '28px' }}
                 >
                   <Minimize2 className="w-3.5 h-3.5" />
-                </button>
-                <button
+                </IconActionButton>
+                <IconActionButton action="preview"
                   type="button"
                   title="Visa/dölj rutnät"
                   onClick={() => setShowGrid((g) => !g)}
@@ -1035,9 +1036,9 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                   }}
                 >
                   <Grid className="w-3.5 h-3.5" />
-                </button>
+                </IconActionButton>
 
-                <button
+                <IconActionButton action="export"
                   type="button"
                   title="Exportera som SVG"
                   disabled={!layout}
@@ -1047,8 +1048,8 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                 >
                   <FileCode2 className="w-3.5 h-3.5" />
                   <span>SVG</span>
-                </button>
-                <button
+                </IconActionButton>
+                <IconActionButton action="export"
                   type="button"
                   title="Exportera som PNG"
                   disabled={!layout}
@@ -1058,7 +1059,7 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                 >
                   <ImageIcon className="w-3.5 h-3.5" />
                   <span>PNG</span>
-                </button>
+                </IconActionButton>
               </div>
             )}
           </div>
@@ -1090,14 +1091,14 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                   <Database className="w-3.5 h-3.5" />
                   <span>Ladda aktiv databas</span>
                 </button>
-                <button
+                <IconActionButton action="open"
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
                   className="ds-btn-secondary text-xs cursor-pointer"
                 >
                   <Upload className="w-3.5 h-3.5" />
                   <span>Öppna .json-fil</span>
-                </button>
+                </IconActionButton>
               </div>
             </div>
           ) : parsed && !parsed.ok ? (
@@ -1242,7 +1243,7 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                             {node.title}
                           </span>
                           {node.childCount > 0 && (
-                            <button
+                            <IconActionButton action="add"
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -1264,7 +1265,7 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                               ) : (
                                 <Minus className="w-2.5 h-2.5" />
                               )}
-                            </button>
+                            </IconActionButton>
                           )}
                         </div>
 
@@ -1308,7 +1309,7 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                   backdropFilter: 'var(--ds-blur)',
                 }}
               >
-                <button
+                <IconActionButton
                   type="button"
                   onClick={() => setZoom((z) => Math.max(0.15, +(z - 0.15).toFixed(2)))}
                   title="Zooma ut"
@@ -1316,7 +1317,7 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                   style={{ color: 'var(--ds-ink)' }}
                 >
                   <ZoomOut className="w-3.5 h-3.5" />
-                </button>
+                </IconActionButton>
                 <button
                   type="button"
                   onClick={() => setZoom(1)}
@@ -1326,7 +1327,7 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                 >
                   {Math.round(zoom * 100)}%
                 </button>
-                <button
+                <IconActionButton
                   type="button"
                   onClick={() => setZoom((z) => Math.min(2.5, +(z + 0.15).toFixed(2)))}
                   title="Zooma in"
@@ -1334,7 +1335,7 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                   style={{ color: 'var(--ds-ink)' }}
                 >
                   <ZoomIn className="w-3.5 h-3.5" />
-                </button>
+                </IconActionButton>
                 <span className="w-px h-4 mx-0.5" style={{ backgroundColor: 'var(--ds-border)' }} />
                 <button
                   type="button"
@@ -1361,7 +1362,7 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
               }}
             >
               <span className="text-xs font-bold truncate">{inspectorItem.title}</span>
-              <button
+              <IconActionButton action="close"
                 type="button"
                 onClick={() => {
                   setSelectedNodeId(null);
@@ -1371,7 +1372,7 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                 className="p-1 rounded cursor-pointer opacity-70 hover:opacity-100"
               >
                 <X className="w-3.5 h-3.5" />
-              </button>
+              </IconActionButton>
             </div>
 
             <div className="p-3 space-y-3 overflow-auto flex-1">
@@ -1381,7 +1382,7 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                   <span className="text-xs font-semibold" style={{ color: 'var(--ds-muted)' }}>
                     JSONPath
                   </span>
-                  <button
+                  <IconActionButton action="copy"
                     type="button"
                     onClick={() => void handleCopy(inspectorItem.path, 'path')}
                     className="inline-flex items-center gap-1 text-xs cursor-pointer"
@@ -1398,7 +1399,7 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                         <span>Kopiera</span>
                       </>
                     )}
-                  </button>
+                  </IconActionButton>
                 </div>
                 <div
                   className="px-2.5 py-1.5 rounded border font-mono text-xs break-all"
@@ -1437,7 +1438,7 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                   <span className="text-xs font-semibold" style={{ color: 'var(--ds-muted)' }}>
                     Innehåll
                   </span>
-                  <button
+                  <IconActionButton action="copy"
                     type="button"
                     onClick={() =>
                       void handleCopy(JSON.stringify(inspectorItem.value, null, 2), 'nodeJson')
@@ -1456,7 +1457,7 @@ export const JsonGraphView: React.FC<{ canEditActive?: boolean }> = ({ canEditAc
                         <span>Kopiera JSON</span>
                       </>
                     )}
-                  </button>
+                  </IconActionButton>
                 </div>
                 <pre
                   className="p-2.5 rounded border font-mono text-xs overflow-auto max-h-[42vh] whitespace-pre-wrap break-words"

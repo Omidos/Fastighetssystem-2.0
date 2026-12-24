@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { isUserMatch, isMyProject } from '../utils/projectScope.ts';
 import { isDemoRuntime } from '../utils/standaloneMode.ts';
 import type { LinkedReminderRef } from '../utils/reminderTodoSync.ts';
@@ -556,7 +557,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           </h1>
         </div>
         {!draft && (
-          <button
+          <IconActionButton action="edit"
             type="button"
             title="Anpassa översikten" aria-label="Anpassa översikten"
             className="group relative ml-auto inline-flex size-10 shrink-0 items-center justify-center rounded-full border-0 hover:bg-[var(--ds-surface-2)] focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -570,7 +571,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             >
               Anpassa översikten
             </span>
-          </button>
+          </IconActionButton>
         )}
         {draft && (
           <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
@@ -582,7 +583,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
               <option value="" disabled>Visa dold ruta</option>
               {draft.hidden.filter(permitted).map((card) => <option key={card} value={card}>{OVERVIEW_LABELS[card]}</option>)}
             </select>}
-            <button type="button" className="ds-btn-secondary px-3 py-1.5 text-xs" disabled={savingLayout} onClick={() => { finishDrag(); setDraft(normalizeOverview()); }}>Återställ</button>
+            <IconActionButton action="restore" type="button" className="ds-btn-secondary px-3 py-1.5 text-xs" disabled={savingLayout} onClick={() => { finishDrag(); setDraft(normalizeOverview()); }}>Återställ</IconActionButton>
             <button type="button" className="ds-btn-secondary px-3 py-1.5 text-xs" disabled={savingLayout} onClick={() => { finishDrag(); setDraft(null); }}>Avbryt</button>
             <button type="button" className="ds-btn-primary px-3 py-1.5 text-xs" disabled={savingLayout} onClick={() => void saveLayout()}>{savingLayout ? 'Sparar…' : 'Spara'}</button>
           </div>
@@ -656,11 +657,11 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
                         </button>
                       ))}
                     </fieldset>
-                    <button type="button" className="ds-btn-secondary ds-no-touch-min px-2 py-1" disabled={savingLayout}
+                    <IconActionButton action="hide" type="button" className="ds-btn-secondary ds-no-touch-min px-2 py-1" disabled={savingLayout}
                       aria-label={`Dölj ${OVERVIEW_LABELS[card]}`} title={`Dölj ${OVERVIEW_LABELS[card]}`}
                       onClick={() => setDraft((old) => old && ({ ...old, hidden: [...old.hidden, card] }))}>
                       <EyeOff size={15} aria-hidden="true" />
-                    </button>
+                    </IconActionButton>
                   </div>}
                   {marker && <span aria-hidden="true"
                     className={`pointer-events-none absolute inset-x-0 z-10 h-0.5 rounded ${marker.after ? '-bottom-2' : '-top-2'}`}

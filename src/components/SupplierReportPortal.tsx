@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useState } from 'react';
 import { api } from '../services/api.ts';
 import { ArrowLeft, Building2, CheckCircle2, Clock, Loader2, MapPin, Phone, Wrench } from 'lucide-react';
@@ -208,7 +209,7 @@ export const SupplierReportPortal: React.FC<SupplierReportPortalProps> = ({
                     Återrapportera status
                   </label>
                   <div className="grid grid-cols-2 gap-2">
-                    <button
+                    <IconActionButton action="reminder"
                       type="button"
                       onClick={() => setAction('Påbörjat')}
                       className="px-3 py-2.5 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
@@ -231,7 +232,7 @@ export const SupplierReportPortal: React.FC<SupplierReportPortalProps> = ({
                         style={{ color: action === 'Påbörjat' ? 'var(--ds-warn)' : 'var(--ds-muted)' }}
                       />
                       <span>Påbörjat arbete</span>
-                    </button>
+                    </IconActionButton>
                     <button
                       type="button"
                       onClick={() => setAction('Klart')}

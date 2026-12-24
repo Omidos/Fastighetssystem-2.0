@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useMemo, useState } from 'react';
 import { History, MessageSquare, Plus, Send, X } from 'lucide-react';
 import { WorkOrderLogEntry } from '../types/index.ts';
@@ -143,7 +144,7 @@ export const EntityActivityPanel: React.FC<EntityActivityPanelProps> = ({
           )}
 
           {canEdit && onAddEntry && (
-            <button
+            <IconActionButton action={composerOpen ? 'close' : 'add'}
               type="button"
               onClick={() => setComposerOpen((v) => !v)}
               className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium cursor-pointer transition-colors"
@@ -165,7 +166,7 @@ export const EntityActivityPanel: React.FC<EntityActivityPanelProps> = ({
                   <span>Nytt</span>
                 </>
               )}
-            </button>
+            </IconActionButton>
           )}
         </div>
       </div>
@@ -184,7 +185,7 @@ export const EntityActivityPanel: React.FC<EntityActivityPanelProps> = ({
             <span className="text-[11px] font-bold" style={{ color: 'var(--ds-ink)' }}>
               Nytt meddelande
             </span>
-            <button
+            <IconActionButton action="close"
               type="button"
               onClick={() => {
                 setComposerOpen(false);
@@ -195,7 +196,7 @@ export const EntityActivityPanel: React.FC<EntityActivityPanelProps> = ({
               style={{ color: 'var(--ds-muted)' }}
             >
               <X className="w-3.5 h-3.5" />
-            </button>
+            </IconActionButton>
           </div>
           <textarea
             rows={2}
@@ -231,14 +232,14 @@ export const EntityActivityPanel: React.FC<EntityActivityPanelProps> = ({
               {emptyText}
             </p>
             {!showDetailedLog && detailLogCount > 0 && (
-              <button
+              <IconActionButton action="preview"
                 type="button"
                 onClick={() => setShowDetailedLog(true)}
                 className="text-[11px] font-semibold cursor-pointer hover:underline"
                 style={{ color: 'var(--ds-accent)' }}
               >
                 Visa detaljerad logg ({detailLogCount})
-              </button>
+              </IconActionButton>
             )}
           </div>
         ) : (

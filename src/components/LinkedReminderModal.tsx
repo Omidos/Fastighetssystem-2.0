@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React,{useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Bell} from 'lucide-react';
@@ -39,7 +40,7 @@ export function LinkedReminderModal({source,current,initialValue,onCancel,onSave
       <p className="text-xs opacity-75">Sparas i Mina uppgifter på Översikten, med länk tillbaka hit.</p>
       {error&&<p role="alert" className="text-xs" style={{color:'var(--ds-danger)'}}>{error}</p>}
       <div className="flex flex-wrap gap-2 justify-end">
-        {current&&<button type="button" className="ds-btn-secondary text-xs px-2.5 py-1.5 mr-auto" disabled={busy} onClick={()=>void submit(null)}>Ta bort påminnelse</button>}
+        {current&&<IconActionButton action="delete" type="button" className="ds-btn-secondary text-xs px-2.5 py-1.5 mr-auto" disabled={busy} onClick={()=>void submit(null)}>Ta bort påminnelse</IconActionButton>}
         <button type="button" className="ds-btn-secondary text-xs px-2.5 py-1.5" disabled={busy} onClick={onCancel}>Avbryt</button>
         <button type="submit" className="ds-btn-primary text-xs px-2.5 py-1.5" disabled={busy||!timestamp}>Spara påminnelse</button>
       </div>

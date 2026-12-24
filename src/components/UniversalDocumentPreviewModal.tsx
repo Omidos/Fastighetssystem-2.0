@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -328,7 +329,7 @@ export const UniversalDocumentPreviewModal: React.FC<UniversalDocumentPreviewMod
           <div className="flex items-center gap-1.5 shrink-0">
             {(format === 'pdf' || format === 'image') && !loading && !error && (
               <>
-                <button
+                <IconActionButton
                   type="button"
                   onClick={() => setZoom((z) => Math.max(0.6, +(z - 0.2).toFixed(1)))}
                   data-tooltip="Zooma ut"
@@ -336,8 +337,8 @@ export const UniversalDocumentPreviewModal: React.FC<UniversalDocumentPreviewMod
                   className="ds-icon-btn ds-btn-secondary cursor-pointer"
                 >
                   <ZoomOut className="w-3.5 h-3.5" />
-                </button>
-                <button
+                </IconActionButton>
+                <IconActionButton
                   type="button"
                   onClick={() => setZoom((z) => Math.min(2.2, +(z + 0.2).toFixed(1)))}
                   data-tooltip="Zooma in"
@@ -345,27 +346,27 @@ export const UniversalDocumentPreviewModal: React.FC<UniversalDocumentPreviewMod
                   className="ds-icon-btn ds-btn-secondary cursor-pointer"
                 >
                   <ZoomIn className="w-3.5 h-3.5" />
-                </button>
+                </IconActionButton>
               </>
             )}
 
-            <button
+            <IconActionButton action="export"
               type="button"
               onClick={() => triggerLocalDownload(doc)}
               className="ds-btn-secondary inline-flex items-center gap-1.5 text-xs cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Ladda ner</span>
-            </button>
+            </IconActionButton>
 
-            <button
+            <IconActionButton action="close"
               type="button"
               onClick={onClose}
               title="Stäng" aria-label="Stäng"
               className="ds-icon-btn ds-btn-secondary cursor-pointer"
             >
               <X className="w-4 h-4" />
-            </button>
+            </IconActionButton>
           </div>
         </div>
 
@@ -410,26 +411,26 @@ export const UniversalDocumentPreviewModal: React.FC<UniversalDocumentPreviewMod
             <div className="max-w-md mx-auto mt-12 p-5 rounded-xl bg-white border border-slate-200 text-center space-y-3">
               <AlertTriangle className="w-7 h-7 text-amber-600 mx-auto" />
               <p className="text-xs text-slate-700">{error}</p>
-              <button
+              <IconActionButton action="export"
                 type="button"
                 onClick={() => triggerLocalDownload(doc)}
                 className="ds-btn-primary inline-flex items-center gap-1.5 text-xs cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Ladda ner fil</span>
-              </button>
+              </IconActionButton>
             </div>
           ) : format === 'image' && imageUrl ? (
             <div className="relative flex items-center justify-center min-h-full">
               {onPrev && (
-                <button
+                <IconActionButton
                   type="button"
                   onClick={onPrev}
                   title="Föregående bild" aria-label="Föregående bild"
                   className="fixed sm:absolute left-3 sm:left-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-slate-900/70 hover:bg-slate-900/90 text-white flex items-center justify-center shadow-lg cursor-pointer transition-colors"
                 >
                   <ChevronLeft className="w-5 h-5" />
-                </button>
+                </IconActionButton>
               )}
               <img
                 src={imageUrl}
@@ -449,14 +450,14 @@ export const UniversalDocumentPreviewModal: React.FC<UniversalDocumentPreviewMod
                 className="max-w-full max-h-[76vh] rounded-lg shadow-sm transition-transform"
               />
               {onNext && (
-                <button
+                <IconActionButton
                   type="button"
                   onClick={onNext}
                   title="Nästa bild" aria-label="Nästa bild"
                   className="fixed sm:absolute right-3 sm:right-2 top-1/2 -translate-y-1/2 z-10 w-10 h-10 rounded-full bg-slate-900/70 hover:bg-slate-900/90 text-white flex items-center justify-center shadow-lg cursor-pointer transition-colors"
                 >
                   <ChevronRight className="w-5 h-5" />
-                </button>
+                </IconActionButton>
               )}
             </div>
           ) : format === 'pdf' && pdfPages.length > 0 ? (

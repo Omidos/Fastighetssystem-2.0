@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useState } from 'react';
 import type { Project } from '../types/index.ts';
 
@@ -26,7 +27,7 @@ export function ProjectPicker({ projects, selection: { ids, setIds }, portfolio 
           className="ds-input w-full text-xs" value={query} onChange={e => setQuery(e.target.value)} />
         <div className="flex items-center flex-wrap gap-3">
           {!portfolio && <button type="button" className="ds-btn-secondary text-xs" onClick={() => setIds(projects.map(p => p.id))}>Visa alla</button>}
-          <button type="button" className="ds-btn-secondary text-xs" onClick={() => setIds([])}>Rensa val</button>
+          <IconActionButton action="clear" type="button" className="ds-btn-secondary text-xs" onClick={() => setIds([])}>Rensa val</IconActionButton>
           {portfolio && count === 0 && <span>Tomt urval visar hela listan med övriga filter.</span>}
         </div>
         <div className="max-h-56 overflow-y-auto">

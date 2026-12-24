@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   AlertTriangle,
@@ -237,9 +238,9 @@ export const AttachmentRegistryPanel: React.FC<AttachmentRegistryPanelProps> = (
             {notice.kind === 'ok' ? <CheckCircle2 className="w-4 h-4 shrink-0" /> : <AlertTriangle className="w-4 h-4 shrink-0" />}
             {notice.text}
           </span>
-          <button type="button" onClick={() => setNotice(null)} title="Stäng meddelande" aria-label="Stäng meddelande" className="p-1 cursor-pointer">
+          <IconActionButton action="close" type="button" onClick={() => setNotice(null)} title="Stäng meddelande" aria-label="Stäng meddelande" className="p-1 cursor-pointer">
             <X className="w-3.5 h-3.5" />
-          </button>
+          </IconActionButton>
         </div>
       )}
 
@@ -262,7 +263,7 @@ export const AttachmentRegistryPanel: React.FC<AttachmentRegistryPanelProps> = (
               {busy ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Upload className="w-3.5 h-3.5" />}
               <span>Migrera IndexedDB-bilagor</span>
             </button>
-            <button
+            <IconActionButton action="refresh"
               type="button"
               disabled={loading}
               onClick={() => void loadOverview()}
@@ -271,7 +272,7 @@ export const AttachmentRegistryPanel: React.FC<AttachmentRegistryPanelProps> = (
               className="ds-btn-secondary !px-2 !py-1.5 text-xs inline-flex items-center gap-1"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-            </button>
+            </IconActionButton>
           </div>
         </div>
 
@@ -321,7 +322,7 @@ export const AttachmentRegistryPanel: React.FC<AttachmentRegistryPanelProps> = (
                   >
                     Spara
                   </button>
-                  <button
+                  <IconActionButton action="close"
                     type="button"
                     onClick={() => setRenamingFolder(null)}
                     title="Avbryt namnbyte"
@@ -329,7 +330,7 @@ export const AttachmentRegistryPanel: React.FC<AttachmentRegistryPanelProps> = (
                     className="ds-btn-secondary !px-1.5 !py-0.5 text-[11px]"
                   >
                     <X className="w-3 h-3" />
-                  </button>
+                  </IconActionButton>
                 </div>
               ) : (
                 <>
@@ -347,7 +348,7 @@ export const AttachmentRegistryPanel: React.FC<AttachmentRegistryPanelProps> = (
                     </div>
                   </button>
                   <div className="flex items-center gap-1 shrink-0">
-                    <button
+                    <IconActionButton action="edit"
                       type="button"
                       disabled={busy}
                       onClick={() => {
@@ -359,7 +360,7 @@ export const AttachmentRegistryPanel: React.FC<AttachmentRegistryPanelProps> = (
                       className="p-1 rounded hover:bg-[var(--ds-surface-soft)] cursor-pointer"
                     >
                       <Pencil className="w-3.5 h-3.5" />
-                    </button>
+                    </IconActionButton>
                     <button
                       type="button"
                       disabled={busy}
@@ -458,7 +459,7 @@ export const AttachmentRegistryPanel: React.FC<AttachmentRegistryPanelProps> = (
                     <td className="px-2.5 py-1.5 whitespace-nowrap">
                       <div className="flex items-center gap-1.5">
                         {o.kind === 'unindexed_on_disk' && (
-                          <button
+                          <IconActionButton action="add"
                             type="button"
                             disabled={busy}
                             onClick={() => {
@@ -478,9 +479,9 @@ export const AttachmentRegistryPanel: React.FC<AttachmentRegistryPanelProps> = (
                             className="ds-btn-secondary !px-2 !py-0.5 text-[11px]"
                           >
                             Registrera i DB
-                          </button>
+                          </IconActionButton>
                         )}
-                        <button
+                        <IconActionButton action="delete"
                           type="button"
                           disabled={busy}
                           onClick={() => {
@@ -509,7 +510,7 @@ export const AttachmentRegistryPanel: React.FC<AttachmentRegistryPanelProps> = (
                           className="ds-btn-secondary !px-2 !py-0.5 text-[11px] text-[var(--ds-danger)]"
                         >
                           {o.linkMode === 'linked' ? 'Ta bort koppling' : 'Ta bort'}
-                        </button>
+                        </IconActionButton>
                       </div>
                     </td>
                   </tr>
@@ -586,7 +587,7 @@ export const AttachmentRegistryPanel: React.FC<AttachmentRegistryPanelProps> = (
                       <td className="px-2.5 py-1.5 tabular-nums text-[11px]">{formatBytes(r.sizeBytes)}</td>
                       <td className="px-2.5 py-1.5 whitespace-nowrap">
                         <div className="flex items-center gap-1.5">
-                          <button
+                          <IconActionButton action="move"
                             type="button"
                             disabled={busy}
                             onClick={() =>
@@ -603,7 +604,7 @@ export const AttachmentRegistryPanel: React.FC<AttachmentRegistryPanelProps> = (
                           >
                             <FolderSync className="w-3 h-3" aria-hidden="true" />
                             <span>Ändra koppling / Flytta</span>
-                          </button>
+                          </IconActionButton>
                           {r.linkMode !== 'linked' && (
                             <select
                               value={r.folder}

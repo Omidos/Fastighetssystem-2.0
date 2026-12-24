@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useRef, useState } from 'react';
 import { FolderOpen, Link2, Link2Off } from 'lucide-react';
 import { readDatabasePreview, type DatabasePreview } from '../utils/databasePreview.ts';
@@ -40,7 +41,7 @@ export function DisconnectedDatabaseView({ mode, onReconnect }: {
           <button type="button" className="ds-btn-secondary inline-flex items-center gap-2" onClick={onReconnect}>
             <Link2 className="w-4 h-4" aria-hidden="true" /> Återanslut arbetsfil
           </button>
-          {preview && <button type="button" className="ds-btn-secondary" onClick={() => setPreview(null)}>Stäng testfil</button>}
+          {preview && <IconActionButton action="close" type="button" className="ds-btn-secondary" onClick={() => setPreview(null)}>Stäng testfil</IconActionButton>}
         </div>
         <input ref={inputRef} type="file" accept=".json,application/json" hidden onChange={(event) => {
           const file = event.currentTarget.files?.[0];

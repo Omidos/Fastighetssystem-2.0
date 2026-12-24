@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useMemo, useState } from 'react';
 import type { Project, ProjectChangeEntry, ProjectNeedsAnalysis, Property, WorkOrder } from '../types/index.ts';
 import { formatSEK } from '../utils/formatters.ts';
@@ -179,9 +180,9 @@ export const ProjectModulePanel: React.FC<{
             <p className="mt-2">
               <strong>Nästa steg{progress.currentPhase ? ` (${progress.currentPhase})` : ''}:</strong> {progress.nextItem.title}
               {onSwitchTab && (
-                <button type="button" className="ds-btn-secondary ml-2 text-xs" onClick={() => onSwitchTab('checklists')}>
+                <IconActionButton action="open" type="button" className="ds-btn-secondary ml-2 text-xs" onClick={() => onSwitchTab('checklists')}>
                   Öppna checklistan
-                </button>
+                </IconActionButton>
               )}
             </p>
           )}
@@ -190,9 +191,9 @@ export const ProjectModulePanel: React.FC<{
         <div className="text-sm flex flex-wrap items-center gap-2">
           <span>Ingen projektchecklista ännu — den färdiga listan guidar från behov till uppföljning.</span>
           {canEdit && (
-            <button type="button" className="ds-btn-primary text-xs" disabled={busy} onClick={addChecklist}>
+            <IconActionButton action="add" type="button" className="ds-btn-primary text-xs" disabled={busy} onClick={addChecklist}>
               {busy ? 'Skapar…' : 'Skapa projektchecklista'}
-            </button>
+            </IconActionButton>
           )}
         </div>
       )}
@@ -337,9 +338,9 @@ export const ProjectModulePanel: React.FC<{
                 <label className="block sm:col-span-2">Påverkade steg/faser (kommaseparerat)
                   <input value={changeDraft.affectedPhases} onChange={(e) => setChangeDraft({ ...changeDraft, affectedPhases: e.target.value })} placeholder="T.ex. Passage, Larm" className="ds-input mt-1" />
                 </label>
-                <button type="button" disabled={busy || !changeDraft.description.trim() || !changeDraft.decidedBy.trim()} onClick={addChange} className="ds-btn-primary text-xs justify-self-start">
+                <IconActionButton action="add" type="button" disabled={busy || !changeDraft.description.trim() || !changeDraft.decidedBy.trim()} onClick={addChange} className="ds-btn-primary text-xs justify-self-start">
                   Registrera ändring
-                </button>
+                </IconActionButton>
               </div>
             )}
           </div>)}

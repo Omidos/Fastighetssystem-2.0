@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useState } from 'react';
 import {
   Check,
@@ -586,7 +587,7 @@ export const ModuleManager: React.FC<ModuleManagerProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200">
-              <button
+              <IconActionButton action="reset"
                 type="button"
                 onClick={handleResetModules}
                 disabled={isSaving}
@@ -594,7 +595,7 @@ export const ModuleManager: React.FC<ModuleManagerProps> = ({
               >
                 <RotateCcw className="w-3.5 h-3.5" />
                 <span>Återställ</span>
-              </button>
+              </IconActionButton>
 
               <div className="flex items-center gap-3">
                 {savedNotice && (
@@ -732,14 +733,14 @@ export const ModuleManager: React.FC<ModuleManagerProps> = ({
               <div>
                 <h2 className="text-base font-bold">Tema</h2>
               </div>
-              <button
+              <IconActionButton action="restore"
                 type="button"
                 onClick={() => onChangeAppearance(DEFAULT_APPEARANCE)}
                 className="text-xs font-semibold underline cursor-pointer shrink-0 whitespace-nowrap"
                 style={{ color: 'var(--ds-accent)' }}
               >
                 Återställ standard
-              </button>
+              </IconActionButton>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
@@ -804,7 +805,7 @@ export const ModuleManager: React.FC<ModuleManagerProps> = ({
                 </h3>
               </div>
               {hasCustom && (
-                <button
+                <IconActionButton action="reset"
                   type="button"
                   onClick={() =>
                     onChangeAppearance({
@@ -816,7 +817,7 @@ export const ModuleManager: React.FC<ModuleManagerProps> = ({
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>Återställ egna val</span>
-                </button>
+                </IconActionButton>
               )}
             </div>
 

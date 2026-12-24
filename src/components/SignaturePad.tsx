@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Eraser, PenLine } from 'lucide-react';
 
@@ -137,7 +138,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
           <PenLine className="w-3.5 h-3.5" style={{ color: 'var(--ds-accent)' }} />
           <span>Signatur (rita med mus, finger eller penna) *</span>
         </label>
-        <button
+        <IconActionButton action="clear"
           type="button"
           onClick={handleClear}
           disabled={disabled || !hasStroke}
@@ -150,7 +151,7 @@ export const SignaturePad: React.FC<SignaturePadProps> = ({
         >
           <Eraser className="w-3 h-3" />
           <span>Rensa</span>
-        </button>
+        </IconActionButton>
       </div>
 
       <div

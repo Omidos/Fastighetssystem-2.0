@@ -1,3 +1,4 @@
+import { IconActionButton } from './src/components/IconActionButton';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Table2 } from 'lucide-react';
 import { adminEditableFields, adminFieldLimit } from './src/utils/adminTableFields.ts';
@@ -286,7 +287,7 @@ export function JsonTableWorkspace({ rawText, onRawTextChange, sourceLabel, read
   return <section className="ds-card p-4 space-y-4 min-w-0" aria-label="JSON-tabell">
     <div className="space-y-2">
       <div className="flex items-center flex-wrap gap-2">
-        <button type="button" className={button} style={neutral} onClick={onOpenFile}>Öppna JSON-fil</button>
+        <IconActionButton action="open" type="button" className={button} style={neutral} onClick={onOpenFile}>Öppna JSON-fil</IconActionButton>
         <button type="button" className={button} style={neutral} onClick={onLoadExample}>Prova med exempel</button>
         {root !== undefined && !locked && <>
           <button type="button" className={button} style={accent} onClick={save} disabled={!!edit}>Spara som ny JSON</button>

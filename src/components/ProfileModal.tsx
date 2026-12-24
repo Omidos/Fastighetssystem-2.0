@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AppUser, UserProfile, type UserStartView } from '../types/index.ts';
@@ -201,7 +202,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
               </p>
             </div>
           </div>
-          <button
+          <IconActionButton action="close"
             type="button"
             onClick={onClose}
             className="ds-icon-btn ds-btn-secondary shrink-0 cursor-pointer"
@@ -209,7 +210,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
             data-tooltip="Stäng"
           >
             <X className="w-4 h-4" />
-          </button>
+          </IconActionButton>
         </div>
 
         <div className="p-5 space-y-5 overflow-y-auto flex-1">
@@ -296,7 +297,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   }}
                 />
                 {photo && (
-                  <button
+                  <IconActionButton action="delete"
                     type="button"
                     onClick={() => setPhoto('')}
                     className="ds-btn-secondary inline-flex items-center gap-1 text-xs cursor-pointer"
@@ -306,7 +307,7 @@ export const ProfileModal: React.FC<ProfileModalProps> = ({
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Ta bort</span>
-                  </button>
+                  </IconActionButton>
                 )}
               </div>
 
@@ -534,7 +535,7 @@ export const InteractiveTourOverlay: React.FC<InteractiveTourOverlayProps> = ({
           <User className="w-3.5 h-3.5" />
           <span>Snabbguide · Steg {stepIndex + 1} av {steps.length}</span>
         </span>
-        <button
+        <IconActionButton action="close"
           type="button"
           onClick={onClose}
           title="Stäng snabbguide" aria-label="Stäng snabbguide"
@@ -542,7 +543,7 @@ export const InteractiveTourOverlay: React.FC<InteractiveTourOverlayProps> = ({
           className="ds-icon-btn ds-btn-secondary cursor-pointer"
         >
           <X className="w-4 h-4" />
-        </button>
+        </IconActionButton>
       </div>
 
       <h3 className="text-sm font-bold" style={{ color: 'var(--ds-ink-strong)' }}>{step.title}</h3>

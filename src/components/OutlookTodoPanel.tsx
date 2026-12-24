@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { PurgeOnly } from './PurgeAccess.tsx';
 import React, { useMemo, useState } from 'react';
 import {
@@ -270,7 +271,7 @@ export const OutlookTodoPanel: React.FC<OutlookTodoPanelProps> = ({
     const linkedRef=readTodoReminderRef(item);
     return (
       <div key={item.id} className="ds-workspace-row group items-center">
-        <button
+        <IconActionButton
           type="button"
           onClick={() => void handleToggleDone(item)}
           className="ds-todo-check cursor-pointer"
@@ -278,7 +279,7 @@ export const OutlookTodoPanel: React.FC<OutlookTodoPanelProps> = ({
           aria-label={item.done ? 'Återställ uppgift' : 'Slutför uppgift'}
         >
           <Check className="w-3 h-3" />
-        </button>
+        </IconActionButton>
 
         <button
           type="button"
@@ -313,13 +314,13 @@ export const OutlookTodoPanel: React.FC<OutlookTodoPanelProps> = ({
 
         <div className="flex items-center gap-1 shrink-0">
           {linkedRef && onOpenReminderSource && (
-            <button type="button" className="ds-no-touch-min p-1.5 rounded-md cursor-pointer"
+            <IconActionButton action="open" type="button" className="ds-no-touch-min p-1.5 rounded-md cursor-pointer"
               aria-label={linkedReminderLabels[linkedRef.sourceType]} title={linkedReminderLabels[linkedRef.sourceType]}
-              onClick={()=>onOpenReminderSource(linkedRef)}><ExternalLink className="w-3.5 h-3.5"/></button>
+              onClick={()=>onOpenReminderSource(linkedRef)}><ExternalLink className="w-3.5 h-3.5"/></IconActionButton>
           )}
 
           {!item.done && (
-            <button
+            <IconActionButton
               type="button"
               onClick={() =>
                 void onUpdateTodo(item.id, { myDayDate: inDay ? null : todayIso })
@@ -330,9 +331,9 @@ export const OutlookTodoPanel: React.FC<OutlookTodoPanelProps> = ({
               data-tooltip={inDay ? 'Ta bort från Min dag' : 'Lägg till i Min dag'}
             >
               <Sun className="w-3.5 h-3.5" />
-            </button>
+            </IconActionButton>
           )}
-          <button
+          <IconActionButton
             type="button"
             onClick={() => void onUpdateTodo(item.id, { important: !item.important })}
             className="ds-no-touch-min p-1.5 rounded-md transition-colors cursor-pointer"
@@ -341,9 +342,9 @@ export const OutlookTodoPanel: React.FC<OutlookTodoPanelProps> = ({
             data-tooltip={item.important ? 'Ta bort stjärna' : 'Markera som viktig'}
           >
             <Star className={`w-4 h-4 ${item.important ? 'fill-current' : ''}`} />
-          </button>
+          </IconActionButton>
           {item.done && (
-            <PurgeOnly><button
+            <PurgeOnly><IconActionButton action="delete"
               type="button"
               onClick={() => void onDeleteTodo(item.id)}
               className="ds-no-touch-min p-1.5 rounded-md opacity-60 hover:opacity-100 cursor-pointer"
@@ -352,7 +353,7 @@ export const OutlookTodoPanel: React.FC<OutlookTodoPanelProps> = ({
               data-tooltip="Ta bort"
             >
               <Trash2 className="w-3.5 h-3.5" />
-            </button></PurgeOnly>
+            </IconActionButton></PurgeOnly>
           )}
         </div>
       </div>
@@ -393,7 +394,7 @@ export const OutlookTodoPanel: React.FC<OutlookTodoPanelProps> = ({
               <option key={tab.key} value={tab.key}>{tab.label}{tab.count > 0 ? ` (${tab.count})` : ''}</option>
             ))}
           </select>
-          <button
+          <IconActionButton action="add"
             type="button"
             className="ds-btn-secondary ds-icon-btn shrink-0 cursor-pointer"
             title="Ny uppgift" aria-label="Ny uppgift"
@@ -404,7 +405,7 @@ export const OutlookTodoPanel: React.FC<OutlookTodoPanelProps> = ({
             }}
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
-          </button>
+          </IconActionButton>
         </div>
       </div>
 

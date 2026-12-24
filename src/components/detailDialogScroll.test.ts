@@ -49,10 +49,14 @@ describe('detail dialog scroll contract', () => {
     expect(register).not.toContain('title="Kopplade filer"');
   });
 
-  it('project header is one clean row with Mer menu and compact tabs', () => {
+  it('project header exposes direct accessible actions, wraps and retains compact tabs', () => {
     const project = source('ProjectDetail.tsx');
     expect(project).toContain('reserveHelpSpace');
-    expect(project).toContain('aria-label="Fler projektåtgärder"');
+    expect(project).not.toContain('aria-label="Fler projektåtgärder"');
+    expect(project).toContain('ds-project-action-bar');
+    for (const label of ['Applicera mall', 'Duplicera projekt', 'Spara mall', 'Arkivera projekt']) expect(project).toContain(label);
+    expect(project).toContain('setArchiveModalOpen(true)');
+    expect(project).toContain('<LinkedReminderButton');
     expect(project).toContain('ds-detail-tabs--compact');
     expect(project).not.toContain('<span>Spara mall</span>\n            </button>\n          )}\n\n\n        </div>');
     const css = source('detailDialogScroll.css');

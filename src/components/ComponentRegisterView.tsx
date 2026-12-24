@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -475,10 +476,10 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
           </>
         )}
         {canEdit && (
-          <button type="button" onClick={openCreate} aria-label="Ny komponent"
+          <IconActionButton action="add" type="button" onClick={openCreate} aria-label="Ny komponent"
             className="ds-btn-primary px-3 py-2 text-sm inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap ml-auto">
             <Plus className="h-4 w-4" /> Ny komponent
-          </button>
+          </IconActionButton>
         )}
       </div>
 
@@ -566,25 +567,25 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
                   <td className="p-3">
                     <div className="flex justify-end gap-1">
                       {canCreateWorkOrder && onCreateWorkOrder && (
-                        <button type="button" className="ds-icon-btn ds-btn-secondary" title="Skapa ärende (planerat underhåll)"
+                        <IconActionButton action="add" type="button" className="ds-icon-btn ds-btn-secondary" title="Skapa ärende (planerat underhåll)"
                           aria-label={`Skapa ärende för ${c.name}`} onClick={() => void createWorkOrderFromComponent(c)}>
                           <Wrench className="h-4 w-4" />
-                        </button>
+                        </IconActionButton>
                       )}
                       {canEdit && (
                         <>
-                          <button type="button" className="ds-icon-btn ds-btn-secondary" title="Markera utbytt/renoverad"
+                          <IconActionButton action="refresh" type="button" className="ds-icon-btn ds-btn-secondary" title="Markera utbytt/renoverad"
                             aria-label={`Markera ${c.name} som utbytt eller renoverad`} onClick={() => openReplace(c)}>
                             <RefreshCw className="h-4 w-4" />
-                          </button>
-                          <button type="button" className="ds-icon-btn ds-btn-secondary" title="Redigera"
+                          </IconActionButton>
+                          <IconActionButton action="edit" type="button" className="ds-icon-btn ds-btn-secondary" title="Redigera"
                             aria-label={`Redigera ${c.name}`} onClick={() => openEdit(c)}>
                             <Pencil className="h-4 w-4" />
-                          </button>
-                          <button type="button" className="ds-icon-btn ds-btn-secondary" title="Ta bort"
+                          </IconActionButton>
+                          <IconActionButton action="delete" type="button" className="ds-icon-btn ds-btn-secondary" title="Ta bort"
                             aria-label={`Ta bort ${c.name}`} onClick={() => void deleteComponent(c)}>
                             <Trash2 className="h-4 w-4" />
-                          </button>
+                          </IconActionButton>
                         </>
                       )}
                     </div>
@@ -605,9 +606,9 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
                 <h3 id="component-form-title" className="font-bold min-w-0 [overflow-wrap:anywhere]">
                   {form.id ? form.name || 'Komponent' : 'Ny komponent'}
                 </h3>
-                <button type="button" className="ds-icon-btn ds-btn-secondary shrink-0" aria-label="Stäng" onClick={() => setForm(null)}>
+                <IconActionButton action="close" type="button" className="ds-icon-btn ds-btn-secondary shrink-0" aria-label="Stäng" onClick={() => setForm(null)}>
                   <X className="h-4 w-4" />
-                </button>
+                </IconActionButton>
               </div>
               <div className="ds-detail-dialog-body p-4 space-y-3">
                 {formErrors.length > 0 && (
@@ -717,9 +718,9 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
                 <h3 id="component-replace-title" className="font-bold min-w-0 [overflow-wrap:anywhere]">
                   Utbytt/renoverad: {replaceTarget.name}
                 </h3>
-                <button type="button" className="ds-icon-btn ds-btn-secondary shrink-0" aria-label="Stäng" onClick={() => setReplaceTarget(null)}>
+                <IconActionButton action="close" type="button" className="ds-icon-btn ds-btn-secondary shrink-0" aria-label="Stäng" onClick={() => setReplaceTarget(null)}>
                   <X className="h-4 w-4" />
-                </button>
+                </IconActionButton>
               </div>
               <div className="ds-detail-dialog-body p-4 space-y-3">
                 {formErrors.length > 0 && (

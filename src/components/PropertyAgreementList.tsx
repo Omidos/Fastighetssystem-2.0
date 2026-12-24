@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ArrowDown, ArrowDownUp, ArrowUp, ChevronRight, Columns3, FileSpreadsheet, Filter, Search } from 'lucide-react';
 import type { Property, PropertyDoc } from '../types/index.ts';
@@ -124,10 +125,10 @@ export function PropertyAgreementList({ properties, documents, ownerName, onOpen
           </div>
         </label>
         <div className="ml-auto flex items-center gap-2">
-          <button type="button" className="ds-icon-btn ds-btn-secondary" title="Exportera till Excel"
+          <IconActionButton action="export" type="button" className="ds-icon-btn ds-btn-secondary" title="Exportera till Excel"
             aria-label="Exportera till Excel" disabled={!visible.length} onClick={exportExcel}>
             <FileSpreadsheet className="h-4 w-4" aria-hidden="true" />
-          </button>
+          </IconActionButton>
           <details className="relative" onKeyDown={e => {
             if (e.key !== 'Escape' || !e.currentTarget.open) return;
             e.preventDefault();
@@ -148,7 +149,7 @@ export function PropertyAgreementList({ properties, documents, ownerName, onOpen
                   {owners.map(name => <option key={name}>{name}</option>)}
                 </select>
               </label>
-              {owner && <button type="button" onClick={() => setOwner('')} className="text-xs text-[var(--ds-accent)] hover:underline">Rensa filter</button>}
+              {owner && <IconActionButton action="clear" type="button" onClick={() => setOwner('')} className="text-xs text-[var(--ds-accent)] hover:underline">Rensa filter</IconActionButton>}
             </div>
           </details>
         </div>

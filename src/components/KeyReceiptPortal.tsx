@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useState } from 'react';
 import { api } from '../services/api.ts';
 import { getEmbeddedBlob } from '../utils/omniIndexedDb.ts';
@@ -278,7 +279,7 @@ export const KeyReceiptPortal: React.FC<KeyReceiptPortalProps> = ({
                       </div>
                     </div>
 
-                    <button
+                    <IconActionButton action="print"
                       type="button"
                       onClick={() => window.print()}
                       className="inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-medium rounded-lg cursor-pointer print:hidden"
@@ -290,7 +291,7 @@ export const KeyReceiptPortal: React.FC<KeyReceiptPortalProps> = ({
                     >
                       <Printer className="w-3.5 h-3.5" />
                       <span>Skriv ut</span>
-                    </button>
+                    </IconActionButton>
                   </div>
 
                   {info.signatureDataUrl && (

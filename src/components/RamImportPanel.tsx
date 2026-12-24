@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 // Tillfällig DB-import i RAM — ENDAST demo. Komponenten laddas bara i
 // demo-bygget (__FASTIGHET_DEMO_BUILD__); releasebygget innehåller den inte.
 // Filen parsas helt lokalt i webbläsarens minne: ingen uppladdning, ingen
@@ -225,8 +226,8 @@ export const RamImportPanel: React.FC<{
                   {pending.ownDb ? 'Fastighetssystems egen databas/export känns igen.' : 'Kontrollera mappningen innan du laddar in.'}
                 </span>
               </div>
-              <button type="button" className="ml-auto cursor-pointer" aria-label="Stäng"
-                onClick={() => setPending(null)}><X size={18} /></button>
+              <IconActionButton action="close" type="button" className="ml-auto cursor-pointer" aria-label="Stäng"
+                onClick={() => setPending(null)}><X size={18} /></IconActionButton>
             </div>
 
             <p className="mt-3 flex gap-2 rounded-lg p-2" style={{ background: '#fef9c3', color: '#713f12' }}>

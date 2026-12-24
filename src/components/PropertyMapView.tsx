@@ -1,3 +1,4 @@
+import { IconActionButton } from './IconActionButton';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import OLMap from 'ol/Map';
 import View from 'ol/View';
@@ -416,7 +417,7 @@ export const PropertyMapView: React.FC<PropertyMapViewProps> = ({
               <strong>{properties.find((p) => p.id === placingPropertyId)?.name}</strong>
             </span>
           </div>
-          <button
+          <IconActionButton action="close"
             type="button"
             onClick={() => setPlacingPropertyId(null)}
             className="ds-icon-btn"
@@ -424,7 +425,7 @@ export const PropertyMapView: React.FC<PropertyMapViewProps> = ({
             data-tooltip="Stäng"
           >
             <X className="w-4 h-4" />
-          </button>
+          </IconActionButton>
         </div>
       )}
 
@@ -461,22 +462,22 @@ export const PropertyMapView: React.FC<PropertyMapViewProps> = ({
                 </span>
               </div>
               <div className="flex items-center gap-2 mt-3">
-                <button
+                <IconActionButton action="open"
                   type="button"
                   onClick={() => onOpenProperty(selectedProperty.id)}
                   className="ds-btn-primary text-xs flex-1 inline-flex items-center justify-center gap-1.5"
                 >
                   <Building2 className="w-3.5 h-3.5" />
                   <span>Öppna lokal</span>
-                </button>
-                <button
+                </IconActionButton>
+                <IconActionButton action="add"
                   type="button"
                   onClick={() => onNewWorkOrderForProperty(selectedProperty.id)}
                   className="ds-btn-secondary text-xs inline-flex items-center gap-1"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   <span>Ärende</span>
-                </button>
+                </IconActionButton>
               </div>
             </div>
           )}
