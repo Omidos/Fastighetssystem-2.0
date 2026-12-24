@@ -1,3 +1,13 @@
+# Fastighetssystem v2026.12.24-0045
+
+- Projekthantering: en projektansvarig plus flera medverkande lokalsamordnare från befintliga användarkonton. Lägg till, byt och ta bort direkt i projektet. Medlemskap ger inga administrativa behörigheter.
+- Mina projekt visar projekt där du är ansvarig eller medverkande. Alla projekt, filter, kalender och tavla fungerar som förut — samma projekt, ingen duplicering.
+- Tio fasta projekttyper: Underhåll, Renovering, Ombyggnad, Nybyggnation, Lokalanpassning, Passage och larm, Tekniska installationer, Verksamhetsflytt, Avveckling och Övrigt. Typen väljs vid skapande och kan ändras efteråt utan dataförlust.
+- Innehållet anpassas efter typen: flytt av verksamhet är dold för underhåll/passage/teknik, valbar för renovering/ombyggnad/nybyggnation/lokalanpassning/avveckling/övrigt och aktiverad för verksamhetsflytt. Samma princip för behovsanalys, anbud, garanti och ändringslogg. Allt kan aktiveras manuellt med funktionschippen i projektet; dold funktion raderar aldrig data, och funktioner med registrerad information visas alltid.
+- Befintliga projekt och äldre typer bevaras exakt som de är. Inga nya obligatoriska fält. Databasformatet är bakåtkompatibelt — nya fält är valfria tillägg i projektposten.
+- Se docs/PROJEKT.md för standarder och regler som granskats (ISO 21502/41001/55001, PBL, arbetsmiljö/BAS-P/BAS-U, brandskydd/SBA, tillgänglighet, AB 04/ABT 06/ABK 09) och hur de tillämpas enkelt.
+- Säkerhetskopiera före uppdatering.
+
 # Fastighetssystem v2026.12.23-1940
 
 - Kompakta plusknappar i projekt, lokaler och andra vyer. Knapparna har förklaringar vid hovring och namn för skärmläsare.

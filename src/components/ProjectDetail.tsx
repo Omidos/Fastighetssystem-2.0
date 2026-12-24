@@ -319,6 +319,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
       <div key={activeTab} className="ds-detail-dialog-body p-4 sm:p-5" tabIndex={0} aria-label="Projektinnehåll">
         {activeTab === 'overview' && (
           <ProjectOverviewTab
+            users={users}
             project={project}
             property={property}
             properties={properties}

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { Property, Project, ProjectType, ProjectTemplate } from '../types/index.ts';
+import { Property, Project, ProjectType, ProjectTemplate, AppUser } from '../types/index.ts';
+import { PROJECT_TYPES, isFixedProjectType } from '../utils/projectTypes.ts';
 import { Plus, X } from 'lucide-react';
 import { clearFormDraft, loadFormDraft, saveFormDraft } from '../utils/formDrafts.ts';
 import { buildChecklistForProjectType, isRelocationType } from '../utils/projectModule.ts';
@@ -10,6 +11,8 @@ const PROJECT_DRAFT_ID = 'new';
 
 interface CreateProjectModalProps {
   properties: Property[];
+  users?: AppUser[];
+  activeUser?: AppUser;
   templates?: ProjectTemplate[];
   initialTemplate?: ProjectTemplate | null;
   isOpen: boolean;
@@ -20,6 +23,8 @@ interface CreateProjectModalProps {
 
 export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   properties,
+  users = [],
+  activeUser,
   templates = [],
   initialTemplate = null,
   isOpen,
@@ -34,7 +39,9 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
   const [description, setDescription] = useState('');
   const [projectLeader, setProjectLeader] = useState('');
   const [projectLeaderEmail, setProjectLeaderEmail] = useState('');
-  const [projectType, setProjectType] = useState<ProjectType>('Lokalanpassning');
+  const [projectType, setProjectType] = useState<ProjectType>('Underhåll');
+  const [responsibleUserId, setResponsibleUserId] = useState('');
+  const [memberUserIds, setMemberUserIds] = useState<string[]>([]);
   const [budgetTotalSek, setBudgetTotalSek] = useState<number>(0);
   const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
   const [endDate, setEndDate] = useState(new Date(Date.now() + 180 * 86400000).toISOString().split('T')[0]);
@@ -74,7 +81,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
 
   const applyTemplateDefaults = (tpl: ProjectTemplate | undefined, currentStartDate: string) => {
     if (!tpl) return;
-    setProjectType(tpl.projectType);
+    setProjectType(isFixedProjectType(tpl.projectType) ? tpl.projectType : 'Övrigt');
     setBudgetTotalSek(tpl.recommendedBudgetSek);
     if (!description.trim()) {
       setDescription(tpl.description);
@@ -116,7 +123,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       setProjectNumber(saved.data.projectNumber || '');
       setProjectLeader(saved.data.projectLeader || '');
       setProjectLeaderEmail(saved.data.projectLeaderEmail || '');
-      setProjectType(saved.data.projectType || 'Lokalanpassning');
+      setProjectType(saved.data.projectType && isFixedProjectType(saved.data.projectType) ? saved.data.projectType : 'Underhåll');
       setBudgetTotalSek(Number.isFinite(saved.data.budgetTotalSek) ? Number(saved.data.budgetTotalSek) : 0);
       setStartDate(saved.data.startDate || today);
       setEndDate(saved.data.endDate || new Date(Date.now() + 180 * 86400000).toISOString().slice(0, 10));
@@ -130,7 +137,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
     setProjectNumber('');
     setProjectLeader('');
     setProjectLeaderEmail('');
-    setProjectType(initialTemplate?.projectType || 'Lokalanpassning');
+    setProjectType(initialTemplate && isFixedProjectType(initialTemplate.projectType) ? initialTemplate.projectType : 'Underhåll');
     setBudgetTotalSek(initialTemplate?.recommendedBudgetSek ?? 0);
     setStartDate(today);
     const durationDays = initialTemplate?.estimatedDurationDays ?? 180;
@@ -212,7 +219,11 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
       await onCreate({
         name: name.trim(), propertyId,
         projectNumber: projectNumber.trim() || ('PRJ-' + year + '-' + crypto.randomUUID().slice(0, 8).toUpperCase()),
-        description: description.trim(), projectLeader: projectLeader.trim(), projectLeaderEmail: projectLeaderEmail.trim(),
+        description: description.trim(),
+        projectLeader: users.find(u => u.id === responsibleUserId)?.name || projectLeader.trim() || activeUser?.name || '',
+        projectLeaderEmail: users.find(u => u.id === responsibleUserId)?.email || projectLeaderEmail.trim() || activeUser?.email || '',
+        responsibleUserId: responsibleUserId || activeUser?.id,
+        memberUserIds: memberUserIds.filter(id => id !== (responsibleUserId || activeUser?.id)),
         projectType, status: 'Planering', budgetTotalSek, spentTotalSek: 0,
         startDate, endDate, progressPercent: 0, templateId: selectedTemplateId || undefined,
         propertyIds: [...new Set([propertyId, ...extraPropertyIds])],
@@ -311,6 +322,32 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
           <label className="block text-sm font-medium">Budget (kr, valfritt)
             <input type="number" min={0} step="0.01" value={budgetTotalSek || ''} onChange={(e) => setBudgetTotalSek(Number(e.target.value))} placeholder="Kan läggas till senare" className="ds-input mt-1" />
           </label>
+          <label className="block text-sm font-medium">Projekttyp
+            <select value={projectType} onChange={(e) => setProjectType(e.target.value as ProjectType)} className="ds-input mt-1">
+              {PROJECT_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
+            </select>
+          </label>
+          {users.length > 0 && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+              <label className="block font-medium">Projektansvarig
+                <select value={responsibleUserId} onChange={(e) => setResponsibleUserId(e.target.value)} className="ds-input mt-1">
+                  <option value="">{activeUser ? `Jag (${activeUser.name})` : 'Välj användare'}</option>
+                  {users.filter(u => u.active !== false).map(u => <option key={u.id} value={u.id}>{u.name}</option>)}
+                </select>
+              </label>
+              <fieldset>
+                <legend className="font-medium">Medverkande lokalsamordnare</legend>
+                <div className="mt-1 grid grid-cols-1 gap-1 max-h-28 overflow-y-auto">
+                  {users.filter(u => u.active !== false && u.id !== responsibleUserId && u.id !== activeUser?.id).map(u => (
+                    <label key={u.id} className="flex items-center gap-2">
+                      <input type="checkbox" checked={memberUserIds.includes(u.id)} onChange={(e) => setMemberUserIds(prev => e.target.checked ? [...prev, u.id] : prev.filter(id => id !== u.id))} />
+                      {u.name}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </div>
+          )}
           <details className="pt-2 text-sm" open={showMore} onToggle={(e) => setShowMore(e.currentTarget.open)}>
             <summary className="cursor-pointer font-medium">Fler uppgifter</summary>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3">
@@ -337,11 +374,6 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   ><Plus className="h-4 w-4" aria-hidden="true" /></button>}
                 </div>
               </div>}
-              <label className="block">Projekttyp
-                <select value={projectType} onChange={(e) => setProjectType(e.target.value as ProjectType)} className="ds-input mt-1">
-                  {['Lokalanpassning', 'Underhåll & OVK', 'Nybyggnation', 'SBA & Brandskydd', 'Energieffektivisering', 'Tillgänglighet & Vårdmiljö', 'Passage & Larm', 'Dörrautomatik', 'Komponentbyte', 'Flytt av verksamhet', 'Ny verksamhet/fastighet (start)'].map(t => <option key={t}>{t}</option>)}
-                </select>
-              </label>
               <label className="block">Projektnummer<input value={projectNumber} onChange={(e) => setProjectNumber(e.target.value)} placeholder="Skapas automatiskt" className="ds-input mt-1" /></label>
               <label className="block">Projektledare<input value={projectLeader} onChange={(e) => setProjectLeader(e.target.value)} className="ds-input mt-1" /></label>
               <label className="block">E-post<input type="email" value={projectLeaderEmail} onChange={(e) => setProjectLeaderEmail(e.target.value)} className="ds-input mt-1" /></label>
@@ -386,7 +418,7 @@ export const CreateProjectModal: React.FC<CreateProjectModalProps> = ({
                   setDescription('');
                   setProjectLeader('');
                   setProjectLeaderEmail('');
-                  setProjectType('Lokalanpassning');
+                  setProjectType('Underhåll');
                   setBudgetTotalSek(0);
                   setStartDate(today);
                   setEndDate(new Date(Date.now() + 180 * 86400000).toISOString().slice(0, 10));

@@ -1,4 +1,4 @@
-import { isUserMatch, isProjectLeader } from '../utils/projectScope.ts';
+import { isUserMatch, isMyProject } from '../utils/projectScope.ts';
 import { isDemoRuntime } from '../utils/standaloneMode.ts';
 import type { LinkedReminderRef } from '../utils/reminderTodoSync.ts';
 import React, { useMemo, useRef, useState } from 'react';
@@ -140,7 +140,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
 
   const myProjects = useMemo(
     () =>
-      activeProjects.filter(p => isProjectLeader(p, activeUser)),
+      activeProjects.filter(p => isMyProject(p, activeUser)),
     [activeProjects, activeUser]
   );
 

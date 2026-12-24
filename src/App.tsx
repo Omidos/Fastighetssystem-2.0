@@ -3278,6 +3278,8 @@ export default function App() {
 
       <CreateProjectModal
         properties={properties}
+        users={users}
+        activeUser={activeUser}
         templates={templates}
         initialTemplate={preselectedTemplateForNewProject}
         isOpen={isCreateProjectOpen}

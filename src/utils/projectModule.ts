@@ -366,7 +366,7 @@ export function buildRelocationChecklist(kind: RelocationKind, now = new Date())
 }
 
 export function isRelocationType(projectType?: ProjectType | string): RelocationKind | null {
-  if (projectType === 'Flytt av verksamhet') return 'flytt';
+  if (projectType === 'Flytt av verksamhet' || projectType === 'Verksamhetsflytt') return 'flytt';
   if (projectType === 'Ny verksamhet/fastighet (start)') return 'start';
   return null;
 }

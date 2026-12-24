@@ -33,7 +33,7 @@ export const DEFAULT_PASSAGE_PROJECT_TEMPLATE: ProjectTemplate = {
   name: 'Nytt passagesystem',
   description:
     'Komplett projektmall med checklista och nyckelfaser för införande eller byte av passagesystem och eventuellt larmsystem.',
-  projectType: 'Lokalanpassning',
+  projectType: 'Passage och larm',
   estimatedDurationDays: 90,
   recommendedBudgetSek: 250000,
   phases: [

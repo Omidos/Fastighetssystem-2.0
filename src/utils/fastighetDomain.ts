@@ -93,7 +93,7 @@ export function resolveOrgDisplayName(config?: Pick<import('../types/index.ts').
 
 export const FAULT_CATEGORIES = [
   'Lås & passage',
-  'Dörrautomatik',
+  'Passage och larm',
   'Hiss',
   'Larm',
   'Brandskydd (SBA)',
@@ -125,7 +125,7 @@ export const RESP_AREAS = [
   'Vitvaror',
   'Städ',
   'Utemiljö och snö',
-  'Dörrautomatik',
+  'Passage och larm',
   'Hiss',
   'Lås och nycklar',
   'Passage',
@@ -177,7 +177,7 @@ export const CHECKLISTS: Record<string, string[]> = {
     'Notera vitvaror, möbler och eventuell säkerhetsutrustning',
     'Uppdatera status och serienummer i lokalkortet',
   ],
-  'Dörrautomatik': [
+  'Passage och larm': [
     'Strömförsörjning kontrollerad',
     'Sensorer och tryckknapp kontrollerade',
     'Öppning och stängning testad',
@@ -190,7 +190,7 @@ export function checklistForTitle(title: string, faultCategory: string): string[
   if (/nätverk|fiber|switch|dator|wi-?fi|kamera/i.test(title) || ['IT & Datorer', 'Nätverk & Fiber', 'Kameror & AV'].includes(faultCategory)) {
     return CHECKLISTS['IT & Nätverk'];
   }
-  if (/dörrautomatik/i.test(title)) return CHECKLISTS['Dörrautomatik'];
+  if (/dörrautomatik/i.test(title)) return CHECKLISTS['Passage och larm'];
   if (['VVS', 'Ventilation (OVK)', 'El & belysning', 'Byggnad & ytskikt'].includes(faultCategory)) {
     return CHECKLISTS.Fastighetsunderhåll;
   }
@@ -203,7 +203,7 @@ export function suggestCostResponsibility(faultCategory: string): CostResponsibi
       'VVS',
       'Ventilation (OVK)',
       'Värme & Kyla',
-      'Dörrautomatik',
+      'Passage och larm',
       'Hiss',
       'Hiss & dörrautomatik',
       'El & belysning',
@@ -1757,7 +1757,7 @@ export function buildDemoBundle(): import('../types/index.ts').BackupBundle {
       description: 'Ombyggnad av 2 våningar med ergonomi, AV-skärmar och akustikskivor.',
       projectLeader: 'Lokalsamordnare',
       projectLeaderEmail: 'samordnare@example.invalid',
-      projectType: 'Tillgänglighet & Vårdmiljö',
+      projectType: 'Lokalanpassning',
       status: 'Projektering',
       budgetTotalSek: 680000,
       spentTotalSek: 120000,
@@ -1776,7 +1776,7 @@ export function buildDemoBundle(): import('../types/index.ts').BackupBundle {
       description: 'Byte till energieffektiv LED-belysning i korridorer och samlingslokaler.',
       projectLeader: 'Chef',
       projectLeaderEmail: 'chef@example.invalid',
-      projectType: 'Energieffektivisering',
+      projectType: 'Tekniska installationer',
       status: 'Upphandling',
       budgetTotalSek: 310000,
       spentTotalSek: 0,
@@ -1809,7 +1809,7 @@ export function buildDemoBundle(): import('../types/index.ts').BackupBundle {
     followUp: { supplierNotes: [{ supplierName: 'Exempel Passage AB', problems: 1, warrantyCases: 0, agreementFollowed: true, note: 'Bra relation, snabba återkopplingar (exempel).' }] },
     projectLeader: 'Lokalsamordnare',
     projectLeaderEmail: 'samordnare@example.invalid',
-    projectType: 'Dörrautomatik',
+    projectType: 'Passage och larm',
     status: 'Planering',
     budgetTotalSek: 540000,
     spentTotalSek: 0,
@@ -1896,7 +1896,9 @@ export function buildDemoBundle(): import('../types/index.ts').BackupBundle {
     ],
     projectLeader: 'Lokalsamordnare',
     projectLeaderEmail: 'samordnare@example.invalid',
-    projectType: 'Flytt av verksamhet',
+    projectType: 'Verksamhetsflytt',
+    responsibleUserId: 'usr-demo-coord',
+    memberUserIds: ['usr-demo-disp'],
     status: 'Genomförande',
     budgetTotalSek: 850000,
     spentTotalSek: 520000,
@@ -2578,7 +2580,7 @@ export interface DisciplineTriageRule {
 export const DISCIPLINE_TRIAGE_RULES: DisciplineTriageRule[] = [
   {
     discipline: 'Passage & Dörrautomatik',
-    categories: ['Lås & passage', 'Dörrautomatik'],
+    categories: ['Lås & passage', 'Passage och larm'],
     questions: [
       {
         id: 'door_power',

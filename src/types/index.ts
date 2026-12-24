@@ -9,12 +9,22 @@ export type ProjectStatus =
   | 'Slutbesiktning' 
   | 'Avslutat';
 
-export type ProjectType = 
-  | 'Lokalanpassning' 
-  | 'Underhåll & OVK' 
-  | 'Nybyggnation' 
-  | 'SBA & Brandskydd' 
-  | 'Energieffektivisering' 
+export type ProjectType =
+  // Fasta projekttyper (väljs vid skapande, kan ändras efteråt)
+  | 'Underhåll'
+  | 'Renovering'
+  | 'Ombyggnad'
+  | 'Nybyggnation'
+  | 'Lokalanpassning'
+  | 'Passage och larm'
+  | 'Tekniska installationer'
+  | 'Verksamhetsflytt'
+  | 'Avveckling'
+  | 'Övrigt'
+  // Äldre värden på befintliga projekt — bevaras tills användaren byter typ
+  | 'Underhåll & OVK'
+  | 'SBA & Brandskydd'
+  | 'Energieffektivisering'
   | 'Tillgänglighet & Vårdmiljö'
   | 'Passage & Larm'
   | 'Dörrautomatik'
@@ -1013,6 +1023,15 @@ export interface Project {
   description: string;
   projectLeader: string;
   projectLeaderEmail: string;
+  /** Projektansvarig: id på befintligt användarkonto. */
+  responsibleUserId?: string;
+  /** Medverkande lokalsamordnare: id på befintliga användarkonton.
+   *  Ger inga administrativa behörigheter. */
+  memberUserIds?: string[];
+  /** Manuellt aktiverade funktioner utöver typens standard. */
+  enabledFeatures?: string[];
+  /** Manuellt dolda funktioner. Dold = data bevaras, visas bara inte. */
+  disabledFeatures?: string[];
   projectType: ProjectType;
   status: ProjectStatus;
   budgetTotalSek: number;

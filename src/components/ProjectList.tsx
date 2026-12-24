@@ -1,4 +1,5 @@
-import { isProjectLeader } from '../utils/projectScope.ts';
+import { isMyProject } from '../utils/projectScope.ts';
+import { PROJECT_TYPES } from '../utils/projectTypes.ts';
 import React, { useState, useMemo } from 'react';
 import { getRecordLockState } from '../utils/omniIndexedDb.ts';
 import {
@@ -129,7 +130,7 @@ export const ProjectList: React.FC<ProjectListProps> = ({
 
   const matchingProjects = useMemo(() => {
     return projects.filter(p => {
-      if (activeSubView === 'portfolio' && !isProjectLeader(p, activeUser)) return false;
+      if (activeSubView === 'portfolio' && !isMyProject(p, activeUser)) return false;
       if (selectedPropertyId !== 'all' && p.propertyId !== selectedPropertyId) return false;
       if (selectedStatus === 'archived') {
         if (!p.archived) return false;
@@ -281,14 +282,7 @@ export const ProjectList: React.FC<ProjectListProps> = ({
     'Avslutat'
   ];
 
-  const typeOptions: ProjectType[] = [
-    'Lokalanpassning',
-    'Underhåll & OVK',
-    'Nybyggnation',
-    'SBA & Brandskydd',
-    'Energieffektivisering',
-    'Tillgänglighet & Vårdmiljö'
-  ];
+  const typeOptions: string[] = [...new Set([...PROJECT_TYPES, ...projects.map(p => p.projectType)])];
 
   return (
     <div className="space-y-6">

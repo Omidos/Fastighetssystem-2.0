@@ -335,12 +335,7 @@ export const ProjectTemplateManager: React.FC<ProjectTemplateManagerProps> = ({
                     onChange={(e) => setProjectType(e.target.value as ProjectType)}
                     className="w-full px-3 py-2 border border-slate-300 rounded-lg bg-white"
                   >
-                    <option value="Lokalanpassning">Lokalanpassning</option>
-                    <option value="Tillgänglighet & Vårdmiljö">Tillgänglighet & Vårdmiljö</option>
-                    <option value="Underhåll & OVK">Underhåll & OVK</option>
-                    <option value="SBA & Brandskydd">SBA & Brandskydd</option>
-                    <option value="Energieffektivisering">Energieffektivisering</option>
-                    <option value="Nybyggnation">Nybyggnation</option>
+                    {['Underhåll','Renovering','Ombyggnad','Nybyggnation','Lokalanpassning','Passage och larm','Tekniska installationer','Verksamhetsflytt','Avveckling','Övrigt'].map(t => <option key={t} value={t}>{t}</option>)}
                   </select>
                 </div>
               </div>

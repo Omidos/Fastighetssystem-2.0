@@ -17,6 +17,7 @@ import {
   warrantyStatus,
   DEFAULT_ACUTE_SCHABLON,
 } from '../utils/projectModule.ts';
+import { isFeatureVisible } from '../utils/projectTypes.ts';
 
 /**
  * Projektmodul: viktigaste först — status, nästa checklista-punkt,
@@ -59,7 +60,7 @@ export const ProjectModulePanel: React.FC<{
   const suppliers = supplierFollowUpSummary(project);
   const nameOf = (id: string) => properties.find((p) => p.id === id)?.name || id;
   const hasChecklist = progress.total > 0;
-  const relocation = isRelocationType(project.projectType);
+  const relocation = isFeatureVisible(project, 'relocation') ? isRelocationType(project.projectType) : null;
   const allItems = (project.checklists || []).flatMap((c) => c.items || []);
   const blocked = blockedItems(allItems);
   const changes = changeLogSummary(project);
@@ -158,11 +159,11 @@ export const ProjectModulePanel: React.FC<{
             <div>Återbetalningstid ca {cost.paybackYears} år</div>
           )}
         </div>
-        <div>
+{isFeatureVisible(project, 'warranty') && (<div>
           <div className="text-xs uppercase tracking-wide opacity-70">Garanti</div>
           <div className="font-semibold">{warranty.label}</div>
           {project.serviceAgreementRef && <div>Serviceavtal: {project.serviceAgreementRef}</div>}
-        </div>
+        </div>)}
       </div>
 
       {hasChecklist ? (
@@ -234,7 +235,7 @@ export const ProjectModulePanel: React.FC<{
 
       {showDetails && (
         <div className="space-y-4 text-sm">
-          {(relocation || project.needsAnalysisDetail) && (
+          {isFeatureVisible(project, 'needsAnalysis') && (
             <fieldset className="space-y-2">
               <legend className="font-bold">Guidad behovsanalys</legend>
               <p className="opacity-80">
@@ -287,7 +288,7 @@ export const ProjectModulePanel: React.FC<{
             </fieldset>
           )}
 
-          <div className="space-y-2">
+{isFeatureVisible(project, 'changeLog') && (<div className="space-y-2">
             <strong>Ändringslogg</strong>
             <p className="opacity-80">
               Sena ändringar blir synliga och beslutade: totalt {formatSEK(changes.totalCostSek)} och{' '}
@@ -341,15 +342,15 @@ export const ProjectModulePanel: React.FC<{
                 </button>
               </div>
             )}
-          </div>
-
-          {project.needsAnalysis && <p><strong>Behovsanalys (text):</strong> {project.needsAnalysis}</p>}
+          </div>)}
+          {isFeatureVisible(project, 'needsAnalysis') && project.needsAnalysis && <p><strong>Behovsanalys (text):</strong> {project.needsAnalysis}</p>}
           {project.verksamhetspaverkan && <p><strong>Verksamhetspåverkan:</strong> {project.verksamhetspaverkan}</p>}
           <p><strong>Fastigheter:</strong> {propertyIds.map(nameOf).join(', ')}</p>
 
-          {(project.supplierBids || []).length > 0 && (
+{isFeatureVisible(project, 'supplierBids') && (
             <div>
               <strong>Anbud och leverantörer</strong>
+              {(project.supplierBids || []).length === 0 && <p className="opacity-80">Inga anbud registrerade ännu.</p>}
               <ul className="list-disc pl-5">
                 {(project.supplierBids || []).map((bid) => (
                   <li key={bid.id}>

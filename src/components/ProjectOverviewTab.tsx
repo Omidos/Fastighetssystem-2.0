@@ -12,12 +12,15 @@ import {
   ProjectStatus,
   WorkOrder,
   WorkOrderLogEntry,
+  AppUser,
 } from '../types/index.ts';
 import { formatSEK, formatDate } from '../utils/formatters.ts';
 import { StageTimeline, StageTimelineItem } from './StageTimeline.tsx';
 import { EntityFilesPanel } from './EntityFilesPanel.tsx';
 import { EntityActivityPanel } from './EntityActivityPanel.tsx';
 import { ProjectModulePanel } from './ProjectModulePanel.tsx';
+import { ProjectTeamPanel } from './ProjectTeamPanel.tsx';
+import { isFeatureVisible } from '../utils/projectTypes.ts';
 import {
   Building2,
   Calendar,
@@ -59,6 +62,7 @@ interface ProjectOverviewTabProps {
   workorders?: WorkOrder[];
   meetings?: ProjectMeeting[];
   documentsCount?: number;
+  users?: AppUser[];
   canEdit?: boolean;
   activeUserName?: string;
   onUpdateProject: (updates: Partial<Project>) => Promise<void>;
@@ -85,6 +89,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
   workorders = [],
   meetings = [],
   documentsCount = 0,
+  users = [],
   canEdit = true,
   activeUserName = 'Lokalsamordnare',
   onUpdateProject,
@@ -536,6 +541,8 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
         </div>
       )}
 
+      <ProjectTeamPanel project={project} users={users} canEdit={canEdit} onUpdateProject={onUpdateProject} />
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Kontakter */}
         <div className="ds-card p-4 space-y-3">
@@ -608,8 +615,8 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
           )}
         </div>
 
-        {/* Flytt & avveckling */}
-        <div className="ds-card p-4 space-y-3">
+        {/* Flytt & avveckling — bara när funktionen är aktiv eller data finns */}
+        {isFeatureVisible(project, 'relocation') && (<div className="ds-card p-4 space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <ArrowRightLeft className="w-4 h-4 shrink-0" style={{ color: 'var(--ds-accent)' }} />
@@ -673,7 +680,7 @@ export const ProjectOverviewTab: React.FC<ProjectOverviewTabProps> = ({
               ))}
             </div>
           )}
-        </div>
+        </div>)}
       </div>
 
       <ProjectModulePanel
