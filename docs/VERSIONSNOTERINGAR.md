@@ -1,5 +1,9 @@
 # Versionsnoteringar
 
+## v2026.12.24-2238
+
+Översikten använder enhetliga S/M/L-korthöjder och konsekventa tomlägen, med naturlig skrollning på mobil.
+
 ## v2026.12.24-2149
 
 Enhetliga ikonåtgärder, synliga alternativ från Mer-menyn och bibehållna behörigheter samt bekräftelser.

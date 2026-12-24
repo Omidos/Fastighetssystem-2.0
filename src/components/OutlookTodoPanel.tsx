@@ -412,7 +412,7 @@ export const OutlookTodoPanel: React.FC<OutlookTodoPanelProps> = ({
       {/* Task List */}
       <div className="ds-overview-card-body">
         {activeItems.length === 0 ? (
-          <div className="px-5 py-8 text-center text-xs" style={{ color: 'var(--ds-muted)' }}>
+          <div className="ds-overview-empty">
             {smartList === 'myday'
               ? 'Inga uppgifter planerade för Min dag.'
               : 'Inga aktiva påminnelser.'}

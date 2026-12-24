@@ -1,3 +1,9 @@
+# Fastighetssystem v2026.12.24-2238
+
+- Översiktskort med samma valda S/M/L-storlek har samma höjd på dator och surfplatta, oavsett om kortet är tomt eller fyllt. Rubriker och tomlägen har en enhetlig placering.
+- Längre listor går att rulla i kortet på breda skärmar. På mobil och korta skärmar växer kortet vid behov så att sidan kan rullas naturligt.
+- Befintliga kortplaceringar, sparade storleksval, behörigheter, färgtema och databas bevaras.
+
 # Fastighetssystem v2026.12.24-2149
 
 - Gemensam ikonkomponent för återkommande åtgärder i systemets moduler, detaljvyer, verktyg och listor. Tillgängliga namn, förklarande tooltips, befintligt Lucide-bibliotek och enhetliga mått enligt befintliga designtokens.

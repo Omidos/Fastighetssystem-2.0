@@ -46,6 +46,13 @@ describe('overview layout', () => {
     expect(normalizeOverview(merged.dashPrefs).sizes).toMatchObject({ news: 'small', todo: 'tall', workorders: 'medium', projects: 'medium' });
     expect(merged.dashPrefs?.quickTiles).toEqual(['example']);
   });
+  it('honors explicit medium for every card, including the optional demo card', () => {
+    const sizes = Object.fromEntries(OVERVIEW_CARDS.map(card => [card, 'medium' as const]));
+    const prefs = { order: [...OVERVIEW_CARDS], hidden: [], sizes };
+    const merged = applyUserProfileUpdate({}, { dashPrefs: prefs });
+    expect(normalizeOverview(merged.dashPrefs).sizes).toEqual(sizes);
+    expect(normalizeOverview().sizes.ramImport).toBe('small');
+  });
   it('registry is the whole overview: every card labelled, unknown/future cards ignored', () => {
     expect(OVERVIEW_CARDS).toEqual(Object.keys(OVERVIEW_LABELS));
     // Fastighetshjälpen är borttagen från översikten — sparade gamla val ignoreras

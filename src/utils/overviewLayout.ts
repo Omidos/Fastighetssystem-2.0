@@ -44,7 +44,7 @@ export function normalizeOverview(prefs?: UserDashPrefs): Layout {
     if (saved === 'left' || saved === 'right') columns[card] = saved;
     const oldKey = Object.keys(legacy).find((key) => legacy[key] === card);
     const resolved = prefs?.sizes?.[card] ?? (oldKey ? prefs?.sizes?.[oldKey] : undefined);
-    if (resolved === 'small' || resolved === 'tall') sizes[card] = resolved;
+    if (resolved === 'small' || resolved === 'medium' || resolved === 'tall') sizes[card] = resolved;
   }
   const hidden = cards(prefs?.hidden);
   for (const card of OVERVIEW_OPTIONAL_CARDS) {

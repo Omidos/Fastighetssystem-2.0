@@ -292,7 +292,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
 
           <div className="ds-overview-card-body">
             {visibleWorkorders.length === 0 ? (
-              <div className="px-5 py-8 text-center text-xs" style={{ color: 'var(--ds-muted)' }}>
+              <div className="ds-overview-empty">
                 {woScope === 'mine'
                   ? 'Du har inga tilldelade öppna ärenden.'
                   : 'Inga öppna ärenden just nu.'}
@@ -423,7 +423,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
 
           <div className="ds-overview-card-body">
             {visibleProjects.length === 0 ? (
-              <div className="px-5 py-8 text-center text-xs" style={{ color: 'var(--ds-muted)' }}>
+              <div className="ds-overview-empty">
                 {projScope === 'mine'
                   ? 'Du har inga egna aktiva projekt.'
                   : 'Inga pågående projekt just nu.'}

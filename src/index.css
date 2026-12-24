@@ -1648,23 +1648,53 @@ body:has(.ds-modal-backdrop, [role="dialog"][aria-modal="true"]) {
   color: var(--ds-ink-strong);
 }
 
-.ds-overview-card--small > .ds-workspace-panel > .ds-overview-card-body {
-  max-height: 13rem;
-  overflow-y: auto;
+/* S/M/L describes the entire card, not the amount of content inside it.
+   Keep the title and controls outside the scroll area. */
+.ds-overview-card--small { --ds-overview-height: 10rem; }
+.ds-overview-card--medium { --ds-overview-height: 14rem; }
+.ds-overview-card--tall { --ds-overview-height: 22rem; }
+
+.ds-overview-card > .ds-workspace-panel {
+  min-height: var(--ds-overview-height);
 }
 
-.ds-overview-card--tall > .ds-workspace-panel {
-  min-height: 18rem;
+.ds-overview-card > .ds-workspace-panel > .ds-workspace-header {
+  flex-shrink: 0;
+  min-height: calc(var(--ds-ctl-h, 36px) + 42px);
 }
 
-.ds-overview-card--tall > .ds-workspace-panel > .ds-overview-card-body {
-  max-height: 38rem;
-  overflow-y: auto;
+.ds-overview-card > .ds-workspace-panel > .ds-overview-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
 }
 
-.ds-overview-card--medium > .ds-workspace-panel > .ds-workspace-list.ds-overview-card-body {
-  max-height: 24rem;
-  overflow-y: auto;
+.ds-overview-card > .ds-workspace-panel > .ds-overview-card-body > * {
+  flex-shrink: 0;
+}
+
+.ds-overview-card .ds-overview-empty {
+  flex: 1 0 auto;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: var(--ds-muted);
+}
+
+/* On desktop/tablet, cards of the same size line up regardless of contents.
+   Mobile and short screens retain natural page scrolling (no trapped scroll). */
+@media (min-width: 640px) and (min-height: 521px) {
+  .ds-overview-card > .ds-workspace-panel {
+    height: var(--ds-overview-height);
+  }
+
+  .ds-overview-card > .ds-workspace-panel > .ds-overview-card-body {
+    flex: 1 1 0%;
+    overflow-y: auto;
+  }
 }
 
 .ds-workspace-list {

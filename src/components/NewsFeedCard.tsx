@@ -188,8 +188,8 @@ export const NewsFeedCard: React.FC<NewsFeedCardProps> = ({
       </div>
 
       {visibleNews.length === 0 ? (
-        <div className="p-5 text-center text-xs" style={{ color: 'var(--ds-muted)' }}>
-          Inga aktuella nyheter.
+        <div className="ds-overview-card-body">
+          <div className="ds-overview-empty">Inga aktuella nyheter.</div>
         </div>
       ) : (
         <div className="ds-workspace-list ds-overview-card-body">
