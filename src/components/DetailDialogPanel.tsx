@@ -1,6 +1,6 @@
 import { IconActionButton } from './IconActionButton';
 import React, { useCallback, useEffect, useRef, useState, type CSSProperties, type PropsWithChildren } from 'react';
-import { GripHorizontal, HelpCircle, Maximize2, Minimize2, Minus, RotateCcw } from 'lucide-react';
+import { GripHorizontal, HelpCircle, Maximize2, Minimize2, Minus, RotateCcw, X } from 'lucide-react';
 import './detailDialogScroll.css';
 
 type WindowState = 'normal' | 'maximized' | 'minimized';
@@ -233,10 +233,11 @@ export function DetailDialogPanel({
         <>
           <IconActionButton action="help"
             type="button"
-            className={`ds-icon-btn ds-btn-secondary ds-detail-help-btn absolute top-4 z-20 cursor-pointer${reserveHelpSpace ? ' ds-detail-help-btn--reserved' : ''}`}
-            title="Hjälp om den här dialogrutan"
+            className={`ds-icon-btn ${helpOpen ? 'ds-btn-primary' : 'ds-btn-secondary'} ds-detail-help-btn absolute top-4 z-20 cursor-pointer${reserveHelpSpace ? ' ds-detail-help-btn--reserved' : ''}`}
+            title={helpOpen ? 'Stäng hjälprutan' : 'Hjälp om den här dialogrutan'}
             aria-label="Hjälp om den här dialogrutan"
             aria-expanded={helpOpen}
+            aria-pressed={helpOpen}
             onClick={() => setHelpOpen((v) => !v)}
           >
             <HelpCircle className="w-4 h-4" aria-hidden="true" />
@@ -244,13 +245,29 @@ export function DetailDialogPanel({
           {helpOpen && (
             <div
               role="note"
-              className="mx-4 mt-12 rounded-lg border px-3 py-2 text-xs leading-relaxed"
-              style={{ borderColor: 'var(--ds-border-soft)', backgroundColor: 'var(--ds-surface-2)', color: 'var(--ds-ink)' }}
+              aria-label={`Fastighetshjälpen${helpTitle ? ` — ${helpTitle}` : ''}`}
+              className="ds-detail-help-popover ds-view-enter rounded-xl border p-3.5 text-xs leading-relaxed"
             >
-              <strong>Fastighetshjälpen{helpTitle ? ` — ${helpTitle}` : ''}:</strong>{' '}
-              {helpText ||
-                'Här ser och ändrar du uppgifterna. Viktigast först — mer information finns under utfällbara rubriker. Stäng med krysset eller Escape; osparade ändringar frågar först.'}
-              {helpContent && <div className="mt-2">{helpContent}</div>}
+              <div className="flex items-start justify-between gap-2 mb-1.5">
+                <div className="flex items-center gap-1.5 font-semibold" style={{ color: 'var(--ds-ink-strong)' }}>
+                  <HelpCircle className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--ds-accent)' }} aria-hidden="true" />
+                  <span>Fastighetshjälpen{helpTitle ? ` — ${helpTitle}` : ''}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setHelpOpen(false)}
+                  className="ds-modal-win-btn shrink-0 cursor-pointer"
+                  title="Stäng hjälprutan"
+                  aria-label="Stäng hjälprutan"
+                >
+                  <X className="w-3.5 h-3.5" aria-hidden="true" />
+                </button>
+              </div>
+              <p style={{ color: 'var(--ds-ink)' }}>
+                {helpText ||
+                  'Här ser och ändrar du uppgifterna. Viktigast först — mer information finns under utfällbara rubriker. Stäng med krysset eller Escape; osparade ändringar frågar först.'}
+              </p>
+              {helpContent && <div className="mt-2 pt-2 border-t" style={{ borderColor: 'var(--ds-border-soft)' }}>{helpContent}</div>}
             </div>
           )}
           {children}

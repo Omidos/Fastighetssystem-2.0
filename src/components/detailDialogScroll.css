@@ -255,3 +255,24 @@ html[data-theme="intranet"]:not([data-mode="dark"]) .ds-detail-tabs--chips .ds-d
   }
 }
 
+/* Flytande hjälpruta under ?-knappen — knuffar aldrig bort huvudet eller ikoner */
+.ds-detail-help-popover {
+  position: absolute;
+  top: calc(1rem + var(--ds-ctl-h, 36px) + 8px);
+  right: var(--ds-modal-edge, 1.25rem);
+  z-index: 35;
+  width: min(420px, calc(100% - 2rem));
+  max-height: min(60dvh, 420px);
+  overflow-y: auto;
+  background-color: var(--ds-surface-solid, var(--ds-modal-bg));
+  border-color: var(--ds-accent-border, var(--ds-border));
+  box-shadow: 0 14px 36px -10px rgba(15, 23, 42, 0.28), 0 4px 12px -4px rgba(15, 23, 42, 0.12);
+}
+
+@media (min-width: 640px) and (min-height: 521px) {
+  .ds-detail-dialog--windowed .ds-detail-help-popover {
+    top: calc(1rem + 28px + var(--ds-ctl-h, 36px) + 8px);
+  }
+}
+
+
