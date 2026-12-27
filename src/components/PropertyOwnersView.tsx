@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import type { Property, PropertyOwner } from '../types/index.ts';
-import { useViewMode, ViewModeToggle } from './ViewModeToggle.tsx';
+import { CardColumnsToggle, useCardColumns, useViewMode, ViewModeToggle } from './ViewModeToggle.tsx';
 import { StandardExportButton, type StandardExportSheet } from './StandardExportButton.tsx';
 
 interface PropertyOwnersViewProps {
@@ -82,6 +82,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
   onOpenProperty,
 }) => {
   const [viewMode, setViewMode] = useViewMode('propertyOwners', 'list');
+  const [cardCols, setCardCols] = useCardColumns('propertyOwners', 2);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState<'' | 'Intern' | 'Extern'>('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -368,6 +369,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
             jsonPayload={() => visibleOwners}
             disabled={visibleOwners.length === 0}
           />
+          {viewMode === 'cards' && <CardColumnsToggle value={cardCols} onChange={setCardCols} />}
           <ViewModeToggle mode={viewMode} onChange={setViewMode} />
         </div>
       </div>
@@ -577,7 +579,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
           </div>
         </div>
       ) : (
-        <div className="ds-card-grid-wide">
+        <div className="ds-card-grid-wide" data-cols={cardCols}>
           {visibleOwners.map((owner) => {
             const linked = linkedPropsByOwner.get(owner.id) || [];
             const primaryEmail = owner.faultReportEmail || owner.email || '';

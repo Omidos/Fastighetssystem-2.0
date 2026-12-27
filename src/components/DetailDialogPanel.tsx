@@ -1,13 +1,27 @@
 import { IconActionButton } from './IconActionButton';
-import React, { useState, type CSSProperties, type PropsWithChildren } from 'react';
-import { HelpCircle } from 'lucide-react';
+import React, { useCallback, useEffect, useRef, useState, type CSSProperties, type PropsWithChildren } from 'react';
+import { GripHorizontal, HelpCircle, Maximize2, Minimize2, Minus, RotateCcw } from 'lucide-react';
 import './detailDialogScroll.css';
+
+type WindowState = 'normal' | 'maximized' | 'minimized';
+type ResizeDir = 'e' | 's' | 'se';
+
+const MIN_W = 420;
+const MIN_H = 320;
+const DESKTOP_MIN_W = 640;
+const DESKTOP_MIN_H = 521;
+
+function isDesktopViewport(): boolean {
+  if (typeof window === 'undefined') return false;
+  return window.innerWidth >= DESKTOP_MIN_W && window.innerHeight >= DESKTOP_MIN_H;
+}
 
 /**
  * Use direct ds-detail-dialog-header and ds-detail-dialog-body children.
  * A wide dialog scrolls its body; a compact dialog scrolls header and body together.
  * Every dialog gets a discreet "?" — Fastighetshjälpen explains the dialog on demand,
  * never as a forced tour.
+ * On desktop, dialogs also support drag-to-move, manual resize, minimize, maximize and restore.
  */
 export function DetailDialogPanel({
   children,
@@ -27,35 +41,243 @@ export function DetailDialogPanel({
   reserveHelpSpace?: boolean;
 }>) {
   const [helpOpen, setHelpOpen] = useState(false);
+  const [windowState, setWindowState] = useState<WindowState>('normal');
+  const [offset, setOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
+  const [customSize, setCustomSize] = useState<{ width: number; height: number } | null>(null);
+  const panelRef = useRef<HTMLDivElement | null>(null);
+
+  const isCustomized =
+    windowState !== 'normal' || offset.x !== 0 || offset.y !== 0 || customSize !== null;
+
+  const resetWindow = useCallback(() => {
+    setWindowState('normal');
+    setOffset({ x: 0, y: 0 });
+    setCustomSize(null);
+  }, []);
+
+  // Återställ automatiskt om skärmen krymps till mobilstorlek så inget hamnar utanför.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onResize = () => {
+      if (!isDesktopViewport()) {
+        setWindowState('normal');
+        setOffset({ x: 0, y: 0 });
+        setCustomSize(null);
+      }
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const startDrag = (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 || !isDesktopViewport()) return;
+    if ((event.target as HTMLElement).closest('button')) return;
+    event.preventDefault();
+    const el = event.currentTarget;
+    el.setPointerCapture(event.pointerId);
+
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const originX = windowState === 'maximized' ? 0 : offset.x;
+    const originY = windowState === 'maximized' ? 0 : offset.y;
+
+    if (windowState === 'maximized') {
+      setWindowState('normal');
+    }
+
+    const onMove = (moveEvent: PointerEvent) => {
+      const dx = moveEvent.clientX - startX;
+      const dy = moveEvent.clientY - startY;
+      const maxX = Math.max(120, Math.floor(window.innerWidth * 0.42));
+      const maxY = Math.max(80, Math.floor(window.innerHeight * 0.38));
+      setOffset({
+        x: Math.max(-maxX, Math.min(maxX, originX + dx)),
+        y: Math.max(-maxY, Math.min(maxY, originY + dy)),
+      });
+    };
+
+    const onUp = (upEvent: PointerEvent) => {
+      el.releasePointerCapture(upEvent.pointerId);
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerup', onUp);
+      el.removeEventListener('pointercancel', onUp);
+    };
+
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointercancel', onUp);
+  };
+
+  const startResize = (dir: ResizeDir) => (event: React.PointerEvent<HTMLDivElement>) => {
+    if (event.button !== 0 || !isDesktopViewport() || windowState !== 'normal') return;
+    event.preventDefault();
+    event.stopPropagation();
+    const panel = panelRef.current;
+    if (!panel) return;
+    const rect = panel.getBoundingClientRect();
+    const handle = event.currentTarget;
+    handle.setPointerCapture(event.pointerId);
+
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const startW = rect.width;
+    const startH = rect.height;
+
+    const onMove = (moveEvent: PointerEvent) => {
+      const dx = moveEvent.clientX - startX;
+      const dy = moveEvent.clientY - startY;
+      const maxW = Math.max(MIN_W, window.innerWidth - 24);
+      const maxH = Math.max(MIN_H, window.innerHeight - 24);
+      const nextW = dir === 's' ? startW : Math.max(MIN_W, Math.min(maxW, Math.round(startW + dx)));
+      const nextH = dir === 'e' ? startH : Math.max(MIN_H, Math.min(maxH, Math.round(startH + dy)));
+      setCustomSize({ width: nextW, height: nextH });
+    };
+
+    const onUp = (upEvent: PointerEvent) => {
+      handle.releasePointerCapture(upEvent.pointerId);
+      handle.removeEventListener('pointermove', onMove);
+      handle.removeEventListener('pointerup', onUp);
+      handle.removeEventListener('pointercancel', onUp);
+    };
+
+    handle.addEventListener('pointermove', onMove);
+    handle.addEventListener('pointerup', onUp);
+    handle.addEventListener('pointercancel', onUp);
+  };
+
+  const windowStyle: CSSProperties = { ...style };
+  if (windowState === 'normal') {
+    if (customSize) {
+      windowStyle.width = `${customSize.width}px`;
+      windowStyle.maxWidth = 'calc(100vw - 24px)';
+      windowStyle.height = `${customSize.height}px`;
+      windowStyle.maxHeight = 'calc(100dvh - 24px)';
+    }
+    if (offset.x !== 0 || offset.y !== 0) {
+      windowStyle.transform = `translate3d(${offset.x}px, ${offset.y}px, 0)`;
+    }
+  }
+
+  const stateClass =
+    windowState === 'maximized'
+      ? ' ds-detail-dialog--maximized'
+      : windowState === 'minimized'
+        ? ' ds-detail-dialog--minimized'
+        : '';
+
   return (
     <div
-      className={`relative ds-modal-panel ds-detail-dialog ds-detail-dialog-scroll-safe ${className}${reserveHelpSpace ? ' ds-detail-dialog--help-reserve' : ''}`}
-      style={style}
+      ref={panelRef}
+      className={`relative ds-modal-panel ds-detail-dialog ds-detail-dialog-scroll-safe ds-detail-dialog--windowed ${className}${reserveHelpSpace ? ' ds-detail-dialog--help-reserve' : ''}${stateClass}`}
+      style={windowStyle}
       onMouseDown={(event) => event.stopPropagation()}
     >
-      <IconActionButton action="help"
-        type="button"
-        className={`ds-icon-btn ds-btn-secondary ds-detail-help-btn absolute top-4 z-20 cursor-pointer${reserveHelpSpace ? ' ds-detail-help-btn--reserved' : ''}`}
-        title="Hjälp om den här dialogrutan"
-        aria-label="Hjälp om den här dialogrutan"
-        aria-expanded={helpOpen}
-        onClick={() => setHelpOpen((v) => !v)}
+      {/* Diskret fönsterlist (endast desktop): dra för att flytta, dubbelklicka för att maximera */}
+      <div
+        className="ds-modal-window-bar hidden sm:flex items-center justify-between gap-2 px-3 select-none shrink-0"
+        onPointerDown={startDrag}
+        onDoubleClick={() => setWindowState((prev) => (prev === 'maximized' ? 'normal' : 'maximized'))}
+        title={windowState === 'minimized' ? 'Klicka för att återställa fönstret' : 'Dra för att flytta · Dubbelklicka för att maximera'}
       >
-        <HelpCircle className="w-4 h-4" aria-hidden="true" />
-      </IconActionButton>
-      {helpOpen && (
-        <div
-          role="note"
-          className="mx-4 mt-12 rounded-lg border px-3 py-2 text-xs leading-relaxed"
-          style={{ borderColor: 'var(--ds-border-soft)', backgroundColor: 'var(--ds-surface-2)', color: 'var(--ds-ink)' }}
-        >
-          <strong>Fastighetshjälpen{helpTitle ? ` — ${helpTitle}` : ''}:</strong>{' '}
-          {helpText ||
-            'Här ser och ändrar du uppgifterna. Viktigast först — mer information finns under utfällbara rubriker. Stäng med krysset eller Escape; osparade ändringar frågar först.'}
-          {helpContent && <div className="mt-2">{helpContent}</div>}
+        <div className="flex items-center gap-1.5 min-w-0 text-[11px] font-medium" style={{ color: 'var(--ds-muted)' }}>
+          <GripHorizontal className="w-3.5 h-3.5 opacity-60 shrink-0" aria-hidden="true" />
+          {windowState === 'minimized' && (
+            <button
+              type="button"
+              onClick={() => setWindowState('normal')}
+              className="truncate font-semibold hover:underline cursor-pointer"
+              style={{ color: 'var(--ds-ink-strong)' }}
+            >
+              {helpTitle || 'Dialogruta (minimerad)'}
+            </button>
+          )}
         </div>
+        <div className="flex items-center gap-1 shrink-0">
+          {isCustomized && (
+            <button
+              type="button"
+              onClick={resetWindow}
+              className="ds-modal-win-btn cursor-pointer"
+              title="Återställ storlek och position"
+              aria-label="Återställ storlek och position"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setWindowState((prev) => (prev === 'minimized' ? 'normal' : 'minimized'))}
+            className="ds-modal-win-btn cursor-pointer"
+            title={windowState === 'minimized' ? 'Återställ fönster' : 'Minimera fönster'}
+            aria-label={windowState === 'minimized' ? 'Återställ fönster' : 'Minimera fönster'}
+          >
+            <Minus className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setWindowState((prev) => (prev === 'maximized' ? 'normal' : 'maximized'))}
+            className="ds-modal-win-btn cursor-pointer"
+            title={windowState === 'maximized' ? 'Återställ storlek' : 'Maximera fönster'}
+            aria-label={windowState === 'maximized' ? 'Återställ storlek' : 'Maximera fönster'}
+          >
+            {windowState === 'maximized' ? (
+              <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
+            ) : (
+              <Maximize2 className="w-3.5 h-3.5" aria-hidden="true" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {windowState !== 'minimized' && (
+        <>
+          <IconActionButton action="help"
+            type="button"
+            className={`ds-icon-btn ds-btn-secondary ds-detail-help-btn absolute top-4 z-20 cursor-pointer${reserveHelpSpace ? ' ds-detail-help-btn--reserved' : ''}`}
+            title="Hjälp om den här dialogrutan"
+            aria-label="Hjälp om den här dialogrutan"
+            aria-expanded={helpOpen}
+            onClick={() => setHelpOpen((v) => !v)}
+          >
+            <HelpCircle className="w-4 h-4" aria-hidden="true" />
+          </IconActionButton>
+          {helpOpen && (
+            <div
+              role="note"
+              className="mx-4 mt-12 rounded-lg border px-3 py-2 text-xs leading-relaxed"
+              style={{ borderColor: 'var(--ds-border-soft)', backgroundColor: 'var(--ds-surface-2)', color: 'var(--ds-ink)' }}
+            >
+              <strong>Fastighetshjälpen{helpTitle ? ` — ${helpTitle}` : ''}:</strong>{' '}
+              {helpText ||
+                'Här ser och ändrar du uppgifterna. Viktigast först — mer information finns under utfällbara rubriker. Stäng med krysset eller Escape; osparade ändringar frågar först.'}
+              {helpContent && <div className="mt-2">{helpContent}</div>}
+            </div>
+          )}
+          {children}
+        </>
       )}
-      {children}
+
+      {/* Diskreta storlekshandtag på desktop i normalläge */}
+      {windowState === 'normal' && (
+        <>
+          <div
+            className="ds-modal-resize-e hidden sm:block"
+            onPointerDown={startResize('e')}
+            aria-hidden="true"
+          />
+          <div
+            className="ds-modal-resize-s hidden sm:block"
+            onPointerDown={startResize('s')}
+            aria-hidden="true"
+          />
+          <div
+            className="ds-modal-resize-se hidden sm:flex items-end justify-end"
+            onPointerDown={startResize('se')}
+            title="Dra för att ändra storlek"
+            aria-hidden="true"
+          />
+        </>
+      )}
     </div>
   );
 }

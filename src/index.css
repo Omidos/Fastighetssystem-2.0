@@ -2237,26 +2237,39 @@ button.ds-action-icon[data-action="delete"]:not(.ds-btn-danger) { color: var(--d
 button.ds-action-icon[data-action="archive"]:not(.ds-btn-danger) { color: var(--ds-warn); }
 
 /* ==========================================================================
-   RESPONSIVA KORTLAYOTER (CSS Grid med minmax())
-   Skalar mjukt från mobilbredd till fullskärm utan manuella brytpunkter.
-   min(220px, 100%) förhindrar horisontell overflow på mycket smala skärmar.
+   RESPONSIVA KORTLAYOTER (CSS Grid med minmax() + valbart antal kolumner)
+   Standard (auto) skalar mjukt till 1 på mobil, 2 på laptop, 3 på bred skärm
+   utan att klämma in 5–6 smala kort. Användaren kan välja 2, 3 eller Auto.
    ========================================================================== */
 .ds-card-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
-  gap: 0.75rem;
-}
-
-@media (min-width: 640px) {
-  .ds-card-grid {
-    gap: 0.875rem;
-  }
+  grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
+  gap: 0.875rem;
 }
 
 .ds-card-grid-wide {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr));
+  gap: 0.875rem;
+}
+
+@media (min-width: 768px) {
+  .ds-card-grid[data-cols="2"],
+  .ds-card-grid-wide[data-cols="2"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ds-card-grid[data-cols="3"],
+  .ds-card-grid-wide[data-cols="3"] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1120px) {
+  .ds-card-grid[data-cols="3"],
+  .ds-card-grid-wide[data-cols="3"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 /* ==========================================================================

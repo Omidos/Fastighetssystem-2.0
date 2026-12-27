@@ -24,7 +24,7 @@ import {
   mergePassageInventoryItems,
   parsePassageAlarmCsv,
 } from '../utils/passageAlarmCsv.ts';
-import { ViewModeToggle, useViewMode } from './ViewModeToggle.tsx';
+import { CardColumnsToggle, ViewModeToggle, useCardColumns, useViewMode } from './ViewModeToggle.tsx';
 import { CardGridSkeleton, TableRowsSkeleton } from './SkeletonLoader.tsx';
 
 interface PassageAlarmInventoryViewProps {
@@ -171,6 +171,7 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
   const [items, setItems] = useState<PassageAlarmInventoryItem[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [viewMode, setViewMode] = useViewMode('passageInventory', 'list');
+  const [cardCols, setCardCols] = useCardColumns('passageInventory', 3);
 
   // Filters
   const [search, setSearch] = useState('');
@@ -470,6 +471,7 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
                   <Plus className="w-4 h-4" aria-hidden="true" />
                 </IconActionButton>
             )}
+            {viewMode === 'cards' && <CardColumnsToggle value={cardCols} onChange={setCardCols} />}
             <ViewModeToggle mode={viewMode} onChange={(next) => startTransition(() => setViewMode(next))} />
           </div>
         </div>
@@ -716,7 +718,7 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
               </div>
             </div>
           ) : (
-            <div className="ds-card-grid">
+            <div className="ds-card-grid" data-cols={cardCols}>
               {filteredItems.map((item) => {
                 const legacyAlarm = hasLegacyAlarmTech(item);
                 return (

@@ -75,7 +75,7 @@ import { NursingHomeCompareView } from './NursingHomeCompareView.tsx';
 import { KeyReceiptPortal } from './KeyReceiptPortal.tsx';
 import { EntityFilesPanel } from './EntityFilesPanel.tsx';
 import { PropertyLinkedFilesSection } from './PropertyLinkedFilesSection.tsx';
-import { useViewMode, ViewModeToggle } from './ViewModeToggle.tsx';
+import { CardColumnsToggle, useCardColumns, useViewMode, ViewModeToggle } from './ViewModeToggle.tsx';
 import { UniversalDocumentPreviewModal } from './UniversalDocumentPreviewModal.tsx';
 import { CameraCaptureButton } from './CameraCaptureButton.tsx';
 import { occupancyCostCenters, sanitizeExternalUrl } from '../utils/lokalModel.ts';
@@ -378,6 +378,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
   }, [activeSubView, boundaryFocus]);
 
   const [viewMode, setViewMode] = useViewMode('properties', 'list');
+  const [cardCols, setCardCols] = useCardColumns('properties', 3);
   const propertyScrollId = useId();
   const [propertyScroll, setPropertyScroll] = useState<HTMLDivElement | null>(null);
   const [scrollEdges, setScrollEdges] = useState({ left: false, right: false });
@@ -5434,6 +5435,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
             <span><strong>{visibleArea.area.toLocaleString('sv-SE', { maximumFractionDigits: 2 })} m²</strong> registrerad yta</span>
             {visibleArea.missing > 0 && <span>· {visibleArea.missing.toLocaleString('sv-SE')} utan yta</span>}
           </div>
+          {viewMode === 'cards' && <CardColumnsToggle value={cardCols} onChange={setCardCols} />}
           <ViewModeToggle mode={viewMode} onChange={(next) => startTransition(() => setViewMode(next))} />
         </div>
       </div>
@@ -5714,7 +5716,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
           </div>
         </div>
       ) : (
-        <div className="ds-card-grid">
+        <div className="ds-card-grid" data-cols={cardCols}>
           {filteredProperties.map((property) => {
             const propProjects = projects.filter((p) => p.propertyId === property.id && !p.archived);
             const propDocCount = propDocs.filter(
