@@ -196,7 +196,7 @@ export function IdCardPrintModal({isOpen,onClose,keyRecord,property,orgName}:IdC
         </div>
         <div className="grid gap-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)]" id="staff-card-workspace" role="tabpanel" aria-labelledby={`staff-tab-${tab}`}>
           <div className="space-y-2">
-            {view&&<img src={view} alt="Förhandsvisning av personal-ID" className="w-full rounded-xl border border-[var(--ds-border)] bg-white"/>}
+            {view&&<img src={view} alt="Förhandsvisning av personal-ID" loading="lazy" decoding="async" className="w-full rounded-xl border border-[var(--ds-border)] bg-white"/>}
             <p className="text-xs opacity-75">CR80 · 85,6 × 54 mm. Kortet är för identifiering och programmerar ingen tagg.</p>
             <p className="text-xs opacity-75">Foton och kö stannar i fliken tills du exporterar. Inget skickas till Fastighetssystem eller kopplas automatiskt till en kvittens.</p>
             {message&&<p role="status" className="ds-card p-2 text-xs">{message}</p>}

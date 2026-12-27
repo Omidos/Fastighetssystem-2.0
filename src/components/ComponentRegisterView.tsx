@@ -1,4 +1,5 @@
 import { IconActionButton } from './IconActionButton';
+import { TableRowsSkeleton } from './SkeletonLoader.tsx';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -484,7 +485,7 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
       </div>
 
       {loading ? (
-        <p className="text-sm" style={{ color: 'var(--ds-muted)' }}>Hämtar komponentregistret…</p>
+        <TableRowsSkeleton rows={6} label="Hämtar komponentregistret…" />
       ) : tab === 'plan' ? (
         <section className="ds-card p-4" aria-label="Underhållsplan">
           <div className="flex flex-wrap items-baseline justify-between gap-2">

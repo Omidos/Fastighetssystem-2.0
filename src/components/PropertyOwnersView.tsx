@@ -577,7 +577,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="ds-card-grid-wide">
           {visibleOwners.map((owner) => {
             const linked = linkedPropsByOwner.get(owner.id) || [];
             const primaryEmail = owner.faultReportEmail || owner.email || '';

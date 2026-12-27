@@ -691,7 +691,7 @@ export const TaskEditModal: React.FC<TaskEditModalProps> = ({
                       className="w-full h-full block cursor-pointer"
                       aria-label={`Förhandsgranska ${im.name}`}
                     >
-                      <img src={im.dataUrl} alt={im.name} className="w-full h-full object-cover" />
+                      <img src={im.dataUrl} alt={im.name} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                     </button>
                     <IconActionButton action="close"
                       type="button"

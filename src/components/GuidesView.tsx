@@ -352,8 +352,8 @@ const GuideThumbnail: React.FC<{ guide: GuideItem; compact?: boolean }> = ({
 
   const previewSrc = firstImg?.url || pdfThumb;
   const frameClass = compact
-    ? 'w-16 h-11 rounded-md border overflow-hidden shrink-0 flex items-center justify-center relative'
-    : 'w-full h-36 rounded-lg border overflow-hidden flex items-center justify-center relative';
+    ? 'w-16 aspect-[16/10] rounded-md border overflow-hidden shrink-0 flex items-center justify-center relative'
+    : 'w-full aspect-[16/10] rounded-lg border overflow-hidden flex items-center justify-center relative';
 
   return (
     <div
@@ -880,7 +880,7 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
           Inga lathundar hittades.
         </div>
       ) : viewMode === 'cards' ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+        <div className="ds-card-grid">
           {filtered.map((g) => (
             <div
               key={g.id}
@@ -893,7 +893,7 @@ export const GuidesView: React.FC<GuidesViewProps> = ({
                   setViewingGuide(g);
                 }
               }}
-              className="ds-card p-3.5 flex flex-col justify-between gap-2.5 cursor-pointer transition-colors hover:border-[var(--ds-accent-border)]"
+              className="ds-card ds-card-interactive p-3.5 flex flex-col justify-between gap-2.5 cursor-pointer"
             >
               <div className="space-y-2">
                 <GuideThumbnail guide={g} />
