@@ -1,6 +1,7 @@
 import { IconActionButton } from './IconActionButton';
 import React, { useCallback, useEffect, useRef, useState, type CSSProperties, type PropsWithChildren } from 'react';
 import { GripHorizontal, HelpCircle, Maximize2, Minimize2, RotateCcw, X } from 'lucide-react';
+import { requestGuardedModalClose } from './SplitWorkspaceShell.tsx';
 import './detailDialogScroll.css';
 
 type WindowState = 'normal' | 'maximized';
@@ -59,18 +60,21 @@ export function DetailDialogPanel({
   }, []);
 
   const handleWindowClose = useCallback(() => {
-    if (onClose) {
-      onClose();
-      return;
-    }
-    const headerClose = panelRef.current?.querySelector<HTMLButtonElement>(
-      '.ds-detail-dialog-header button[aria-label^="Stäng"]'
-    );
-    if (headerClose) {
-      headerClose.click();
-      return;
-    }
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    const doClose = () => {
+      if (onClose) {
+        onClose();
+        return;
+      }
+      const headerClose = panelRef.current?.querySelector<HTMLButtonElement>(
+        '.ds-detail-dialog-header button[aria-label^="Stäng"]'
+      );
+      if (headerClose) {
+        headerClose.click();
+        return;
+      }
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    };
+    requestGuardedModalClose(panelRef.current, doClose);
   }, [onClose]);
 
   // Återställ automatiskt om skärmen krymps till mobilstorlek så inget hamnar utanför.

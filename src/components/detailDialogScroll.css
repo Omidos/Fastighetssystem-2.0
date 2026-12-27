@@ -272,4 +272,17 @@ html[data-theme="intranet"]:not([data-mode="dark"]) .ds-detail-tabs--chips .ds-d
   }
 }
 
+/* Diskret GPU-återkoppling när användaren råkar klicka utanför en redigeringsmodal */
+@keyframes dsModalNudge {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.008); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ds-modal-shake {
+    animation: dsModalNudge 0.18s ease-out;
+  }
+}
+
+
 

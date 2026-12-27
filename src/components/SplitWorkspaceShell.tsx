@@ -1,12 +1,76 @@
-import React, { useEffect, type PropsWithChildren } from 'react';
+import React, { useEffect, useState, type PropsWithChildren } from 'react';
+import { UnsavedChangesDialog } from './UnsavedChangesDialog.tsx';
 
 const DESKTOP_MIN_W = 640;
 const DESKTOP_MIN_H = 521;
 const MIN_MODAL_W = 400;
 const MIN_MODAL_H = 280;
 
+const GUARD_CLOSE_EVENT = 'fastighet:guard-modal-close';
+
+interface PendingGuardClose {
+  panel: HTMLElement;
+  doClose: () => void;
+  canSave: boolean;
+}
+
 function isDesktopViewport(): boolean {
   return window.innerWidth >= DESKTOP_MIN_W && window.innerHeight >= DESKTOP_MIN_H;
+}
+
+function isEditOrFormModal(panel: HTMLElement): boolean {
+  if (panel.getAttribute('role') === 'alertdialog') return false;
+  if (panel.querySelector('input[placeholder*="Sök i hela"]')) return false;
+  return (
+    panel.classList.contains('ds-form-dialog') ||
+    panel.tagName === 'FORM' ||
+    Boolean(panel.querySelector('form')) ||
+    panel.dataset.dsDirty === '1'
+  );
+}
+
+function findSaveAction(panel: HTMLElement): { form?: HTMLFormElement; button?: HTMLButtonElement } {
+  const form =
+    panel.tagName === 'FORM'
+      ? (panel as HTMLFormElement)
+      : panel.querySelector<HTMLFormElement>('form');
+  if (form) return { form };
+
+  const submitBtn = panel.querySelector<HTMLButtonElement>('button[type="submit"]:not([disabled])');
+  if (submitBtn) return { button: submitBtn };
+
+  const saveBtn = Array.from(panel.querySelectorAll<HTMLButtonElement>('button:not([disabled])')).find((btn) => {
+    const label = (btn.textContent || btn.getAttribute('aria-label') || '').trim().toLowerCase();
+    return label === 'spara' || label.startsWith('spara ') || label.startsWith('skapa ');
+  });
+  if (saveBtn) return { button: saveBtn };
+
+  return {};
+}
+
+function pulseModalFeedback(panel: HTMLElement): void {
+  panel.classList.remove('ds-modal-shake');
+  void panel.offsetWidth;
+  panel.classList.add('ds-modal-shake');
+  window.setTimeout(() => panel.classList.remove('ds-modal-shake'), 240);
+}
+
+/**
+ * Gemensam stängningsvakt för alla modaler: om användaren har osparade ändringar
+ * visas frågan Spara / Kasta ändringar / Fortsätt redigera.
+ */
+export function requestGuardedModalClose(panel: HTMLElement | null, doClose: () => void): void {
+  if (!panel || panel.dataset.dsDirty !== '1') {
+    doClose();
+    return;
+  }
+  const saveTarget = findSaveAction(panel);
+  const canSave = Boolean(saveTarget.form || saveTarget.button);
+  window.dispatchEvent(
+    new CustomEvent<PendingGuardClose>(GUARD_CLOSE_EVENT, {
+      detail: { panel, doClose, canSave },
+    })
+  );
 }
 
 function svgIcon(paths: string): string {
@@ -20,11 +84,29 @@ const ICON_MAX = svgIcon('<polyline points="15 3 21 3 21 9"/><polyline points="9
 const ICON_UNMAX = svgIcon('<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" x2="21" y1="10" y2="3"/><line x1="3" x2="10" y1="21" y2="14"/>');
 const ICON_CLOSE = svgIcon('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>');
 
+function triggerUnderlyingModalClose(panel: HTMLElement): void {
+  const existingClose = panel.querySelector<HTMLButtonElement>(
+    'button[aria-label^="Stäng"]:not(.ds-modal-win-close):not(.ds-generic-help-close), button[title^="Stäng"]:not(.ds-modal-win-close):not(.ds-generic-help-close)'
+  );
+  if (existingClose) {
+    existingClose.click();
+    return;
+  }
+  const cancelBtn = Array.from(panel.querySelectorAll<HTMLButtonElement>('button')).find(
+    (btn) => btn.textContent?.trim().toLowerCase() === 'avbryt'
+  );
+  if (cancelBtn) {
+    cancelBtn.click();
+    return;
+  }
+  window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+}
+
 /**
  * Ger ALLA .ds-modal-panel i hela systemet (t.ex. Passage & Larm-inventering,
- * Fastighetsägare, Ekonomi, Skapa ärende, Profil m.fl.) exakt samma fönsterlist
- * med dra-för-att-flytta, manuell storleksändring samt [?], Maximera och [×]
- * på samma nivå längst upp till höger.
+ * Fastighetsägare, Ekonomi, Skapa ärende, Ny lokal, Profil m.fl.) exakt samma
+ * fönsterlist med dra-för-att-flytta, manuell storleksändring samt [?], Maximera
+ * och [×] på samma nivå längst upp till höger.
  */
 function enhanceGenericModalPanel(panel: HTMLElement): void {
   if (
@@ -95,7 +177,7 @@ function enhanceGenericModalPanel(panel: HTMLElement): void {
       </div>
       <button type="button" class="ds-modal-win-btn shrink-0 cursor-pointer ds-generic-help-close" title="Stäng hjälprutan" aria-label="Stäng hjälprutan">${ICON_CLOSE}</button>
     </div>
-    <p style="color: var(--ds-ink)">Här visar eller redigerar du uppgifterna. Du kan flytta fönstret i listen högst upp, ändra storlek i kanterna, maximera eller stänga med krysset eller Escape.</p>
+    <p style="color: var(--ds-ink)">Här visar eller redigerar du uppgifterna. Du kan flytta fönstret i listen högst upp, ändra storlek i kanterna, maximera eller stänga med krysset eller Escape. Osparade ändringar frågar innan stängning.</p>
   `;
   helpPopover.querySelector('.ds-generic-help-close')?.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -158,21 +240,7 @@ function enhanceGenericModalPanel(panel: HTMLElement): void {
 
   closeBtn.addEventListener('click', (e) => {
     e.stopPropagation();
-    const existingClose = panel.querySelector<HTMLButtonElement>(
-      'button[aria-label^="Stäng"]:not(.ds-modal-win-close):not(.ds-generic-help-close), button[title^="Stäng"]:not(.ds-modal-win-close):not(.ds-generic-help-close)'
-    );
-    if (existingClose) {
-      existingClose.click();
-      return;
-    }
-    const cancelBtn = Array.from(panel.querySelectorAll<HTMLButtonElement>('button')).find(
-      (btn) => btn.textContent?.trim().toLowerCase() === 'avbryt'
-    );
-    if (cancelBtn) {
-      cancelBtn.click();
-      return;
-    }
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    requestGuardedModalClose(panel, () => triggerUnderlyingModalClose(panel));
   });
 
   // Drag för att flytta
@@ -259,9 +327,12 @@ function enhanceGenericModalPanel(panel: HTMLElement): void {
 }
 
 /**
- * Ger enhetlig fönsterhantering på alla .ds-modal-panel i hela applikationen.
+ * Ger enhetlig fönsterhantering och skydd mot oavsiktlig stängning (klick utanför
+ * samt fråga om spara/kasta osparade ändringar) på alla .ds-modal-panel i hela appen.
  */
 export const SplitWorkspaceShell: React.FC<PropsWithChildren> = ({ children }) => {
+  const [pendingClose, setPendingClose] = useState<PendingGuardClose | null>(null);
+
   useEffect(() => {
     if (typeof document === 'undefined') return;
     const scan = () => {
@@ -270,8 +341,121 @@ export const SplitWorkspaceShell: React.FC<PropsWithChildren> = ({ children }) =
     scan();
     const observer = new MutationObserver(scan);
     observer.observe(document.body, { childList: true, subtree: true });
-    return () => observer.disconnect();
+
+    // Spåra om användaren redigerat något fält i en modal
+    const markDirty = (event: Event) => {
+      if (!event.isTrusted) return;
+      const target = event.target as HTMLElement | null;
+      if (!target) return;
+      if (target.tagName !== 'INPUT' && target.tagName !== 'TEXTAREA' && target.tagName !== 'SELECT') return;
+      if (target instanceof HTMLInputElement) {
+        if (target.type === 'search' || (target.placeholder && /sök/i.test(target.placeholder))) return;
+      }
+      const panel = target.closest<HTMLElement>('.ds-modal-panel');
+      if (!panel || panel.getAttribute('role') === 'alertdialog') return;
+      panel.dataset.dsDirty = '1';
+    };
+
+    const clearDirtyOnSubmit = (event: Event) => {
+      const target = event.target as HTMLElement | null;
+      const panel = target?.closest<HTMLElement>('.ds-modal-panel');
+      if (panel) panel.dataset.dsDirty = '0';
+    };
+
+    const keepDirtyOnInvalid = (event: Event) => {
+      const target = event.target as HTMLElement | null;
+      const panel = target?.closest<HTMLElement>('.ds-modal-panel');
+      if (panel) panel.dataset.dsDirty = '1';
+    };
+
+    // Spärra oavsiktligt klick utanför modalen när användaren skapar/redigerar
+    const blockBackdropClose = (event: Event) => {
+      const target = event.target as HTMLElement | null;
+      if (!target || !target.classList.contains('ds-modal-backdrop')) return;
+      const panel = target.querySelector<HTMLElement>(':scope > .ds-modal-panel');
+      if (!panel) return;
+      if (isEditOrFormModal(panel)) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (event.type === 'click') {
+          pulseModalFeedback(panel);
+        }
+      }
+    };
+
+    // Bevaka Escape när det finns osparade ändringar i översta modalen
+    const guardEscape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape') return;
+      // Låt alertdialog (t.ex. Osparade ändringar / Ta bort) hantera Escape själv
+      if (document.querySelector('[role="alertdialog"]')) return;
+      const panels = Array.from(document.querySelectorAll<HTMLElement>('.ds-modal-panel')).filter(
+        (p) => p.getAttribute('role') !== 'alertdialog'
+      );
+      const topPanel = panels[panels.length - 1];
+      if (!topPanel || topPanel.dataset.dsDirty !== '1') return;
+      event.preventDefault();
+      event.stopPropagation();
+      requestGuardedModalClose(topPanel, () => triggerUnderlyingModalClose(topPanel));
+    };
+
+    const onGuardRequest = (event: Event) => {
+      const detail = (event as CustomEvent<PendingGuardClose>).detail;
+      if (detail) setPendingClose(detail);
+    };
+
+    document.addEventListener('input', markDirty, true);
+    document.addEventListener('change', markDirty, true);
+    document.addEventListener('submit', clearDirtyOnSubmit, true);
+    document.addEventListener('invalid', keepDirtyOnInvalid, true);
+    document.addEventListener('mousedown', blockBackdropClose, true);
+    document.addEventListener('click', blockBackdropClose, true);
+    window.addEventListener('keydown', guardEscape, true);
+    window.addEventListener(GUARD_CLOSE_EVENT, onGuardRequest);
+
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('input', markDirty, true);
+      document.removeEventListener('change', markDirty, true);
+      document.removeEventListener('submit', clearDirtyOnSubmit, true);
+      document.removeEventListener('invalid', keepDirtyOnInvalid, true);
+      document.removeEventListener('mousedown', blockBackdropClose, true);
+      document.removeEventListener('click', blockBackdropClose, true);
+      window.removeEventListener('keydown', guardEscape, true);
+      window.removeEventListener(GUARD_CLOSE_EVENT, onGuardRequest);
+    };
   }, []);
 
-  return <>{children}</>;
+  return (
+    <>
+      {children}
+      <UnsavedChangesDialog
+        open={Boolean(pendingClose)}
+        canSave={Boolean(pendingClose?.canSave)}
+        onContinue={() => setPendingClose(null)}
+        onDiscard={() => {
+          if (!pendingClose) return;
+          const { panel, doClose } = pendingClose;
+          panel.dataset.dsDirty = '0';
+          setPendingClose(null);
+          doClose();
+        }}
+        onSave={() => {
+          if (!pendingClose) return;
+          const { panel } = pendingClose;
+          panel.dataset.dsDirty = '0';
+          setPendingClose(null);
+          const saveTarget = findSaveAction(panel);
+          if (saveTarget.form) {
+            if (typeof saveTarget.form.requestSubmit === 'function') {
+              saveTarget.form.requestSubmit();
+            } else {
+              saveTarget.form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+            }
+          } else if (saveTarget.button) {
+            saveTarget.button.click();
+          }
+        }}
+      />
+    </>
+  );
 };
