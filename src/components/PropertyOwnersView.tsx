@@ -19,6 +19,7 @@ import type { Property, PropertyOwner } from '../types/index.ts';
 import { useViewMode, ViewModeToggle } from './ViewModeToggle.tsx';
 import { StandardExportButton, type StandardExportSheet } from './StandardExportButton.tsx';
 import { DeleteConfirmDialog } from './DeleteConfirmDialog.tsx';
+import { PurgeOnly } from './PurgeAccess.tsx';
 
 interface PropertyOwnersViewProps {
   owners: PropertyOwner[];
@@ -1090,7 +1091,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                 style={{ borderColor: 'var(--ds-border-soft)' }}
               >
                 {editingOwner && onDeleteOwner ? (
-                  <IconActionButton action="delete"
+                  <PurgeOnly><IconActionButton action="delete"
                     type="button"
                     onClick={() => setConfirmDeleteId(editingOwner.id)}
                     data-tooltip="Ta bort fastighetsägare"
@@ -1098,7 +1099,7 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                     className="ds-icon-btn ds-btn-secondary text-rose-600 cursor-pointer"
                   >
                     <Trash2 className="w-4 h-4" />
-                  </IconActionButton>
+                  </IconActionButton></PurgeOnly>
                 ) : (
                   <span />
                 )}

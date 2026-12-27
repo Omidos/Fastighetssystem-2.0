@@ -4049,6 +4049,30 @@ export const api = {
     syncConflictCount?:number;
     syncBlockReason?:string | null;
   }> {
+    if (isLocalMemoryMode()) {
+      const allProps = memoryDriver.getProperties();
+      const propById = new Map(allProps.map((p) => [p.id, p]));
+      const properties = allProps
+        .filter((p) => p.archived)
+        .map((p) => ({
+          id: p.id,
+          name: p.name,
+          objectNo: p.objectNo,
+          address: p.address,
+          archivedAt: p.archivedAt || p.updatedAt,
+        }));
+      const occupancies = memoryDriver
+        .getOccupancies()
+        .filter((o) => o.archived)
+        .map((o) => ({
+          id: o.id,
+          name: o.name,
+          propertyId: o.propertyId,
+          address: propById.get(o.propertyId)?.address || '',
+          archivedAt: o.archivedAt,
+        }));
+      return { properties, occupancies, syncEnabled: false };
+    }
     const res=await apiFetch('/admin/archive');
     if(!res.ok) throw new Error('Kunde inte läsa arkivet.');
     return res.json();
@@ -4060,6 +4084,31 @@ export const api = {
     snapshotId?:string;
     warning?:string;
   }> {
+    if (isLocalMemoryMode()) {
+      let count = 0;
+      if (action === 'restore') {
+        for (const id of propertyIds) {
+          memoryDriver.updateProperty(id, { archived: false, archivedAt: undefined }, getMemoryActorName());
+          count++;
+        }
+        for (const id of occupancyIds) {
+          memoryDriver.updateOccupancy(id, { archived: false, archivedAt: undefined }, getMemoryActorName());
+          count++;
+        }
+      } else {
+        assertLocalPurgePermission();
+        for (const id of occupancyIds) {
+          memoryDriver.deleteOccupancy(id);
+          count++;
+        }
+        for (const id of propertyIds) {
+          memoryDriver.removeProperty(id, 'delete', undefined, getMemoryActorName());
+          count++;
+        }
+      }
+      notifyMemoryMutation();
+      return { ok: true, count };
+    }
     const res=await apiFetch('/admin/archive/action',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,propertyIds,occupancyIds,confirmation:action==='purge'?'RENSA':'ÅTERSTÄLL'})});
     const result=await res.json();
     if(!res.ok) throw new Error(result.error||'Arkivåtgärden misslyckades.');

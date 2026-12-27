@@ -1,5 +1,6 @@
 import React, { useEffect, useState, type PropsWithChildren } from 'react';
 import { UnsavedChangesDialog } from './UnsavedChangesDialog.tsx';
+import { clearAllFormDrafts } from '../utils/formDrafts.ts';
 
 const DESKTOP_MIN_W = 640;
 const DESKTOP_MIN_H = 521;
@@ -437,6 +438,13 @@ export const SplitWorkspaceShell: React.FC<PropsWithChildren> = ({ children }) =
           const { panel, doClose } = pendingClose;
           panel.dataset.dsDirty = '0';
           setPendingClose(null);
+          const discardDraftBtn = Array.from(panel.querySelectorAll<HTMLButtonElement>('button')).find(
+            (btn) => btn.textContent?.trim().toLowerCase() === 'kasta utkast'
+          );
+          if (discardDraftBtn) {
+            discardDraftBtn.click();
+          }
+          clearAllFormDrafts();
           doClose();
         }}
         onSave={() => {
