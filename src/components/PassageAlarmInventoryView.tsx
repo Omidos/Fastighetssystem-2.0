@@ -26,6 +26,7 @@ import {
 } from '../utils/passageAlarmCsv.ts';
 import { ViewModeToggle, useViewMode } from './ViewModeToggle.tsx';
 import { CardGridSkeleton, TableRowsSkeleton } from './SkeletonLoader.tsx';
+import { DeleteConfirmDialog } from './DeleteConfirmDialog.tsx';
 
 interface PassageAlarmInventoryViewProps {
   properties: Property[];
@@ -691,17 +692,11 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
                               {canEdit && (
                                 <PurgeOnly><IconActionButton action="delete"
                                   type="button"
-                                  onClick={() =>
-                                    confirmDeleteId === item.id
-                                      ? void handleDeleteItem(item.id)
-                                      : setConfirmDeleteId(item.id)
-                                  }
-                                  data-tooltip={confirmDeleteId === item.id ? 'Bekräfta radering' : 'Ta bort'}
+                                  onClick={() => setConfirmDeleteId(item.id)}
+                                  data-tooltip="Ta bort"
                                   data-tooltip-align="right"
-                                  aria-label={confirmDeleteId === item.id ? 'Bekräfta radering' : 'Ta bort'}
-                                  className={`ds-icon-btn cursor-pointer ${
-                                    confirmDeleteId === item.id ? 'ds-btn-danger' : 'ds-btn-secondary'
-                                  }`}
+                                  aria-label="Ta bort"
+                                  className="ds-icon-btn ds-btn-secondary cursor-pointer"
                                 >
                                   <Trash2 className="w-4 h-4" />
                                 </IconActionButton></PurgeOnly>
@@ -1369,15 +1364,11 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
                     {editingId && (
                       <PurgeOnly><IconActionButton action="delete"
                         type="button"
-                        onClick={() =>
-                          confirmDeleteId === editingId
-                            ? void handleDeleteItem(editingId)
-                            : setConfirmDeleteId(editingId)
-                        }
+                        onClick={() => setConfirmDeleteId(editingId)}
                         className="ds-btn-danger cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
-                        <span>{confirmDeleteId === editingId ? 'Bekräfta radering' : 'Ta bort'}</span>
+                        <span>Ta bort</span>
                       </IconActionButton></PurgeOnly>
                     )}
                   </div>
@@ -1391,6 +1382,27 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
         </div>,
         document.body
       )}
+
+      <DeleteConfirmDialog
+        open={Boolean(confirmDeleteId)}
+        title="Ta bort inventeringspost?"
+        itemLabel={
+          confirmDeleteId
+            ? (() => {
+                const target = items.find((x) => x.id === confirmDeleteId);
+                return target
+                  ? [target.objectNo, target.propertyName, target.occupancyName].filter(Boolean).join(' · ')
+                  : undefined;
+              })()
+            : undefined
+        }
+        onCancel={() => setConfirmDeleteId(null)}
+        onConfirm={() => {
+          if (confirmDeleteId) {
+            void handleDeleteItem(confirmDeleteId);
+          }
+        }}
+      />
 
       {/* MODAL: LOCAL CSV IMPORT */}
       {importModalOpen &&

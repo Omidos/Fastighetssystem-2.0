@@ -1,6 +1,7 @@
 import { IconActionButton } from './IconActionButton';
 import React, { useCallback, useEffect, useRef, useState, type CSSProperties, type PropsWithChildren } from 'react';
 import { GripHorizontal, HelpCircle, Maximize2, Minimize2, PanelLeft, PanelRight, RotateCcw, X } from 'lucide-react';
+import { isSplitPaneChild, snapWorkspaceWindow } from './SplitWorkspaceShell.tsx';
 import './detailDialogScroll.css';
 
 type WindowState = 'normal' | 'maximized' | 'dock-left' | 'dock-right';
@@ -53,12 +54,20 @@ export function DetailDialogPanel({
     windowState !== 'normal' || offset.x !== 0 || offset.y !== 0 || customSize !== null;
 
   const resetWindow = useCallback(() => {
-    setWindowState('normal');
+    setWindowState((prev) => {
+      if (prev === 'dock-left' || prev === 'dock-right') {
+        snapWorkspaceWindow('none');
+      }
+      return 'normal';
+    });
     setOffset({ x: 0, y: 0 });
     setCustomSize(null);
   }, []);
 
   const handleWindowClose = useCallback(() => {
+    if (windowState === 'dock-left' || windowState === 'dock-right') {
+      snapWorkspaceWindow('none');
+    }
     if (onClose) {
       onClose();
       return;
@@ -71,7 +80,7 @@ export function DetailDialogPanel({
       return;
     }
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-  }, [onClose]);
+  }, [onClose, windowState]);
 
   // Återställ automatiskt om skärmen krymps till mobilstorlek så inget hamnar utanför.
   useEffect(() => {
@@ -100,6 +109,9 @@ export function DetailDialogPanel({
     const originY = windowState === 'normal' ? offset.y : 0;
 
     if (windowState !== 'normal') {
+      if (windowState === 'dock-left' || windowState === 'dock-right') {
+        snapWorkspaceWindow('none');
+      }
       setWindowState('normal');
     }
 
@@ -167,9 +179,9 @@ export function DetailDialogPanel({
   if (windowState === 'normal') {
     if (customSize) {
       windowStyle.width = `${customSize.width}px`;
-      windowStyle.maxWidth = 'calc(100vw - 24px)';
+      windowStyle.maxWidth = 'calc(100% - 24px)';
       windowStyle.height = `${customSize.height}px`;
-      windowStyle.maxHeight = 'calc(100dvh - 24px)';
+      windowStyle.maxHeight = 'calc(100% - 24px)';
     }
     if (offset.x !== 0 || offset.y !== 0) {
       windowStyle.transform = `translate3d(${offset.x}px, ${offset.y}px, 0)`;
@@ -177,13 +189,11 @@ export function DetailDialogPanel({
   }
 
   const stateClass =
-    windowState === 'maximized'
+    windowState === 'maximized' || windowState === 'dock-left' || windowState === 'dock-right'
       ? ' ds-detail-dialog--maximized'
-      : windowState === 'dock-left'
-        ? ' ds-detail-dialog--docked ds-detail-dialog--dock-left'
-        : windowState === 'dock-right'
-          ? ' ds-detail-dialog--docked ds-detail-dialog--dock-right'
-          : '';
+      : '';
+
+  const showSnapButtons = !isSplitPaneChild();
 
   return (
     <div
@@ -196,7 +206,14 @@ export function DetailDialogPanel({
       <div
         className="ds-modal-window-bar hidden sm:flex items-center justify-between gap-2 px-2.5 select-none shrink-0"
         onPointerDown={startDrag}
-        onDoubleClick={() => setWindowState((prev) => (prev === 'maximized' ? 'normal' : 'maximized'))}
+        onDoubleClick={() => {
+          if (windowState === 'dock-left' || windowState === 'dock-right') {
+            snapWorkspaceWindow('none');
+            setWindowState('normal');
+          } else {
+            setWindowState((prev) => (prev === 'maximized' ? 'normal' : 'maximized'));
+          }
+        }}
         title="Dra för att flytta · Dubbelklicka för att maximera"
       >
         <div className="flex items-center gap-1.5 min-w-0 text-[11px] font-medium" style={{ color: 'var(--ds-muted)' }}>
@@ -214,29 +231,56 @@ export function DetailDialogPanel({
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           )}
+          {showSnapButtons && (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  if (windowState === 'dock-left') {
+                    setWindowState('normal');
+                    snapWorkspaceWindow('none');
+                  } else {
+                    setWindowState('dock-left');
+                    snapWorkspaceWindow('left');
+                  }
+                }}
+                className={`ds-modal-win-btn hidden xl:inline-flex cursor-pointer${windowState === 'dock-left' ? ' ds-modal-win-btn--active' : ''}`}
+                title={windowState === 'dock-left' ? 'Återställ från vänster halva' : 'Fäst på vänster halva och välj fönster bredvid (Snap Assist)'}
+                aria-label={windowState === 'dock-left' ? 'Återställ från vänster halva' : 'Fäst på vänster halva'}
+                aria-pressed={windowState === 'dock-left'}
+              >
+                <PanelLeft className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (windowState === 'dock-right') {
+                    setWindowState('normal');
+                    snapWorkspaceWindow('none');
+                  } else {
+                    setWindowState('dock-right');
+                    snapWorkspaceWindow('right');
+                  }
+                }}
+                className={`ds-modal-win-btn hidden xl:inline-flex cursor-pointer${windowState === 'dock-right' ? ' ds-modal-win-btn--active' : ''}`}
+                title={windowState === 'dock-right' ? 'Återställ från höger halva' : 'Fäst på höger halva och välj fönster bredvid (Snap Assist)'}
+                aria-label={windowState === 'dock-right' ? 'Återställ från höger halva' : 'Fäst på höger halva'}
+                aria-pressed={windowState === 'dock-right'}
+              >
+                <PanelRight className="w-3.5 h-3.5" aria-hidden="true" />
+              </button>
+            </>
+          )}
           <button
             type="button"
-            onClick={() => setWindowState((prev) => (prev === 'dock-left' ? 'normal' : 'dock-left'))}
-            className={`ds-modal-win-btn hidden xl:inline-flex cursor-pointer${windowState === 'dock-left' ? ' ds-modal-win-btn--active' : ''}`}
-            title={windowState === 'dock-left' ? 'Återställ från vänster halva' : 'Fäst på vänster halva'}
-            aria-label={windowState === 'dock-left' ? 'Återställ från vänster halva' : 'Fäst på vänster halva'}
-            aria-pressed={windowState === 'dock-left'}
-          >
-            <PanelLeft className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setWindowState((prev) => (prev === 'dock-right' ? 'normal' : 'dock-right'))}
-            className={`ds-modal-win-btn hidden xl:inline-flex cursor-pointer${windowState === 'dock-right' ? ' ds-modal-win-btn--active' : ''}`}
-            title={windowState === 'dock-right' ? 'Återställ från höger halva' : 'Fäst på höger halva'}
-            aria-label={windowState === 'dock-right' ? 'Återställ från höger halva' : 'Fäst på höger halva'}
-            aria-pressed={windowState === 'dock-right'}
-          >
-            <PanelRight className="w-3.5 h-3.5" aria-hidden="true" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setWindowState((prev) => (prev === 'maximized' ? 'normal' : 'maximized'))}
+            onClick={() => {
+              if (windowState === 'dock-left' || windowState === 'dock-right') {
+                snapWorkspaceWindow('none');
+                setWindowState('maximized');
+              } else {
+                setWindowState((prev) => (prev === 'maximized' ? 'normal' : 'maximized'));
+              }
+            }}
             className="ds-modal-win-btn cursor-pointer"
             title={windowState === 'maximized' ? 'Återställ storlek' : 'Maximera fönster'}
             aria-label={windowState === 'maximized' ? 'Återställ storlek' : 'Maximera fönster'}

@@ -187,44 +187,30 @@ html[data-theme="intranet"]:not([data-mode="dark"]) .ds-detail-tabs--chips .ds-d
     right: var(--ds-modal-edge);
   }
 
-  /* Maximerat läge */
+  /* Maximerat / Snappat läge (anpassar sig till 100% av eget fönster eller delad halva) */
   .ds-detail-dialog--maximized.ds-modal-panel,
-  html[data-theme="intranet"]:not([data-mode="dark"]) .ds-detail-dialog--maximized.ds-modal-panel {
-    width: calc(100vw - 24px) !important;
-    max-width: calc(100vw - 24px) !important;
-    height: calc(100dvh - 24px) !important;
-    max-height: calc(100dvh - 24px) !important;
+  html[data-theme="intranet"]:not([data-mode="dark"]) .ds-detail-dialog--maximized.ds-modal-panel,
+  .ds-generic-windowed--maximized.ds-modal-panel {
+    width: calc(100% - 24px) !important;
+    max-width: calc(100% - 24px) !important;
+    height: calc(100% - 24px) !important;
+    max-height: calc(100% - 24px) !important;
     transform: none !important;
   }
 
-  /* Fäst på vänster eller höger halva (bred/ultrawide skärm): andra halvan förblir synlig & klickbar */
-  .ds-modal-backdrop:has(.ds-detail-dialog--docked) {
-    background-color: transparent !important;
-    backdrop-filter: none !important;
-    -webkit-backdrop-filter: none !important;
-    pointer-events: none;
+  /* Alla övriga modaler (.ds-generic-windowed): dölj dubbelt stäng-kryss i huvudet på desktop */
+  .ds-generic-windowed button[aria-label^="Stäng"]:not(.ds-modal-win-close),
+  .ds-generic-windowed button[title^="Stäng"]:not(.ds-modal-win-close) {
+    display: none;
   }
 
-  .ds-detail-dialog--docked.ds-modal-panel,
-  html[data-theme="intranet"]:not([data-mode="dark"]) .ds-detail-dialog--docked.ds-modal-panel {
-    position: fixed !important;
-    top: 12px;
-    width: calc(50vw - 18px) !important;
-    max-width: calc(50vw - 18px) !important;
-    height: calc(100dvh - 24px) !important;
-    max-height: calc(100dvh - 24px) !important;
-    transform: none !important;
-    pointer-events: auto;
-  }
-
-  .ds-detail-dialog--dock-left.ds-modal-panel {
-    left: 12px;
-    right: auto;
-  }
-
-  .ds-detail-dialog--dock-right.ds-modal-panel {
-    right: 12px;
-    left: auto;
+  /* Inuti delad vy (50/50 halva): håll alltid modaler snyggt inom halvan */
+  .ds-split-pane .ds-detail-dialog.ds-modal-panel,
+  html[data-theme="intranet"]:not([data-mode="dark"]) .ds-split-pane .ds-detail-dialog.ds-modal-panel {
+    width: min(1020px, calc(100% - 24px));
+    max-width: calc(100% - 24px);
+    height: min(740px, calc(100% - 24px));
+    max-height: calc(100% - 24px);
   }
 
   /* Storlekshandtag (höger, botten, hörn) */

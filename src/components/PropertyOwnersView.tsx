@@ -18,6 +18,7 @@ import {
 import type { Property, PropertyOwner } from '../types/index.ts';
 import { useViewMode, ViewModeToggle } from './ViewModeToggle.tsx';
 import { StandardExportButton, type StandardExportSheet } from './StandardExportButton.tsx';
+import { DeleteConfirmDialog } from './DeleteConfirmDialog.tsx';
 
 interface PropertyOwnersViewProps {
   owners: PropertyOwner[];
@@ -1089,27 +1090,15 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
                 style={{ borderColor: 'var(--ds-border-soft)' }}
               >
                 {editingOwner && onDeleteOwner ? (
-                  confirmDeleteId === editingOwner.id ? (
-                    <button
-                      type="button"
-                      disabled={saving}
-                      onClick={() => handleDeleteOwner(editingOwner.id)}
-                      className="ds-btn-secondary text-rose-700 border-rose-300 cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                      <span>Bekräfta borttagning</span>
-                    </button>
-                  ) : (
-                    <IconActionButton action="delete"
-                      type="button"
-                      onClick={() => setConfirmDeleteId(editingOwner.id)}
-                      data-tooltip="Ta bort fastighetsägare"
-                      aria-label="Ta bort fastighetsägare"
-                      className="ds-icon-btn ds-btn-secondary text-rose-600 cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </IconActionButton>
-                  )
+                  <IconActionButton action="delete"
+                    type="button"
+                    onClick={() => setConfirmDeleteId(editingOwner.id)}
+                    data-tooltip="Ta bort fastighetsägare"
+                    aria-label="Ta bort fastighetsägare"
+                    className="ds-icon-btn ds-btn-secondary text-rose-600 cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </IconActionButton>
                 ) : (
                   <span />
                 )}
@@ -1240,6 +1229,16 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
         </div>,
         document.body
       )}
+      <DeleteConfirmDialog
+        open={Boolean(confirmDeleteId)}
+        title="Ta bort fastighetsägare?"
+        itemLabel={owners.find((o) => o.id === confirmDeleteId)?.name}
+        busy={saving}
+        onCancel={() => setConfirmDeleteId(null)}
+        onConfirm={() => {
+          if (confirmDeleteId) void handleDeleteOwner(confirmDeleteId);
+        }}
+      />
     </div>
   );
 };

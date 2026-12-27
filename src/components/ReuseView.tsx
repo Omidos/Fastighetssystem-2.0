@@ -1,5 +1,6 @@
 import { IconActionButton } from './IconActionButton';
 import { PurgeOnly } from './PurgeAccess.tsx';
+import { DeleteConfirmDialog } from './DeleteConfirmDialog.tsx';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -691,26 +692,16 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                             >
                               <Pencil className="w-3.5 h-3.5" />
                             </IconActionButton>
-                            {confirmDeleteId === item.id ? (
-                              <PurgeOnly><button
-                                type="button"
-                                onClick={() => void handleDelete(item.id)}
-                                className="px-2 py-1 text-[11px] font-semibold rounded bg-red-600 text-white hover:bg-red-700 cursor-pointer"
-                              >
-                                Ta bort?
-                              </button></PurgeOnly>
-                            ) : (
-                              <PurgeOnly><IconActionButton action="delete"
-                                type="button"
-                                onClick={() => setConfirmDeleteId(item.id)}
-                                data-tooltip="Ta bort"
-                                data-tooltip-align="right"
-                                aria-label={`Ta bort ${item.title}`}
-                                className="ds-icon-btn w-7 h-7 rounded-md text-slate-400 hover:text-red-600 hover:bg-slate-100 cursor-pointer"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </IconActionButton></PurgeOnly>
-                            )}
+                            <PurgeOnly><IconActionButton action="delete"
+                              type="button"
+                              onClick={() => setConfirmDeleteId(item.id)}
+                              data-tooltip="Ta bort"
+                              data-tooltip-align="right"
+                              aria-label={`Ta bort ${item.title}`}
+                              className="ds-icon-btn w-7 h-7 rounded-md text-slate-400 hover:text-red-600 hover:bg-slate-100 cursor-pointer"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </IconActionButton></PurgeOnly>
                           </div>
                         </td>
                       )}
@@ -1038,6 +1029,15 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
           </div>,
           document.body
         )}
+      <DeleteConfirmDialog
+        open={Boolean(confirmDeleteId)}
+        title="Ta bort återbrukspost?"
+        itemLabel={items.find((x) => x.id === confirmDeleteId)?.title}
+        onCancel={() => setConfirmDeleteId(null)}
+        onConfirm={() => {
+          if (confirmDeleteId) void handleDelete(confirmDeleteId);
+        }}
+      />
     </div>
   );
 };
