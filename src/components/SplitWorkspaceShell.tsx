@@ -137,16 +137,16 @@ function enhanceGenericModalPanel(panel: HTMLElement): void {
   let helpOpen = false;
 
   const bar = document.createElement('div');
-  bar.className = 'ds-modal-window-bar ds-generic-window-bar hidden sm:flex items-center justify-between gap-2 px-2.5 select-none shrink-0';
+  bar.className = 'ds-modal-window-bar ds-generic-window-bar flex items-center justify-between gap-2 px-2.5 select-none shrink-0';
   bar.title = 'Dra för att flytta · Dubbelklicka för att maximera';
 
   const leftWrap = document.createElement('div');
-  leftWrap.className = 'flex items-center gap-1.5 min-w-0';
+  leftWrap.className = 'hidden sm:flex items-center gap-1.5 min-w-0';
   leftWrap.style.color = 'var(--ds-muted)';
   leftWrap.innerHTML = ICON_GRIP;
 
   const actions = document.createElement('div');
-  actions.className = 'flex items-center gap-1 shrink-0';
+  actions.className = 'flex items-center gap-1.5 sm:gap-1 ml-auto shrink-0';
 
   const mkBtn = (html: string, title: string, extraClass = '') => {
     const b = document.createElement('button');
@@ -158,10 +158,10 @@ function enhanceGenericModalPanel(panel: HTMLElement): void {
     return b;
   };
 
-  const resetBtn = mkBtn(ICON_RESET, 'Återställ storlek och position');
+  const resetBtn = mkBtn(ICON_RESET, 'Återställ storlek och position', 'hidden sm:inline-flex');
   resetBtn.style.display = 'none';
   const helpBtn = mkBtn(ICON_HELP, 'Hjälp om den här dialogrutan');
-  const maxBtn = mkBtn(ICON_MAX, 'Maximera fönster');
+  const maxBtn = mkBtn(ICON_MAX, 'Maximera fönster', 'hidden sm:inline-flex');
   const closeBtn = mkBtn(ICON_CLOSE, 'Stäng fönster', 'ds-modal-win-close');
 
   // Flytande skuggad hjälpruta (samma som i DetailDialogPanel)

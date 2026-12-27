@@ -110,11 +110,60 @@ html[data-theme="intranet"]:not([data-mode="dark"]) .ds-detail-tabs--chips .ds-d
 }
 
 /* ==========================================================================
-   FÖNSTERFRIHET PÅ DESKTOP (flytta, ändra storlek, maximera, minimera, återställ)
-   Påverkar inte mobil (< 640px) eller korta skärmar (<= 520px).
+   ENHETTLIG TOPPLIST PÅ ALLA SKÄRMAR (? och × alltid längst upp till höger)
+   + FÖNSTERFRIHET PÅ DESKTOP (flytta, ändra storlek, maximera, återställ).
    ========================================================================== */
+.ds-modal-window-bar {
+  height: 36px;
+  background-color: var(--ds-surface-2);
+  border-bottom: 1px solid var(--ds-border-soft);
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+
+.ds-modal-win-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ds-muted);
+  background: transparent;
+  transition: background-color 0.14s ease, color 0.14s ease;
+}
+
+.ds-modal-win-btn:hover {
+  background-color: var(--ds-surface-3);
+  color: var(--ds-ink-strong);
+}
+
+.ds-modal-win-btn--active {
+  background-color: var(--ds-accent-soft);
+  color: var(--ds-accent);
+}
+
+.ds-modal-win-close:hover {
+  background-color: var(--ds-danger);
+  color: #ffffff;
+}
+
+/* På alla skärmar bor ? och × tillsammans längst upp till höger i topplisten.
+   Dölj den gamla absolutpositionerade ?-knappen och det dubbla krysset i huvudet
+   så åtgärdsikonerna alltid ligger i en ren rad utan överlapp eller glapp. */
+.ds-detail-dialog--windowed .ds-detail-dialog-header button[aria-label^="Stäng"],
+.ds-detail-dialog--windowed .ds-detail-help-btn,
+.ds-detail-dialog--windowed .ds-detail-help-btn--reserved,
+.ds-generic-windowed button[aria-label^="Stäng"]:not(.ds-modal-win-close):not(.ds-generic-help-close),
+.ds-generic-windowed button[title^="Stäng"]:not(.ds-modal-win-close):not(.ds-generic-help-close) {
+  display: none;
+}
+
+.ds-detail-dialog--windowed .ds-detail-dialog-header {
+  padding-right: 1rem !important;
+}
+
 @media (max-width: 639px), (max-height: 520px) {
-  .ds-modal-window-bar,
   .ds-modal-resize-e,
   .ds-modal-resize-s,
   .ds-modal-resize-se {
@@ -147,10 +196,6 @@ html[data-theme="intranet"]:not([data-mode="dark"]) .ds-detail-tabs--chips .ds-d
 
   .ds-modal-window-bar {
     height: 28px;
-    background-color: var(--ds-surface-2);
-    border-bottom: 1px solid var(--ds-border-soft);
-    border-top-left-radius: inherit;
-    border-top-right-radius: inherit;
     cursor: grab;
   }
 
@@ -161,37 +206,6 @@ html[data-theme="intranet"]:not([data-mode="dark"]) .ds-detail-tabs--chips .ds-d
   .ds-modal-win-btn {
     width: 22px;
     height: 22px;
-    border-radius: 6px;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--ds-muted);
-    background: transparent;
-    transition: background-color 0.14s ease, color 0.14s ease;
-  }
-
-  .ds-modal-win-btn:hover {
-    background-color: var(--ds-surface-3);
-    color: var(--ds-ink-strong);
-  }
-
-  .ds-modal-win-btn--active {
-    background-color: var(--ds-accent-soft);
-    color: var(--ds-accent);
-  }
-
-  .ds-modal-win-close:hover {
-    background-color: var(--ds-danger);
-    color: #ffffff;
-  }
-
-  /* På desktop bor ?, Maximera och × tillsammans längst upp till höger i fönsterlisten.
-     Dölj det dubbla krysset och den gamla ?-knappen i huvudet så alla huvuds-ikoner
-     ligger rent mot högerkanten utan tom lucka. */
-  .ds-detail-dialog--windowed .ds-detail-dialog-header button[aria-label^="Stäng"],
-  .ds-detail-dialog--windowed .ds-detail-help-btn,
-  .ds-detail-dialog--windowed .ds-detail-help-btn--reserved {
-    display: none;
   }
 
   .ds-detail-dialog--windowed .ds-detail-dialog-header {
@@ -209,16 +223,11 @@ html[data-theme="intranet"]:not([data-mode="dark"]) .ds-detail-tabs--chips .ds-d
     transform: none !important;
   }
 
-  /* Alla övriga modaler (.ds-generic-windowed): garantera rullning och dölj dubbelt stäng-kryss i huvudet på desktop */
+  /* Alla övriga modaler (.ds-generic-windowed): garantera rullning på desktop */
   .ds-generic-windowed.ds-modal-panel {
     max-height: calc(100dvh - 24px);
     overflow-y: auto;
     scrollbar-gutter: stable;
-  }
-
-  .ds-generic-windowed button[aria-label^="Stäng"]:not(.ds-modal-win-close):not(.ds-generic-help-close),
-  .ds-generic-windowed button[title^="Stäng"]:not(.ds-modal-win-close):not(.ds-generic-help-close) {
-    display: none;
   }
 
   /* Storlekshandtag (höger, botten, hörn) */
@@ -273,10 +282,10 @@ html[data-theme="intranet"]:not([data-mode="dark"]) .ds-detail-tabs--chips .ds-d
 /* Flytande hjälpruta under ?-knappen — knuffar aldrig bort huvudet eller ikoner */
 .ds-detail-help-popover {
   position: absolute;
-  top: calc(1rem + var(--ds-ctl-h, 36px) + 8px);
-  right: var(--ds-modal-edge, 1.25rem);
+  top: 42px;
+  right: 10px;
   z-index: 35;
-  width: min(420px, calc(100% - 2rem));
+  width: min(420px, calc(100% - 20px));
   max-height: min(60dvh, 420px);
   overflow-y: auto;
   background-color: var(--ds-surface-solid, var(--ds-modal-bg));

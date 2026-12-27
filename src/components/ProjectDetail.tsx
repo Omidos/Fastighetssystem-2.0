@@ -218,9 +218,9 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
     >
       <DetailDialogPanel key={project.id} reserveHelpSpace helpTitle="Projekt" helpText="Projektkontakter och flytt visas först. Åtgärder finns direkt i ikonraden; flikarna är ikoner med förklaring vid hovring.">
       <header className="ds-detail-dialog-header px-4 sm:px-5 pt-4 pb-3 space-y-3">
-      {/* En ren rad: titel vänster, åtgärdsikoner + kryss höger (? har egen plats längst ut) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
-        <span className="text-sm font-semibold min-w-0 flex-1 truncate" style={{ color: 'var(--ds-ink-strong)' }} title={project.name}>
+      {/* En ren rad: på mobil ligger ikonraden alltid längst upp, på desktop titel vänster & ikoner höger */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-1">
+        <span className="text-base sm:text-sm font-semibold min-w-0 flex-1 break-words sm:truncate" style={{ color: 'var(--ds-ink-strong)' }} title={project.name}>
           {project.name}
           {(() => {
             const lock = getRecordLockState(project, activeUserName);
@@ -232,7 +232,7 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
             ) : null;
           })()}
         </span>
-        <div className="ds-action-row ds-project-action-bar justify-end">
+        <div className="ds-action-row ds-project-action-bar order-first sm:order-none justify-start sm:justify-end">
           <IconActionButton action="export" type="button" onClick={() => exportProjectReportPdf({ project, property, tasks, documents, meetings })}
             className="ds-btn-secondary ds-icon-btn cursor-pointer" title="Exportera projektrapport till PDF"
             aria-label="Exportera projektrapport till PDF" data-tooltip="PDF-rapport" data-tooltip-align="right">

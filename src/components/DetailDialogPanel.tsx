@@ -187,22 +187,24 @@ export function DetailDialogPanel({
       style={windowStyle}
       onMouseDown={(event) => event.stopPropagation()}
     >
-      {/* Fönsterlist (endast desktop): dra för att flytta, ?, Maximera och × på samma nivå */}
+      {/* Enhetlig fönsterlist på alla skärmar: ? och × alltid längst upp till höger; dra/maximera på desktop */}
       <div
-        className="ds-modal-window-bar hidden sm:flex items-center justify-between gap-2 px-2.5 select-none shrink-0"
+        className="ds-modal-window-bar flex items-center justify-between gap-2 px-2.5 select-none shrink-0"
         onPointerDown={startDrag}
-        onDoubleClick={() => setWindowState((prev) => (prev === 'maximized' ? 'normal' : 'maximized'))}
+        onDoubleClick={() => {
+          if (isDesktopViewport()) setWindowState((prev) => (prev === 'maximized' ? 'normal' : 'maximized'));
+        }}
         title="Dra för att flytta · Dubbelklicka för att maximera"
       >
         <div className="flex items-center gap-1.5 min-w-0 text-[11px] font-medium" style={{ color: 'var(--ds-muted)' }}>
-          <GripHorizontal className="w-3.5 h-3.5 opacity-60 shrink-0" aria-hidden="true" />
+          <GripHorizontal className="hidden sm:block w-3.5 h-3.5 opacity-60 shrink-0" aria-hidden="true" />
         </div>
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-1 shrink-0">
           {isCustomized && (
             <button
               type="button"
               onClick={resetWindow}
-              className="ds-modal-win-btn cursor-pointer"
+              className="ds-modal-win-btn hidden sm:inline-flex cursor-pointer"
               title="Återställ storlek och position"
               aria-label="Återställ storlek och position"
             >
@@ -218,12 +220,12 @@ export function DetailDialogPanel({
             aria-expanded={helpOpen}
             aria-pressed={helpOpen}
           >
-            <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
+            <HelpCircle className="w-4 h-4 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={() => setWindowState((prev) => (prev === 'maximized' ? 'normal' : 'maximized'))}
-            className="ds-modal-win-btn cursor-pointer"
+            className="ds-modal-win-btn hidden sm:inline-flex cursor-pointer"
             title={windowState === 'maximized' ? 'Återställ storlek' : 'Maximera fönster'}
             aria-label={windowState === 'maximized' ? 'Återställ storlek' : 'Maximera fönster'}
           >
@@ -240,7 +242,7 @@ export function DetailDialogPanel({
             title="Stäng fönster"
             aria-label="Stäng fönster"
           >
-            <X className="w-3.5 h-3.5" aria-hidden="true" />
+            <X className="w-4 h-4 sm:w-3.5 sm:h-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>

@@ -1365,7 +1365,7 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
               {statusError && <p role="alert" className="text-xs" style={{ color: 'var(--ds-danger)' }}>{statusError}</p>}
             </div>
 
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="order-first sm:order-none w-full sm:w-auto flex flex-wrap items-center gap-1.5">
               <IconActionButton action="export"
                 type="button"
                 onClick={() =>
