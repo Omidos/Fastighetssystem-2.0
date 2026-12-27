@@ -1,10 +1,9 @@
 import { IconActionButton } from './IconActionButton';
 import React, { useCallback, useEffect, useRef, useState, type CSSProperties, type PropsWithChildren } from 'react';
-import { GripHorizontal, HelpCircle, Maximize2, Minimize2, PanelLeft, PanelRight, RotateCcw, X } from 'lucide-react';
-import { isSplitPaneChild, snapWorkspaceWindow } from './SplitWorkspaceShell.tsx';
+import { GripHorizontal, HelpCircle, Maximize2, Minimize2, RotateCcw, X } from 'lucide-react';
 import './detailDialogScroll.css';
 
-type WindowState = 'normal' | 'maximized' | 'dock-left' | 'dock-right';
+type WindowState = 'normal' | 'maximized';
 type ResizeDir = 'e' | 's' | 'se';
 
 const MIN_W = 420;
@@ -22,8 +21,8 @@ function isDesktopViewport(): boolean {
  * A wide dialog scrolls its body; a compact dialog scrolls header and body together.
  * Every dialog gets a discreet "?" — Fastighetshjälpen explains the dialog on demand,
  * never as a forced tour.
- * On desktop, dialogs support drag-to-move, manual resize, left/right half docking,
- * maximize, restore, and a top-right window close button.
+ * On desktop, dialogs support drag-to-move, manual resize, maximize, restore,
+ * and place ?, Maximize and Close (X) on the same top-right window bar level.
  */
 export function DetailDialogPanel({
   children,
@@ -54,20 +53,12 @@ export function DetailDialogPanel({
     windowState !== 'normal' || offset.x !== 0 || offset.y !== 0 || customSize !== null;
 
   const resetWindow = useCallback(() => {
-    setWindowState((prev) => {
-      if (prev === 'dock-left' || prev === 'dock-right') {
-        snapWorkspaceWindow('none');
-      }
-      return 'normal';
-    });
+    setWindowState('normal');
     setOffset({ x: 0, y: 0 });
     setCustomSize(null);
   }, []);
 
   const handleWindowClose = useCallback(() => {
-    if (windowState === 'dock-left' || windowState === 'dock-right') {
-      snapWorkspaceWindow('none');
-    }
     if (onClose) {
       onClose();
       return;
@@ -80,7 +71,7 @@ export function DetailDialogPanel({
       return;
     }
     window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-  }, [onClose, windowState]);
+  }, [onClose]);
 
   // Återställ automatiskt om skärmen krymps till mobilstorlek så inget hamnar utanför.
   useEffect(() => {
@@ -109,9 +100,6 @@ export function DetailDialogPanel({
     const originY = windowState === 'normal' ? offset.y : 0;
 
     if (windowState !== 'normal') {
-      if (windowState === 'dock-left' || windowState === 'dock-right') {
-        snapWorkspaceWindow('none');
-      }
       setWindowState('normal');
     }
 
@@ -179,41 +167,27 @@ export function DetailDialogPanel({
   if (windowState === 'normal') {
     if (customSize) {
       windowStyle.width = `${customSize.width}px`;
-      windowStyle.maxWidth = 'calc(100% - 24px)';
+      windowStyle.maxWidth = 'calc(100vw - 24px)';
       windowStyle.height = `${customSize.height}px`;
-      windowStyle.maxHeight = 'calc(100% - 24px)';
+      windowStyle.maxHeight = 'calc(100dvh - 24px)';
     }
     if (offset.x !== 0 || offset.y !== 0) {
       windowStyle.transform = `translate3d(${offset.x}px, ${offset.y}px, 0)`;
     }
   }
 
-  const stateClass =
-    windowState === 'maximized' || windowState === 'dock-left' || windowState === 'dock-right'
-      ? ' ds-detail-dialog--maximized'
-      : '';
-
-  const showSnapButtons = !isSplitPaneChild();
-
   return (
     <div
       ref={panelRef}
-      className={`relative ds-modal-panel ds-detail-dialog ds-detail-dialog-scroll-safe ds-detail-dialog--windowed ${className}${reserveHelpSpace ? ' ds-detail-dialog--help-reserve' : ''}${stateClass}`}
+      className={`relative ds-modal-panel ds-detail-dialog ds-detail-dialog-scroll-safe ds-detail-dialog--windowed ${className}${reserveHelpSpace ? ' ds-detail-dialog--help-reserve' : ''}${windowState === 'maximized' ? ' ds-detail-dialog--maximized' : ''}`}
       style={windowStyle}
       onMouseDown={(event) => event.stopPropagation()}
     >
-      {/* Fönsterlist (endast desktop): dra för att flytta, dubbelklicka för att maximera, krysset längst upp till höger */}
+      {/* Fönsterlist (endast desktop): dra för att flytta, ?, Maximera och × på samma nivå */}
       <div
         className="ds-modal-window-bar hidden sm:flex items-center justify-between gap-2 px-2.5 select-none shrink-0"
         onPointerDown={startDrag}
-        onDoubleClick={() => {
-          if (windowState === 'dock-left' || windowState === 'dock-right') {
-            snapWorkspaceWindow('none');
-            setWindowState('normal');
-          } else {
-            setWindowState((prev) => (prev === 'maximized' ? 'normal' : 'maximized'));
-          }
-        }}
+        onDoubleClick={() => setWindowState((prev) => (prev === 'maximized' ? 'normal' : 'maximized'))}
         title="Dra för att flytta · Dubbelklicka för att maximera"
       >
         <div className="flex items-center gap-1.5 min-w-0 text-[11px] font-medium" style={{ color: 'var(--ds-muted)' }}>
@@ -231,56 +205,20 @@ export function DetailDialogPanel({
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
           )}
-          {showSnapButtons && (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  if (windowState === 'dock-left') {
-                    setWindowState('normal');
-                    snapWorkspaceWindow('none');
-                  } else {
-                    setWindowState('dock-left');
-                    snapWorkspaceWindow('left');
-                  }
-                }}
-                className={`ds-modal-win-btn hidden xl:inline-flex cursor-pointer${windowState === 'dock-left' ? ' ds-modal-win-btn--active' : ''}`}
-                title={windowState === 'dock-left' ? 'Återställ från vänster halva' : 'Fäst på vänster halva och välj fönster bredvid (Snap Assist)'}
-                aria-label={windowState === 'dock-left' ? 'Återställ från vänster halva' : 'Fäst på vänster halva'}
-                aria-pressed={windowState === 'dock-left'}
-              >
-                <PanelLeft className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  if (windowState === 'dock-right') {
-                    setWindowState('normal');
-                    snapWorkspaceWindow('none');
-                  } else {
-                    setWindowState('dock-right');
-                    snapWorkspaceWindow('right');
-                  }
-                }}
-                className={`ds-modal-win-btn hidden xl:inline-flex cursor-pointer${windowState === 'dock-right' ? ' ds-modal-win-btn--active' : ''}`}
-                title={windowState === 'dock-right' ? 'Återställ från höger halva' : 'Fäst på höger halva och välj fönster bredvid (Snap Assist)'}
-                aria-label={windowState === 'dock-right' ? 'Återställ från höger halva' : 'Fäst på höger halva'}
-                aria-pressed={windowState === 'dock-right'}
-              >
-                <PanelRight className="w-3.5 h-3.5" aria-hidden="true" />
-              </button>
-            </>
-          )}
           <button
             type="button"
-            onClick={() => {
-              if (windowState === 'dock-left' || windowState === 'dock-right') {
-                snapWorkspaceWindow('none');
-                setWindowState('maximized');
-              } else {
-                setWindowState((prev) => (prev === 'maximized' ? 'normal' : 'maximized'));
-              }
-            }}
+            onClick={() => setHelpOpen((v) => !v)}
+            className={`ds-modal-win-btn cursor-pointer${helpOpen ? ' ds-modal-win-btn--active' : ''}`}
+            title={helpOpen ? 'Stäng hjälprutan' : 'Hjälp om den här dialogrutan'}
+            aria-label="Hjälp om den här dialogrutan"
+            aria-expanded={helpOpen}
+            aria-pressed={helpOpen}
+          >
+            <HelpCircle className="w-3.5 h-3.5" aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            onClick={() => setWindowState((prev) => (prev === 'maximized' ? 'normal' : 'maximized'))}
             className="ds-modal-win-btn cursor-pointer"
             title={windowState === 'maximized' ? 'Återställ storlek' : 'Maximera fönster'}
             aria-label={windowState === 'maximized' ? 'Återställ storlek' : 'Maximera fönster'}
@@ -303,6 +241,7 @@ export function DetailDialogPanel({
         </div>
       </div>
 
+      {/* Mobil-hjälpknapp (döljs på desktop där ? sitter i fönsterlisten på samma nivå som ×) */}
       <IconActionButton action="help"
         type="button"
         className={`ds-icon-btn ${helpOpen ? 'ds-btn-primary' : 'ds-btn-secondary'} ds-detail-help-btn absolute top-4 z-20 cursor-pointer${reserveHelpSpace ? ' ds-detail-help-btn--reserved' : ''}`}

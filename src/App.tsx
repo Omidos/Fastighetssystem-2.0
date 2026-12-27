@@ -416,7 +416,6 @@ export default function App() {
     try {
       const url = new URL(window.location.href);
       const shortcut = url.searchParams.get('shortcut');
-      const snapView = url.searchParams.get('snapView');
 
       let consumed = false;
       if (shortcut === 'new-workorder') {
@@ -434,13 +433,6 @@ export default function App() {
         setCurrentView('projects');
         url.searchParams.delete('shortcut');
         consumed = true;
-      } else if (
-        snapView &&
-        ['dashboard', 'properties', 'projects', 'workorders', 'passageInventory', 'economy', 'guides', 'settings'].includes(snapView)
-      ) {
-        setCurrentView(snapView as AppView);
-        url.searchParams.delete('snapView');
-        consumed = true;
       }
 
       if (consumed) {
@@ -451,12 +443,6 @@ export default function App() {
       // ignore malformed URL
     }
   }, [isAuthenticated]);
-
-  useEffect(() => {
-    if (typeof document !== 'undefined') {
-      document.documentElement.dataset.currentView = currentView;
-    }
-  }, [currentView]);
   const hasUnsavedInputRef = useRef<boolean>(false);
   const wasLoadingRef = useRef<boolean>(false);
   const [mainFadeIn, setMainFadeIn] = useState<boolean>(false);

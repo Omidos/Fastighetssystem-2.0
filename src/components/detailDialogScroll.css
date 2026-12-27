@@ -171,46 +171,34 @@ html[data-theme="intranet"]:not([data-mode="dark"]) .ds-detail-tabs--chips .ds-d
     color: #ffffff;
   }
 
-  /* På desktop bor stäng-krysset längst upp till höger i fönsterlisten (som på ett vanligt fönster).
-     Dölj det dubbla krysset i dialoghuvudet och låt ? sitta rent längst ut till höger i huvudet. */
-  .ds-detail-dialog--windowed .ds-detail-dialog-header button[aria-label^="Stäng"] {
+  /* På desktop bor ?, Maximera och × tillsammans längst upp till höger i fönsterlisten.
+     Dölj det dubbla krysset och den gamla ?-knappen i huvudet så alla huvuds-ikoner
+     ligger rent mot högerkanten utan tom lucka. */
+  .ds-detail-dialog--windowed .ds-detail-dialog-header button[aria-label^="Stäng"],
+  .ds-detail-dialog--windowed .ds-detail-help-btn,
+  .ds-detail-dialog--windowed .ds-detail-help-btn--reserved {
     display: none;
   }
 
   .ds-detail-dialog--windowed .ds-detail-dialog-header {
-    padding-right: calc(var(--ds-modal-edge) + var(--ds-ctl-h, 36px) + var(--ds-modal-gap)) !important;
+    padding-right: var(--ds-modal-edge) !important;
   }
 
-  .ds-detail-dialog--windowed .ds-detail-help-btn,
-  .ds-detail-dialog--windowed .ds-detail-help-btn--reserved {
-    top: calc(1rem + 28px);
-    right: var(--ds-modal-edge);
-  }
-
-  /* Maximerat / Snappat läge (anpassar sig till 100% av eget fönster eller delad halva) */
+  /* Maximerat läge */
   .ds-detail-dialog--maximized.ds-modal-panel,
   html[data-theme="intranet"]:not([data-mode="dark"]) .ds-detail-dialog--maximized.ds-modal-panel,
   .ds-generic-windowed--maximized.ds-modal-panel {
-    width: calc(100% - 24px) !important;
-    max-width: calc(100% - 24px) !important;
-    height: calc(100% - 24px) !important;
-    max-height: calc(100% - 24px) !important;
+    width: calc(100vw - 24px) !important;
+    max-width: calc(100vw - 24px) !important;
+    height: calc(100dvh - 24px) !important;
+    max-height: calc(100dvh - 24px) !important;
     transform: none !important;
   }
 
   /* Alla övriga modaler (.ds-generic-windowed): dölj dubbelt stäng-kryss i huvudet på desktop */
-  .ds-generic-windowed button[aria-label^="Stäng"]:not(.ds-modal-win-close),
-  .ds-generic-windowed button[title^="Stäng"]:not(.ds-modal-win-close) {
+  .ds-generic-windowed button[aria-label^="Stäng"]:not(.ds-modal-win-close):not(.ds-generic-help-close),
+  .ds-generic-windowed button[title^="Stäng"]:not(.ds-modal-win-close):not(.ds-generic-help-close) {
     display: none;
-  }
-
-  /* Inuti delad vy (50/50 halva): håll alltid modaler snyggt inom halvan */
-  .ds-split-pane .ds-detail-dialog.ds-modal-panel,
-  html[data-theme="intranet"]:not([data-mode="dark"]) .ds-split-pane .ds-detail-dialog.ds-modal-panel {
-    width: min(1020px, calc(100% - 24px));
-    max-width: calc(100% - 24px);
-    height: min(740px, calc(100% - 24px));
-    max-height: calc(100% - 24px);
   }
 
   /* Storlekshandtag (höger, botten, hörn) */
@@ -277,8 +265,10 @@ html[data-theme="intranet"]:not([data-mode="dark"]) .ds-detail-tabs--chips .ds-d
 }
 
 @media (min-width: 640px) and (min-height: 521px) {
-  .ds-detail-dialog--windowed .ds-detail-help-popover {
-    top: calc(1rem + 28px + var(--ds-ctl-h, 36px) + 8px);
+  .ds-detail-dialog--windowed .ds-detail-help-popover,
+  .ds-generic-windowed .ds-detail-help-popover {
+    top: 34px;
+    right: 10px;
   }
 }
 
