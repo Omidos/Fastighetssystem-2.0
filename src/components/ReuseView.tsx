@@ -176,18 +176,25 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const isDemoBuild = typeof __FASTIGHET_DEMO_BUILD__ !== 'undefined' && __FASTIGHET_DEMO_BUILD__;
+
   useEffect(() => {
     let active = true;
+    if (isDemoBuild) {
+      setItems(demoReuseItems(properties));
+      setLoading(false);
+      return;
+    }
     loadReuseItems().then((loaded) => {
       if (active) {
-        setItems(loaded.length ? loaded : demoReuseItems(properties));
+        setItems(loaded);
         setLoading(false);
       }
     });
     return () => {
       active = false;
     };
-  }, []);
+  }, [isDemoBuild]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -362,7 +369,7 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
             createdAt: now,
             updatedAt: now,
           };
-      await saveReuseItem(next);
+      if (!isDemoBuild) await saveReuseItem(next);
       setItems((prev) => {
         const exists = prev.some((i) => i.id === next.id);
         return exists ? prev.map((i) => (i.id === next.id ? next : i)) : [next, ...prev];
@@ -394,7 +401,7 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
       reservedAt: now.slice(0, 10),
       updatedAt: now,
     };
-    await saveReuseItem(updated);
+    if (!isDemoBuild) await saveReuseItem(updated);
     setItems((prev) => prev.map((i) => (i.id === updated.id ? updated : i)));
     setReservingItem(null);
     setReserveTargetPropId('');
@@ -408,7 +415,7 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
       movedAt: now.slice(0, 10),
       updatedAt: now,
     };
-    await saveReuseItem(updated);
+    if (!isDemoBuild) await saveReuseItem(updated);
     setItems((prev) => prev.map((i) => (i.id === updated.id ? updated : i)));
   };
 
@@ -423,7 +430,7 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
       movedAt: undefined,
       updatedAt: now,
     };
-    await saveReuseItem(updated);
+    if (!isDemoBuild) await saveReuseItem(updated);
     setItems((prev) => prev.map((i) => (i.id === updated.id ? updated : i)));
   };
 
