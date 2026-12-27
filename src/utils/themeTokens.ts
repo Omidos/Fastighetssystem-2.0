@@ -44,6 +44,14 @@ export const THEME_OPTIONS: ThemeOptionMeta[] = [
     topbarStyle: 'clean',
     swatches: ['#107C41', '#FFFFFF', '#FAFAFA', '#D0D7DE'],
   },
+  {
+    key: 'excel-blue',
+    name: 'Excel Blå',
+    tag: 'Rutnät · Runda hörn',
+    note: 'Tydliga 1px Excel-cellinjer i alla tabeller kombinerat med mjuka runda hörn och Intranäts blå färgpalett.',
+    topbarStyle: 'clean',
+    swatches: ['#365A7A', '#FFFFFF', '#F7F9FD', '#CFDBE8'],
+  },
 ];
 
 export const DEFAULT_APPEARANCE: AppearanceConfig = {
@@ -60,6 +68,7 @@ export const VALID_THEMES: ReadonlyArray<AppTheme> = [
   'fastighet',
   'glas',
   'excel',
+  'excel-blue',
 ];
 
 const LEGACY_THEME_MIGRATION: Record<string, AppTheme> = {

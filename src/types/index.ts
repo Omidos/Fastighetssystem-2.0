@@ -1343,6 +1343,7 @@ export type AppTheme =
   | 'intranet'
   | 'glas'
   | 'excel'
+  | 'excel-blue'
   | 'skiffer'
   | 'indigo'
   | 'terrakotta'

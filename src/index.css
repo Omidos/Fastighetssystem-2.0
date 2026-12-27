@@ -637,6 +637,140 @@ html[data-theme="excel"][data-mode="dark"] {
 }
 
 /* ==========================================================================
+   5. EXCEL BLÅ (Excel-rutnät med runda hörn och Intranäts blå färgpalett)
+   ========================================================================== */
+html[data-theme="excel-blue"] {
+  --ds-radius: 14px;
+  --ds-btn-r: 10px;
+  --ds-capsule-r: 12px;
+  --ds-seg-r: 10px;
+  --ds-shadow: 0 1px 2px rgba(37, 43, 53, 0.04), 0 4px 12px -4px rgba(37, 43, 53, 0.06);
+
+  --ds-surface: #ffffff;
+  --ds-surface-solid: #ffffff;
+  --ds-surface-2: #f7f9fd;
+  --ds-surface-3: #eef2f7;
+  --ds-surface-hover: #f1f6fc;
+  --ds-ink: #1e242d;
+  --ds-ink-strong: #11161d;
+  --ds-muted: #475262;
+  --ds-border: #ccd7e6;
+  --ds-border-soft: #dde6f2;
+
+  --ds-accent: #365a7a;
+  --ds-accent-hover: #2a4863;
+  --ds-accent-ink: #ffffff;
+  --ds-accent-soft: #e4eef8;
+  --ds-accent-border: #8eb0d1;
+
+  --ds-sidebar-bg: #ffffff;
+  --ds-sidebar-bg-solid: #ffffff;
+  --ds-sidebar-ink: #1e242d;
+  --ds-sidebar-border: #dce3ee;
+  --ds-capsule-bg: #ffffff;
+  --ds-capsule-border: #d7e0ec;
+  --ds-capsule-ink: #334155;
+  --ds-capsule-active-bg: #dde9f6;
+  --ds-capsule-active-ink: #1e4466;
+  --ds-capsule-active-border: #365a7a;
+  --ds-capsule-active-ring: rgba(54, 90, 122, 0.18);
+  --ds-seg-active-bg: #e1ecf7;
+  --ds-seg-active-ink: #1b3854;
+  --ds-seg-active-border: #7da3c7;
+
+  --ds-topbar-bg: #ffffff;
+  --ds-topbar-bg-solid: #ffffff;
+  --ds-topbar-ink: #1e242d;
+  --ds-topbar-muted: #475262;
+  --ds-topbar-border: #dce3ee;
+  --ds-topbar-btn-bg: #ffffff;
+  --ds-topbar-btn-border: #d4dce8;
+  --ds-topbar-btn-hover: #f2f6fb;
+  --ds-topbar-btn-ink: #1e242d;
+  --ds-topbar-cta-bg: #365a7a;
+  --ds-topbar-cta-hover: #2a4863;
+  --ds-topbar-cta-ink: #ffffff;
+  --ds-topbar-cta-border: #365a7a;
+
+  --ds-table-head-bg: #eef4fb;
+  --ds-table-head-ink: #1e3a56;
+  --ds-table-grid: #cfdbe8;
+  --ds-table-stripe: #ffffff;
+  --ds-table-row-hover: #eef5fc;
+  --ds-input-bg: #ffffff;
+  --ds-input-border: #cbd5e4;
+  --ds-modal-bg: #ffffff;
+
+  --ds-glass-tint-a: rgba(231, 239, 247, 0.6);
+  --ds-glass-tint-b: rgba(247, 249, 253, 0.55);
+  --ds-glass-tint-c: rgba(255, 255, 255, 0.5);
+}
+
+html[data-theme="excel-blue"][data-mode="dark"] {
+  --ds-surface: #12202e;
+  --ds-surface-solid: #12202e;
+  --ds-surface-2: #0b141e;
+  --ds-surface-3: #192b3d;
+  --ds-surface-hover: #1c3145;
+  --ds-ink: #eaf1f7;
+  --ds-ink-strong: #ffffff;
+  --ds-muted: #acc0d2;
+  --ds-border: #253b52;
+  --ds-border-soft: #1b2d40;
+  --ds-shadow: 0 2px 10px rgba(0, 0, 0, 0.4);
+
+  --ds-accent: #38bdf8;
+  --ds-accent-hover: #7dd3fc;
+  --ds-accent-ink: #061826;
+  --ds-accent-soft: rgba(56, 189, 248, 0.18);
+  --ds-accent-border: rgba(56, 189, 248, 0.46);
+
+  --ds-sidebar-bg: #0d1824;
+  --ds-sidebar-bg-solid: #0d1824;
+  --ds-sidebar-ink: #eaf1f7;
+  --ds-sidebar-border: #253b52;
+  --ds-capsule-bg: #192b3d;
+  --ds-capsule-border: #253b52;
+  --ds-capsule-ink: #dbeafe;
+  --ds-capsule-active-bg: #38bdf8;
+  --ds-capsule-active-ink: #061826;
+  --ds-capsule-active-border: #7dd3fc;
+  --ds-capsule-active-ring: rgba(56, 189, 248, 0.34);
+  --ds-seg-active-bg: rgba(56, 189, 248, 0.2);
+  --ds-seg-active-ink: #ffffff;
+  --ds-seg-active-border: rgba(56, 189, 248, 0.5);
+
+  --ds-topbar-bg: #0d1824;
+  --ds-topbar-bg-solid: #0d1824;
+  --ds-topbar-ink: #eaf1f7;
+  --ds-topbar-muted: #9eb4c8;
+  --ds-topbar-border: #253b52;
+  --ds-topbar-btn-bg: transparent;
+  --ds-topbar-btn-border: transparent;
+  --ds-topbar-btn-hover: #192b3d;
+  --ds-topbar-btn-ink: #eaf1f7;
+  --ds-topbar-cta-bg: #38bdf8;
+  --ds-topbar-cta-hover: #7dd3fc;
+  --ds-topbar-cta-ink: #061826;
+  --ds-topbar-cta-border: #38bdf8;
+
+  --ds-table-head-bg: #162636;
+  --ds-table-head-ink: #c7d9ea;
+  --ds-table-grid: #274059;
+  --ds-table-stripe: #12202e;
+  --ds-table-row-hover: #1a2d40;
+  --ds-input-bg: #0d1722;
+  --ds-input-border: #2b445e;
+  --ds-modal-bg: #12202e;
+  --ds-tooltip-bg: #eaf1f7;
+  --ds-tooltip-ink: #0b141e;
+
+  --ds-glass-tint-a: rgba(56, 189, 248, 0.14);
+  --ds-glass-tint-b: rgba(14, 165, 233, 0.1);
+  --ds-glass-tint-c: rgba(0, 91, 130, 0.16);
+}
+
+/* ==========================================================================
    AMOLED-LÄGE (Helsvart duk för OLED med bevarat tema-DNA)
    ========================================================================== */
 html[data-mode="dark"][data-amoled="1"] {
@@ -1288,14 +1422,16 @@ html[data-dys="1"] * {
 }
 
 /* ==========================================================================
-   EXCEL RUTNÄT — KALKYLBLADSLÄGE MED SKARPA 1PX CELLINJER & MINIMAL FÄRG
+   EXCEL RUTNÄT & EXCEL BLÅ — KALKYLBLADSLÄGE MED SKARPA 1PX CELLINJER
    ========================================================================== */
-html[data-theme="excel"] table {
+html[data-theme="excel"] table,
+html[data-theme="excel-blue"] table {
   background-color: var(--ds-surface);
   border: 1px solid var(--ds-table-grid);
 }
 
-html[data-theme="excel"] thead th {
+html[data-theme="excel"] thead th,
+html[data-theme="excel-blue"] thead th {
   background-color: var(--ds-table-head-bg);
   color: var(--ds-table-head-ink);
   border: 1px solid var(--ds-table-grid);
@@ -1303,13 +1439,16 @@ html[data-theme="excel"] thead th {
   font-weight: 600;
 }
 
-html[data-theme="excel"] tbody td {
+html[data-theme="excel"] tbody td,
+html[data-theme="excel-blue"] tbody td {
   border-right: 1px solid var(--ds-table-grid);
   border-bottom: 1px solid var(--ds-table-grid);
 }
 
 html[data-theme="excel"] tbody td:last-child,
-html[data-theme="excel"] thead th:last-child {
+html[data-theme="excel"] thead th:last-child,
+html[data-theme="excel-blue"] tbody td:last-child,
+html[data-theme="excel-blue"] thead th:last-child {
   border-right: 0;
 }
 
