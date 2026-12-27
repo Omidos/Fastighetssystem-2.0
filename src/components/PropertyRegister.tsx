@@ -6,7 +6,7 @@ import { DetailDialogPanel } from './DetailDialogPanel.tsx';
 import { ScanContractPanel } from './ScanContractPanel.tsx';
 import { PublicPropertyVerification } from './PublicPropertyVerification.tsx';
 import type { ReviewedBoundary } from '../utils/scannedBoundaries.ts';
-import React, { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
+import React, { lazy, startTransition, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import QRCode from 'qrcode';
 import { api } from '../services/api.ts';
@@ -86,7 +86,6 @@ import {
   Briefcase,
   Building2,
   Check,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Columns3,
@@ -99,7 +98,6 @@ import {
   FileText,
   FolderUp,
   History,
-  KeyRound,
   Nfc,
   LayoutGrid,
   Link2,
@@ -115,7 +113,6 @@ import {
   Star,
   Trash2,
   CircleDollarSign,
-  Wrench,
   X,
 } from 'lucide-react';
 
@@ -4101,8 +4098,8 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
         {activeTab === 'economy' && canViewEconomy && (
           <div className="space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1">
-                <div className="ds-card p-4">
+              <div className="ds-snap-row flex-1">
+                <div className="ds-card ds-snap-item p-4">
                   <p className="text-xs font-medium text-[var(--ds-muted)]">Intecknade investeringar ({economyYear})</p>
                   <p className="text-lg font-bold text-[var(--ds-ink-strong)] tabular-nums mt-0.5">
                     {formatSEK(propInvestPurchaseTotal)}
@@ -4111,7 +4108,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                     Upparbetat projekt: {formatSEK(propProjectSpentTotal)} · Portfölj: {formatSEK(propProjectBudgetTotal)}
                   </p>
                 </div>
-                <div className="ds-card p-4">
+                <div className="ds-card ds-snap-item p-4">
                   <p className="text-xs font-medium text-[var(--ds-muted)]">Driftbeställningar ({economyYear})</p>
                   <p className="text-lg font-bold text-[var(--ds-ink-strong)] tabular-nums mt-0.5">
                     {formatSEK(propDriftTotal)}
@@ -4120,7 +4117,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                     {propDriftPurchases.length} beställningsrader
                   </p>
                 </div>
-                <div className="ds-card p-4">
+                <div className="ds-card ds-snap-item p-4">
                   <p className="text-xs font-medium text-[var(--ds-muted)]">Ärendekostnader</p>
                   <p className="text-lg font-bold text-[var(--ds-ink-strong)] tabular-nums mt-0.5">
                     {formatSEK(propWoCostTotal)}
@@ -5434,7 +5431,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
             <span><strong>{visibleArea.area.toLocaleString('sv-SE', { maximumFractionDigits: 2 })} m²</strong> registrerad yta</span>
             {visibleArea.missing > 0 && <span>· {visibleArea.missing.toLocaleString('sv-SE')} utan yta</span>}
           </div>
-          <ViewModeToggle mode={viewMode} onChange={setViewMode} />
+          <ViewModeToggle mode={viewMode} onChange={(next) => startTransition(() => setViewMode(next))} />
         </div>
       </div>
 
@@ -5714,7 +5711,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3.5">
+        <div className="ds-card-grid">
           {filteredProperties.map((property) => {
             const propProjects = projects.filter((p) => p.propertyId === property.id && !p.archived);
             const propDocCount = propDocs.filter(
@@ -5732,17 +5729,19 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                   'sv-SE'
                 )} m² · ${property.landlord || property.municipality}`}
                 onClick={() => {
-                  setActiveTab('overview');
-                  setSelectedPropertyId(property.id);
+                  startTransition(() => {
+                    setActiveTab('overview');
+                    setSelectedPropertyId(property.id);
+                  });
                 }}
                 data-selected={selectedPropertyId === property.id ? 'true' : undefined}
-                className={`ds-card p-3.5 sm:p-4 hover:border-[var(--ds-accent)] transition-colors cursor-pointer flex flex-col justify-between space-y-2.5 ${
+                className={`group ds-card ds-card-interactive p-4 cursor-pointer flex flex-col justify-between gap-3 ${
                   isCompareChecked ? 'ring-2 ring-[var(--ds-accent)]/50' : ''
                 }`}
               >
-                <div className="space-y-1 min-w-0">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="inline-flex items-center gap-2">
+                <div className="space-y-2.5 min-w-0">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
                       {canViewCompare && !localCoordinator && (
                         <input
                           type="checkbox"
@@ -5751,33 +5750,75 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                           onClick={(e) => e.stopPropagation()}
                           onChange={() => toggleCompareProperty(property.id)}
                           aria-label={`Välj ${property.name} för jämförelse`}
-                          className="w-4 h-4 rounded accent-[var(--ds-accent)] cursor-pointer disabled:opacity-35"
+                          className="w-4 h-4 rounded accent-[var(--ds-accent)] cursor-pointer disabled:opacity-35 shrink-0"
                         />
                       )}
-                      <span className="text-[11px] font-mono text-[var(--ds-muted)]">
-                        {property.objectNo || property.propertyCode || '–'}
-                      </span>
+                      <div
+                        className="aspect-square w-9 rounded-xl bg-[var(--ds-accent-soft)] text-[var(--ds-accent)] border border-[var(--ds-accent-border)]/40 flex items-center justify-center shrink-0"
+                        aria-hidden="true"
+                      >
+                        <Building2 className="w-4 h-4" />
+                      </div>
+                      <div className="min-w-0">
+                        <span className="inline-flex items-center px-1.5 py-0.5 rounded-md bg-[var(--ds-surface-2)] border border-[var(--ds-border-soft)] text-[11px] font-mono text-[var(--ds-muted)]">
+                          {property.objectNo || property.propertyCode || '–'}
+                        </span>
+                      </div>
                     </div>
                     {areaVal > 0 && (
-                      <span className="text-[11px] font-mono tabular-nums text-[var(--ds-muted)]">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-[var(--ds-surface-2)] text-[11px] font-mono font-medium tabular-nums text-[var(--ds-muted)] shrink-0">
                         {areaVal.toLocaleString('sv-SE')} m²
                       </span>
                     )}
                   </div>
-                  <h3 className="text-base font-bold text-[var(--ds-ink-strong)] truncate">{property.name}</h3>
-                  <p className="text-xs font-semibold text-teal-800 truncate">{verksamhetLabel}</p>
-                  <p className="text-xs text-[var(--ds-muted)] truncate">{property.address}</p>
+
+                  <div className="space-y-1 min-w-0">
+                    <h3 className="text-sm font-bold text-[var(--ds-ink-strong)] truncate leading-snug">
+                      {property.name}
+                    </h3>
+                    {verksamhetLabel && (
+                      <div className="inline-flex items-center gap-1.5 max-w-full">
+                        <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
+                        <span className="text-xs font-semibold text-teal-800 truncate">{verksamhetLabel}</span>
+                      </div>
+                    )}
+                    {property.address && (
+                      <p className="flex items-center gap-1.5 text-xs text-[var(--ds-muted)] truncate">
+                        <MapPin className="w-3.5 h-3.5 shrink-0 opacity-70" aria-hidden="true" />
+                        <span className="truncate">{property.address}</span>
+                      </p>
+                    )}
+                  </div>
                 </div>
 
-                <div className="pt-2.5 border-t border-[var(--ds-border-soft)] flex items-center justify-between text-xs text-[var(--ds-muted)]">
+                <div className="pt-2.5 border-t border-[var(--ds-border-soft)] flex items-center justify-between gap-2 text-xs text-[var(--ds-muted)]">
                   <div className="flex flex-wrap items-center gap-2 tabular-nums">
-                    {!localCoordinator && <>
-                      <span>{propDocCount} dok</span>
-                      <span>·</span>
-                      <span>{propProjects.length} projekt</span>
-                    </>}
+                    {!localCoordinator && (
+                      <>
+                        <span
+                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[var(--ds-surface-2)]"
+                          title={`${propDocCount} dokument`}
+                          aria-label={`${propDocCount} dokument`}
+                        >
+                          <FileText className="w-3.5 h-3.5 opacity-75" aria-hidden="true" />
+                          <span>{propDocCount}</span>
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md ${
+                            propProjects.length > 0
+                              ? 'bg-[var(--ds-accent-soft)] text-[var(--ds-accent)] font-medium'
+                              : 'bg-[var(--ds-surface-2)]'
+                          }`}
+                          title={`${propProjects.length} projekt`}
+                          aria-label={`${propProjects.length} projekt`}
+                        >
+                          <Briefcase className="w-3.5 h-3.5 opacity-80" aria-hidden="true" />
+                          <span>{propProjects.length}</span>
+                        </span>
+                      </>
+                    )}
                   </div>
-                  <ChevronRight className="w-4 h-4 text-teal-700 shrink-0" />
+                  <ChevronRight className="w-4 h-4 text-teal-700 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5" aria-hidden="true" />
                 </div>
               </div>
             );

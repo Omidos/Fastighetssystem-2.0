@@ -170,9 +170,9 @@ export const DrawingsView: React.FC<DrawingsViewProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Kompakt KPI-rad */}
-      {!fixedPropertyId && <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="ds-card p-3.5">
+      {/* Kompakt KPI-rad med horisontell scroll-snap på mobil */}
+      {!fixedPropertyId && <div className="ds-snap-row">
+        <div className="ds-card ds-snap-item p-3.5">
           <div className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--ds-muted)' }}>
             Ritningar totalt
           </div>
@@ -180,7 +180,7 @@ export const DrawingsView: React.FC<DrawingsViewProps> = ({
             {allDrawings.length}
           </div>
         </div>
-        <div className="ds-card p-3.5">
+        <div className="ds-card ds-snap-item p-3.5">
           <div className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--ds-muted)' }}>
             Objekt med ritningar
           </div>
@@ -188,7 +188,7 @@ export const DrawingsView: React.FC<DrawingsViewProps> = ({
             {propertiesWithDrawings.length}
           </div>
         </div>
-        <div className="ds-card p-3.5">
+        <div className="ds-card ds-snap-item p-3.5">
           <div className="text-[11px] font-semibold uppercase tracking-wide" style={{ color: 'var(--ds-muted)' }}>
             Visade efter filter
           </div>

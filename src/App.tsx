@@ -1,5 +1,6 @@
 import { IconActionButton } from './components/IconActionButton';
-import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { PageSkeleton } from './components/SkeletonLoader.tsx';
+import { lazy, startTransition, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   AnnualBudget,
   AppNotification,
@@ -1293,6 +1294,7 @@ export default function App() {
 
   // --- Unified Deep Navigation Dispatcher ---
   const navigateTo = (target: DeepNavTarget) => {
+    startTransition(() => {
     setSelectedProjectId(null);
     if (target !== 'workorders') {
       setSelectedWorkOrderId(null);
@@ -1383,6 +1385,7 @@ export default function App() {
         setCurrentView(target);
         break;
     }
+    });
   };
 
   const openWorkOrderCreate = (propertyId: string | null = null) => {
@@ -2581,14 +2584,9 @@ export default function App() {
               mainFadeIn ? ' ds-main-fade-in' : ''
             }`}
           >
-            <Suspense fallback={<div role="status" className="h-96 flex flex-col items-center justify-center gap-3 text-[var(--ds-muted)]"><Loader2 className="w-7 h-7 animate-spin text-[var(--ds-accent)]" /><p className="text-sm font-medium">Laddar sidan...</p></div>}>
+            <Suspense fallback={<PageSkeleton label="Laddar sidan…" />}>
             {isLoading ? (
-              <div className="h-96 flex flex-col items-center justify-center gap-3 text-slate-500">
-                <Loader2 className="w-7 h-7 animate-spin text-teal-700" />
-                <p className="text-sm font-medium">
-                  Laddar lokaler, ärenden, projekt och ekonomi...
-                </p>
-              </div>
+              <PageSkeleton label="Laddar lokaler, ärenden, projekt och ekonomi…" />
             ) : !hasViewAccess ? (
               <div className="max-w-lg mx-auto my-12 bg-white border border-slate-200 rounded-xl p-6 text-center space-y-3">
                 <div className="w-10 h-10 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center mx-auto text-slate-500">
@@ -2608,7 +2606,7 @@ export default function App() {
                 </button>
               </div>
             ) : (
-              <>
+              <div key={currentView} className="ds-view-enter">
                 {currentView === 'dashboard' && (
                   <DashboardOverview
                     key={activeUser.id}
@@ -3176,7 +3174,7 @@ export default function App() {
                     onUpdateSummaryChange={handleAdminUpdateSummaryChange}
                   /></div>
                 )}
-              </>
+              </div>
             )}
             </Suspense>
           </main>

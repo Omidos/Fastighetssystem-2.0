@@ -1,12 +1,14 @@
 import { IconActionButton } from './IconActionButton';
-import { PurgeOnly } from './PurgeAccess.tsx';
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { ReuseSpotlightModal } from './ReuseSpotlightModal.tsx';
+import { useViewMode, ViewModeToggle } from './ViewModeToggle.tsx';
+import React, { startTransition, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   ArrowRight,
   Check,
   Image as ImageIcon,
   ImagePlus,
+  MapPin,
   Pencil,
   Plus,
   Recycle,
@@ -18,7 +20,6 @@ import {
 } from 'lucide-react';
 import type { Installation, Property } from '../types/index.ts';
 import {
-  deleteReuseItem,
   loadReuseItems,
   REUSE_CATEGORIES,
   REUSE_CONDITIONS,
@@ -33,26 +34,80 @@ import { StandardExportButton, type StandardExportSheet } from './StandardExport
 
 declare const __FASTIGHET_DEMO_BUILD__: boolean;
 
-/** Påhittade demo-artiklar med enkel illustration (bara demo-bygget). */
+/** Påhittade demo-artiklar med riktiga möbel- och teknikfoton (bara demo-bygget). */
 function demoReuseItems(properties: Property[]): ReuseItem[] {
   if (typeof __FASTIGHET_DEMO_BUILD__ === 'undefined' || !__FASTIGHET_DEMO_BUILD__ || !properties.length) return [];
-  const img = (emoji: string, bg: string) =>
-    'data:image/svg+xml;utf8,' + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="180"><rect width="240" height="180" fill="${bg}"/><text x="120" y="115" font-size="84" text-anchor="middle">${emoji}</text></svg>`);
   const now = new Date().toISOString();
   const seed: Array<[string, ReuseCategory, ReuseCondition, number, string, string, string]> = [
-    ['Dörrstängare (demo)', 'Övrigt', 'Bra skick', 4, '🚪', '#e9f1eb', 'Förråd plan 1'],
-    ['Kontorsstol (demo)', 'Möbler', 'Bruksskick', 6, '🪑', '#e7eff7', 'Mötesrum B'],
-    ['Hylla 180 cm (demo)', 'Möbler', 'Bra skick', 2, '🗄️', '#f3ead9', 'Arkiv'],
-    ['Takarmatur LED (demo)', 'Belysning & Inredning', 'Nyskick', 8, '💡', '#fdf3d7', 'Teknikrum'],
-    ['Skrivbord 160×80 (demo)', 'Möbler', 'Bra skick', 3, '🖥️', '#e9f1eb', 'Kontor plan 2'],
+    [
+      'Soffa 3-sits grå tyg',
+      'Möbler',
+      'Bra skick',
+      2,
+      './demo-reuse/sofa.jpg',
+      'Lounge plan 1',
+      'Nytvättad 3-sits tygsoffa från ombyggd reception. Bredd 215 cm, stabil ekram utan fläckar. Klar för avhämtning.',
+    ],
+    [
+      'Konferensbord ek 240 cm',
+      'Möbler',
+      'Bra skick',
+      1,
+      './demo-reuse/table.jpg',
+      'Konferensrum A',
+      'Ljust ekbord med svarta stålben, plats för 8 personer. Enkel att demontera för transport i hiss.',
+    ],
+    [
+      'Konferens-TV 65" på rullstativ',
+      'IT & Teknik',
+      'Nyskick',
+      2,
+      './demo-reuse/tv.jpg',
+      'Mötesrum B',
+      '65-tums 4K presentationsskärm på stabilt rullstativ med låsbara hjul. Fjärrkontroll och HDMI-kabel ingår.',
+    ],
+    [
+      'Ergonomisk kontorsstol',
+      'Möbler',
+      'Bruksskick',
+      6,
+      './demo-reuse/chair.jpg',
+      'Kontor plan 2',
+      'Svart mesh-rygg med justerbart svankstöd, armstöd och nackstöd. Alla hjul och gasfjädrar fungerar felfritt.',
+    ],
+    [
+      'Höj- och sänkbart skrivbord 160×80',
+      'Möbler',
+      'Bra skick',
+      4,
+      './demo-reuse/desk.jpg',
+      'Kontor plan 3',
+      'Elektriskt höj- och sänkbart stativ med björkskiva och minnesknappar. Fint skick utan djupa repor.',
+    ],
+    [
+      'Förvaringshylla med skåp 180 cm',
+      'Möbler',
+      'Bra skick',
+      3,
+      './demo-reuse/shelf.jpg',
+      'Arkiv & kopiering',
+      'Vit förvaringshylla med ekdetaljer, två skåpdörrar och två lådor nedtill. Stabil och ren.',
+    ],
   ];
-  return seed.map(([title, category, condition, quantity, emoji, bg, loc], i) => ({
-    id: `demo-reuse-${i + 1}`, title, category, condition, quantity,
+  return seed.map(([title, category, condition, quantity, photo, loc, note], i) => ({
+    id: `demo-reuse-${i + 1}`,
+    title,
+    category,
+    condition,
+    quantity,
     status: 'Tillgänglig' as const,
     sourcePropertyId: properties[i % properties.length].id,
-    sourceLocation: loc, photoDataUrl: img(emoji, bg),
-    note: 'Påhittad demo-artikel.', createdBy: 'Demo', createdAt: now, updatedAt: now,
+    sourceLocation: loc,
+    photoDataUrl: photo,
+    note,
+    createdBy: 'Demo',
+    createdAt: now,
+    updatedAt: now,
   }));
 }
 
@@ -117,7 +172,7 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
   const [reservingItem, setReservingItem] = useState<ReuseItem | null>(null);
   const [reserveTargetPropId, setReserveTargetPropId] = useState('');
   const [reserveBy, setReserveBy] = useState(activeUserName);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [previewPhotoItem, setPreviewPhotoItem] = useState<ReuseItem | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -195,20 +250,8 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
     [items]
   );
 
-  const [lightboxImage, setLightboxImage] = useState<{
-    src: string;
-    title: string;
-    subtitle?: string;
-  } | null>(null);
-
-  useEffect(() => {
-    if (!lightboxImage) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setLightboxImage(null);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [lightboxImage]);
+  const [viewMode, setViewMode] = useViewMode('reuse', 'cards');
+  const [spotlightItemId, setSpotlightItemId] = useState<string | null>(null);
 
   const openCreateModal = (prefillInst?: Installation) => {
     setEditingItem(null);
@@ -333,6 +376,12 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
     }
   };
 
+  const openReserveModal = (item: ReuseItem) => {
+    setReservingItem(item);
+    setReserveTargetPropId('');
+    setReserveBy(activeUserName);
+  };
+
   const handleConfirmReserve = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!reservingItem || !reserveTargetPropId) return;
@@ -376,12 +425,6 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
     };
     await saveReuseItem(updated);
     setItems((prev) => prev.map((i) => (i.id === updated.id ? updated : i)));
-  };
-
-  const handleDelete = async (id: string) => {
-    await deleteReuseItem(id);
-    setItems((prev) => prev.filter((i) => i.id !== id));
-    setConfirmDeleteId(null);
   };
 
   const buildExportSheets = (): StandardExportSheet[] => [
@@ -488,9 +531,12 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
           </select>
         </div>
 
-        <span className="text-xs tabular-nums" style={{ color: 'var(--ds-muted)' }}>
-          {filteredItems.length} artiklar
-        </span>
+        <div className="flex items-center gap-3">
+          <span className="text-xs tabular-nums" style={{ color: 'var(--ds-muted)' }}>
+            {filteredItems.length} artiklar
+          </span>
+          <ViewModeToggle mode={viewMode} onChange={(next) => startTransition(() => setViewMode(next))} />
+        </div>
       </div>
 
       {/* Avvecklade inventarier som kan läggas upp direkt */}
@@ -521,30 +567,141 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
         </div>
       )}
 
-      {/* Main list */}
-      <div className="ds-card overflow-hidden">
-        {loading ? (
-          <div className="p-8 text-center text-xs" style={{ color: 'var(--ds-muted)' }}>
-            Laddar återbruk...
-          </div>
-        ) : filteredItems.length === 0 ? (
-          <div className="p-10 text-center space-y-3">
-            <Recycle className="w-8 h-8 mx-auto opacity-40" />
-            <p className="text-sm font-semibold" style={{ color: 'var(--ds-ink-strong)' }}>
-              {items.length === 0 ? 'Inga återbruksartiklar ännu' : 'Inga artiklar matchar filtret'}
-            </p>
-            {canEdit && items.length === 0 && (
-              <IconActionButton action="add"
-                type="button"
-                onClick={() => openCreateModal()}
-                className="ds-btn-primary inline-flex items-center gap-1.5 text-xs cursor-pointer"
+      {/* Main list / card grid */}
+      {loading ? (
+        <div className="ds-card p-8 text-center text-xs" style={{ color: 'var(--ds-muted)' }}>
+          Laddar återbruk...
+        </div>
+      ) : filteredItems.length === 0 ? (
+        <div className="ds-card p-10 text-center space-y-3">
+          <Recycle className="w-8 h-8 mx-auto opacity-40" />
+          <p className="text-sm font-semibold" style={{ color: 'var(--ds-ink-strong)' }}>
+            {items.length === 0 ? 'Inga återbruksartiklar ännu' : 'Inga artiklar matchar filtret'}
+          </p>
+          {canEdit && items.length === 0 && (
+            <IconActionButton action="add"
+              type="button"
+              onClick={() => openCreateModal()}
+              className="ds-btn-primary inline-flex items-center gap-1.5 text-xs cursor-pointer"
+            >
+              <Plus className="w-4 h-4" />
+              <span>Lägg upp första artikeln</span>
+            </IconActionButton>
+          )}
+        </div>
+      ) : viewMode === 'cards' ? (
+        <div className="ds-card-grid">
+          {filteredItems.map((item) => {
+            const srcProp = propById.get(item.sourcePropertyId);
+            const tgtProp = item.targetPropertyId ? propById.get(item.targetPropertyId) : undefined;
+            const statusClass =
+              item.status === 'Tillgänglig'
+                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                : item.status === 'Reserverad'
+                  ? 'bg-amber-50 text-amber-800 border-amber-200'
+                  : 'bg-sky-50 text-sky-800 border-sky-200';
+            return (
+              <article
+                key={item.id}
+                onClick={() => setSpotlightItemId(item.id)}
+                className="group ds-card ds-card-interactive overflow-hidden flex flex-col cursor-pointer"
               >
-                <Plus className="w-4 h-4" />
-                <span>Lägg upp första artikeln</span>
-              </IconActionButton>
-            )}
-          </div>
-        ) : (
+                <div
+                  className="relative w-full aspect-[4/3] overflow-hidden border-b"
+                  style={{ borderColor: 'var(--ds-border-soft)', backgroundColor: 'var(--ds-surface-2)' }}
+                >
+                  {item.photoDataUrl ? (
+                    <img
+                      src={item.photoDataUrl}
+                      alt={item.title}
+                      loading="lazy"
+                      decoding="async"
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center opacity-35">
+                      <ImageIcon className="w-10 h-10" />
+                    </div>
+                  )}
+                  <span
+                    className={`absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-semibold border backdrop-blur-xs ${statusClass}`}
+                  >
+                    {item.status}
+                  </span>
+                  <span className="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold bg-slate-900/75 text-white backdrop-blur-xs tabular-nums">
+                    {item.quantity} st
+                  </span>
+                  <span className="absolute bottom-2.5 right-2.5 w-8 h-8 rounded-full bg-slate-900/65 text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity backdrop-blur-xs">
+                    <ZoomIn className="w-4 h-4" aria-hidden="true" />
+                  </span>
+                </div>
+
+                <div className="p-4 flex-1 flex flex-col justify-between gap-3">
+                  <div className="space-y-1.5 min-w-0">
+                    <div className="text-[11px] font-medium" style={{ color: 'var(--ds-muted)' }}>
+                      {item.category} · {item.condition}
+                    </div>
+                    <h3 className="text-base font-bold leading-snug truncate" style={{ color: 'var(--ds-ink-strong)' }}>
+                      {item.title}
+                    </h3>
+                    <p className="flex items-center gap-1.5 text-xs truncate" style={{ color: 'var(--ds-muted)' }}>
+                      <MapPin className="w-3.5 h-3.5 shrink-0 opacity-75" aria-hidden="true" />
+                      <span className="truncate">
+                        {srcProp?.name || 'Okänd lokal'}
+                        {item.sourceLocation ? ` · ${item.sourceLocation}` : ''}
+                      </span>
+                    </p>
+                    {tgtProp && (
+                      <p className="inline-flex items-center gap-1 text-xs font-medium text-teal-800">
+                        <ArrowRight className="w-3 h-3" aria-hidden="true" />
+                        <span>{tgtProp.name}</span>
+                      </p>
+                    )}
+                    {item.note && (
+                      <p className="text-xs line-clamp-2 pt-1" style={{ color: 'var(--ds-ink)' }}>
+                        {item.note}
+                      </p>
+                    )}
+                  </div>
+
+                  {canEdit && (
+                    <div
+                      className="pt-2.5 border-t flex items-center justify-between gap-2"
+                      style={{ borderColor: 'var(--ds-border-soft)' }}
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {item.status === 'Tillgänglig' ? (
+                        <button
+                          type="button"
+                          onClick={() => openReserveModal(item)}
+                          className="ds-btn-secondary px-2.5 py-1 text-xs font-medium cursor-pointer"
+                        >
+                          Reservera
+                        </button>
+                      ) : (
+                        <span className="text-[11px] truncate" style={{ color: 'var(--ds-muted)' }}>
+                          {item.reservedBy ? `Beställare: ${item.reservedBy}` : item.status}
+                        </span>
+                      )}
+                      <IconActionButton
+                        action="edit"
+                        type="button"
+                        onClick={() => openEditModal(item)}
+                        data-tooltip="Redigera"
+                        aria-label={`Redigera ${item.title}`}
+                        className="ds-icon-btn ds-btn-secondary cursor-pointer"
+                      >
+                        <Pencil className="w-3.5 h-3.5" />
+                      </IconActionButton>
+                    </div>
+                  )}
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="ds-card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -564,32 +721,29 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                     ? propById.get(item.targetPropertyId)
                     : undefined;
                   return (
-                    <tr key={item.id} className="hover:bg-slate-50/70">
+                    <tr
+                      key={item.id}
+                      onClick={() => setSpotlightItemId(item.id)}
+                      className="hover:bg-slate-50/70 cursor-pointer"
+                    >
                       <td className="py-2.5 px-3">
                         <div className="flex items-center gap-2.5 min-w-0">
                           {item.photoDataUrl && (
                             <IconActionButton
                               type="button"
-                              onClick={() =>
-                                setLightboxImage({
-                                  src: item.photoDataUrl!,
-                                  title: item.title,
-                                  subtitle: [
-                                    `${item.category} · ${item.condition}`,
-                                    srcProp?.name,
-                                    item.note,
-                                  ]
-                                    .filter(Boolean)
-                                    .join(' — '),
-                                })
-                              }
-                              title="Förstora bild"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSpotlightItemId(item.id);
+                              }}
+                              title="Öppna detaljvy & zooma bild"
                               aria-label={`Förstora bild för ${item.title}`}
-                              className="group relative w-10 h-10 rounded overflow-hidden border border-slate-200 hover:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500 shrink-0 cursor-zoom-in"
+                              className="group relative w-12 h-9 rounded-md overflow-hidden border border-slate-200 hover:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500 shrink-0 cursor-zoom-in"
                             >
                               <img
                                 src={item.photoDataUrl}
                                 alt={item.title}
+                                loading="lazy"
+                                decoding="async"
                                 className="w-full h-full object-cover transition-transform group-hover:scale-105"
                               />
                               <span className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/35 flex items-center justify-center transition-colors">
@@ -646,7 +800,10 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                         </span>
                       </td>
                       {canEdit && (
-                        <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                        <td
+                          className="py-2.5 px-3 text-right whitespace-nowrap"
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           <div className="inline-flex items-center justify-end gap-1.5">
                             {item.status === 'Tillgänglig' && (
                               <button
@@ -691,26 +848,6 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                             >
                               <Pencil className="w-3.5 h-3.5" />
                             </IconActionButton>
-                            {confirmDeleteId === item.id ? (
-                              <PurgeOnly><button
-                                type="button"
-                                onClick={() => void handleDelete(item.id)}
-                                className="px-2 py-1 text-[11px] font-semibold rounded bg-red-600 text-white hover:bg-red-700 cursor-pointer"
-                              >
-                                Ta bort?
-                              </button></PurgeOnly>
-                            ) : (
-                              <PurgeOnly><IconActionButton action="delete"
-                                type="button"
-                                onClick={() => setConfirmDeleteId(item.id)}
-                                data-tooltip="Ta bort"
-                                data-tooltip-align="right"
-                                aria-label={`Ta bort ${item.title}`}
-                                className="ds-icon-btn w-7 h-7 rounded-md text-slate-400 hover:text-red-600 hover:bg-slate-100 cursor-pointer"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </IconActionButton></PurgeOnly>
-                            )}
                           </div>
                         </td>
                       )}
@@ -720,8 +857,8 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
               </tbody>
             </table>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Create / Edit Modal */}
       {modalOpen && typeof document !== 'undefined' && createPortal(
@@ -873,10 +1010,20 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                       <IconActionButton
                         type="button"
                         onClick={() =>
-                          setLightboxImage({
-                            src: form.photoDataUrl,
+                          setPreviewPhotoItem({
+                            id: '__form-preview__',
                             title: form.title || 'Förhandsvisning',
-                            subtitle: form.note || undefined,
+                            category: form.category || 'Övrigt',
+                            condition: form.condition,
+                            quantity: Math.max(1, parseInt(form.quantity, 10) || 1),
+                            status: editingItem?.status || 'Tillgänglig',
+                            sourcePropertyId: form.sourcePropertyId,
+                            sourceLocation: form.sourceLocation || undefined,
+                            photoDataUrl: form.photoDataUrl,
+                            note: form.note || undefined,
+                            createdBy: activeUserName,
+                            createdAt: new Date().toISOString(),
+                            updatedAt: new Date().toISOString(),
                           })
                         }
                         title="Förstora bild"
@@ -994,50 +1141,21 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
         , document.body
       )}
 
-      {lightboxImage &&
-        createPortal(
-          <div
-            className="fixed inset-0 z-[95] bg-slate-950/80 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6"
-            role="dialog"
-            aria-modal="true"
-            aria-label={lightboxImage.title}
-            onClick={() => setLightboxImage(null)}
-          >
-            <div
-              className="relative max-w-4xl w-full max-h-[90vh] flex flex-col bg-white rounded-xl overflow-hidden shadow-2xl border border-slate-200"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="px-4 py-3 border-b border-slate-200 flex items-center justify-between gap-3 bg-slate-50">
-                <div className="min-w-0">
-                  <h3 className="text-sm font-bold text-slate-900 truncate">
-                    {lightboxImage.title}
-                  </h3>
-                  {lightboxImage.subtitle && (
-                    <p className="text-xs text-slate-500 truncate mt-0.5">
-                      {lightboxImage.subtitle}
-                    </p>
-                  )}
-                </div>
-                <IconActionButton action="close"
-                  type="button"
-                  onClick={() => setLightboxImage(null)}
-                  aria-label="Stäng bildvisning"
-                  className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-200/70 cursor-pointer shrink-0"
-                >
-                  <X className="w-4 h-4" />
-                </IconActionButton>
-              </div>
-              <div className="p-3 sm:p-5 bg-slate-900/95 flex items-center justify-center overflow-auto max-h-[78vh]">
-                <img
-                  src={lightboxImage.src}
-                  alt={lightboxImage.title}
-                  className="max-w-full max-h-[72vh] object-contain rounded"
-                />
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
+      <ReuseSpotlightModal
+        items={previewPhotoItem ? [previewPhotoItem] : filteredItems}
+        activeId={previewPhotoItem ? previewPhotoItem.id : spotlightItemId}
+        propById={propById}
+        canEdit={previewPhotoItem ? false : canEdit}
+        onSelectId={(id) => {
+          if (!previewPhotoItem) setSpotlightItemId(id);
+        }}
+        onClose={() => {
+          setPreviewPhotoItem(null);
+          setSpotlightItemId(null);
+        }}
+        onEdit={(item) => openEditModal(item)}
+        onReserve={(item) => openReserveModal(item)}
+      />
     </div>
   );
 };

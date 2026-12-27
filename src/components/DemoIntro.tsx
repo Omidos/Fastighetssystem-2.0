@@ -62,7 +62,7 @@ export const DemoIntro: React.FC = () => {
                 ['tour.svg', 'Genomgång'],
               ].map(([file, alt]) => (
                 <figure key={file} className="m-0">
-                  <img src={`./screenshots/${file}`} alt={alt} loading="lazy" className="w-full rounded-lg border" />
+                  <img src={`./screenshots/${file}`} alt={alt} loading="lazy" decoding="async" className="w-full aspect-[16/10] object-cover rounded-lg border bg-[var(--ds-surface-2)]" />
                   <figcaption className="mt-1">{alt}</figcaption>
                 </figure>
               ))}

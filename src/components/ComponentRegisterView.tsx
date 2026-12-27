@@ -1,4 +1,6 @@
 import { IconActionButton } from './IconActionButton';
+import { PurgeOnly } from './PurgeAccess.tsx';
+import { TableRowsSkeleton } from './SkeletonLoader.tsx';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
@@ -484,7 +486,7 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
       </div>
 
       {loading ? (
-        <p className="text-sm" style={{ color: 'var(--ds-muted)' }}>Hämtar komponentregistret…</p>
+        <TableRowsSkeleton rows={6} label="Hämtar komponentregistret…" />
       ) : tab === 'plan' ? (
         <section className="ds-card p-4" aria-label="Underhållsplan">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -582,10 +584,10 @@ export const ComponentRegisterView: React.FC<ComponentRegisterViewProps> = ({
                             aria-label={`Redigera ${c.name}`} onClick={() => openEdit(c)}>
                             <Pencil className="h-4 w-4" />
                           </IconActionButton>
-                          <IconActionButton action="delete" type="button" className="ds-icon-btn ds-btn-secondary" title="Ta bort"
+                          <PurgeOnly><IconActionButton action="delete" type="button" className="ds-icon-btn ds-btn-secondary" title="Ta bort"
                             aria-label={`Ta bort ${c.name}`} onClick={() => void deleteComponent(c)}>
                             <Trash2 className="h-4 w-4" />
-                          </IconActionButton>
+                          </IconActionButton></PurgeOnly>
                         </>
                       )}
                     </div>

@@ -75,3 +75,20 @@ export function clearFormDraft(
     // ignore storage errors
   }
 }
+
+export function clearAllFormDrafts(
+  storage: Storage | null = typeof window !== 'undefined' ? window.localStorage : null
+): void {
+  if (!storage) return;
+  try {
+    const toRemove: string[] = [];
+    for (let i = 0; i < storage.length; i++) {
+      const k = storage.key(i);
+      if (k && k.startsWith(DRAFT_PREFIX)) toRemove.push(k);
+    }
+    for (const k of toRemove) storage.removeItem(k);
+  } catch {
+    // ignore storage errors
+  }
+}
+

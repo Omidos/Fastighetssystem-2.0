@@ -2235,3 +2235,165 @@ button.ds-action-icon > svg { width: 1rem; height: 1rem; flex-shrink: 0; }
 }
 button.ds-action-icon[data-action="delete"]:not(.ds-btn-danger) { color: var(--ds-danger); }
 button.ds-action-icon[data-action="archive"]:not(.ds-btn-danger) { color: var(--ds-warn); }
+
+/* ==========================================================================
+   RESPONSIVA KORTLAYOTER (Auto: 1 på mobil, 2 på mindre skärm, max 3 på stor)
+   Anpassar sig automatiskt efter fönsterbredd utan att någonsin klämma in
+   fler än 3 kort på en rad (även på ultrawide-skärmar).
+   ========================================================================== */
+.ds-card-grid,
+.ds-card-grid-wide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.875rem;
+}
+
+@media (min-width: 640px) {
+  .ds-card-grid,
+  .ds-card-grid-wide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1120px) {
+  .ds-card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .ds-card-grid-wide {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Responsiv översikt (Container Queries): 1 kolumn på smal yta/mobil,
+   2 kolumner på laptop/delad vy, max 3 kolumner på bred/ultrawide skärm. */
+.ds-overview-container {
+  container-type: inline-size;
+}
+
+.ds-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+@container (min-width: 720px) {
+  .ds-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+@container (min-width: 1480px) {
+  .ds-overview-grid[data-cards="many"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
+}
+
+/* ==========================================================================
+   SCROLL-SNAP FÖR SNABBA ÖVERSIKTSRADER PÅ MOBIL
+   Svepbara kort i sidled under 640px, 3-kolumns rutnät på surfplatta/desktop.
+   ========================================================================== */
+.ds-snap-row {
+  display: flex;
+  gap: 0.75rem;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 0.25rem;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 0.25rem;
+}
+
+.ds-snap-row::-webkit-scrollbar {
+  display: none;
+}
+
+.ds-snap-item {
+  scroll-snap-align: start;
+  flex: 0 0 min(240px, 82%);
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .ds-snap-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow-x: visible;
+    scroll-snap-type: none;
+    padding-bottom: 0;
+  }
+
+  .ds-snap-item {
+    flex: initial;
+  }
+}
+
+/* ==========================================================================
+   GPU-ACCELERERADE ANIMATIONER (endast transform & opacity) & SKELETON LOADERS
+   Följer prefers-reduced-motion: animerar bara när användaren inte bett om
+   reducerad rörelse, och håller alla animationer på kompositor-tråden.
+   ========================================================================== */
+@keyframes dsViewEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ds-view-enter {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ds-view-enter {
+    animation: dsViewEnter 0.18s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+.ds-card-interactive {
+  transition: transform 0.16s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.16s ease, border-color 0.16s ease;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ds-card-interactive:hover {
+    transform: translateY(-2px);
+    border-color: var(--ds-accent);
+  }
+
+  .ds-card-interactive:active {
+    transform: translateY(0) scale(0.992);
+  }
+}
+
+@keyframes dsSkeletonPulse {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.ds-skeleton-pulse {
+  background-color: var(--ds-surface-3);
+  opacity: 0.65;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ds-skeleton-pulse {
+    animation: dsSkeletonPulse 1.5s ease-in-out infinite;
+  }
+}
+
+
+

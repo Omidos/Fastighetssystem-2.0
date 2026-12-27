@@ -1,14 +1,17 @@
 import { IconActionButton } from './IconActionButton';
-import { PurgeOnly } from './PurgeAccess.tsx';
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
   AlertTriangle,
+  CheckCircle2,
+  KeyRound,
   Pencil,
   Plus,
+  Radio,
   Search,
-  Trash2,
+  ShieldAlert,
   Upload,
+  Wifi,
   X,
 } from 'lucide-react';
 import { Occupancy, PassageAlarmInventoryItem, Property } from '../types/index.ts';
@@ -20,6 +23,7 @@ import {
   parsePassageAlarmCsv,
 } from '../utils/passageAlarmCsv.ts';
 import { ViewModeToggle, useViewMode } from './ViewModeToggle.tsx';
+import { CardGridSkeleton, TableRowsSkeleton } from './SkeletonLoader.tsx';
 
 interface PassageAlarmInventoryViewProps {
   properties: Property[];
@@ -149,11 +153,6 @@ function hasAlarmData(item: PassageAlarmInventoryItem): boolean {
   );
 }
 
-function formatSek(val?: number | null): string {
-  if (val == null || !Number.isFinite(val)) return '–';
-  return `${Math.round(val).toLocaleString('sv-SE')} kr`;
-}
-
 export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps> = ({
   properties,
   occupancies,
@@ -177,7 +176,6 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Omit<PassageAlarmInventoryItem, 'id'>>(createEmptyDraft());
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   // Local CSV import modal
   const [importModalOpen, setImportModalOpen] = useState(false);
@@ -247,7 +245,6 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
       if (e.key === 'Escape') {
         setModalOpen(false);
         setImportModalOpen(false);
-        setConfirmDeleteId(null);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -327,7 +324,6 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
 
   const openCreateModal = (prefillProp?: Property, prefillOcc?: Occupancy) => {
     setEditingId(null);
-    setConfirmDeleteId(null);
     setDraft(createEmptyDraft(prefillProp, prefillOcc));
     setModalOpen(true);
   };
@@ -343,7 +339,6 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
 
   const openEditModal = (item: PassageAlarmInventoryItem) => {
     setEditingId(item.id);
-    setConfirmDeleteId(null);
     const { id: _ignored, ...rest } = item;
     setDraft({ ...createEmptyDraft(), ...rest });
     setModalOpen(true);
@@ -400,17 +395,6 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
     setEditingId(null);
   };
 
-  const handleDeleteItem = async (id: string) => {
-    if (!canEdit) return;
-    const next = items.filter((i) => i.id !== id);
-    await persistItems(next);
-    setConfirmDeleteId(null);
-    if (editingId === id) {
-      setModalOpen(false);
-      setEditingId(null);
-    }
-  };
-
   const handleCsvFileSelected = (file?: File | null) => {
     if (!file) return;
     setImportError('');
@@ -464,7 +448,7 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
                   <Plus className="w-4 h-4" aria-hidden="true" />
                 </IconActionButton>
             )}
-            <ViewModeToggle mode={viewMode} onChange={setViewMode} />
+            <ViewModeToggle mode={viewMode} onChange={(next) => startTransition(() => setViewMode(next))} />
           </div>
         </div>
 
@@ -544,9 +528,11 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
 
       {/* INVENTERING */}
       {!loaded ? (
-            <div className="ds-card p-8 text-center text-xs" style={{ color: 'var(--ds-muted)' }}>
-              Laddar inventering...
-            </div>
+            viewMode === 'list' ? (
+              <TableRowsSkeleton rows={6} label="Laddar inventering…" />
+            ) : (
+              <CardGridSkeleton count={6} label="Laddar inventering…" />
+            )
           ) : filteredItems.length === 0 ? (
             <div className="ds-card p-8 text-center space-y-3">
               <p className="text-sm font-semibold">
@@ -680,24 +666,6 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
                               >
                                 <Pencil className="w-4 h-4" />
                               </IconActionButton>
-                              {canEdit && (
-                                <PurgeOnly><IconActionButton action="delete"
-                                  type="button"
-                                  onClick={() =>
-                                    confirmDeleteId === item.id
-                                      ? void handleDeleteItem(item.id)
-                                      : setConfirmDeleteId(item.id)
-                                  }
-                                  data-tooltip={confirmDeleteId === item.id ? 'Bekräfta radering' : 'Ta bort'}
-                                  data-tooltip-align="right"
-                                  aria-label={confirmDeleteId === item.id ? 'Bekräfta radering' : 'Ta bort'}
-                                  className={`ds-icon-btn cursor-pointer ${
-                                    confirmDeleteId === item.id ? 'ds-btn-danger' : 'ds-btn-secondary'
-                                  }`}
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </IconActionButton></PurgeOnly>
-                              )}
                             </div>
                           </td>
                         </tr>
@@ -708,26 +676,44 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
               </div>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+            <div className="ds-card-grid">
               {filteredItems.map((item) => {
                 const legacyAlarm = hasLegacyAlarmTech(item);
                 return (
                   <div
                     key={item.id}
                     onClick={() => openEditModal(item)}
-                    className="ds-card p-4 space-y-2.5 cursor-pointer transition-colors hover:border-[var(--ds-accent)]"
+                    className="ds-card ds-card-interactive p-4 flex flex-col justify-between gap-3 cursor-pointer"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap">
+                    <div className="flex items-start gap-2.5 min-w-0">
+                      <div
+                        className={`aspect-square w-9 rounded-xl border flex items-center justify-center shrink-0 ${
+                          legacyAlarm || item.status === 'Måste bytas' || item.status === 'Åtgärd behövs'
+                            ? 'bg-rose-50 border-rose-200 text-rose-700'
+                            : item.status === 'OK'
+                              ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                              : 'bg-amber-50 border-amber-200 text-amber-700'
+                        }`}
+                        aria-hidden="true"
+                      >
+                        {legacyAlarm || item.status === 'Måste bytas' || item.status === 'Åtgärd behövs' ? (
+                          <ShieldAlert className="w-4 h-4" />
+                        ) : item.status === 'OK' ? (
+                          <CheckCircle2 className="w-4 h-4" />
+                        ) : (
+                          <KeyRound className="w-4 h-4" />
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 flex-wrap">
                           {item.objectNo && (
-                            <span className="font-mono text-[11px] font-semibold" style={{ color: 'var(--ds-muted)' }}>
+                            <span className="px-1.5 py-0.5 rounded-md bg-[var(--ds-surface-2)] font-mono text-[11px] font-semibold text-[var(--ds-muted)]">
                               {item.objectNo}
                             </span>
                           )}
                           {item.status && (
                             <span
-                              className={`inline-flex items-center px-2 py-0.5 rounded-md border text-[11px] font-semibold ${getStatusBadgeClass(
+                              className={`inline-flex items-center px-2 py-0.5 rounded-full border text-[11px] font-semibold ${getStatusBadgeClass(
                                 item.status
                               )}`}
                             >
@@ -735,46 +721,49 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
                             </span>
                           )}
                         </div>
-                        <h3 className="text-sm font-bold truncate mt-0.5">{item.propertyName || '–'}</h3>
-                        <p className="text-[11px] truncate" style={{ color: 'var(--ds-muted)' }}>
+                        <h3 className="text-sm font-bold truncate mt-1 text-[var(--ds-ink-strong)]">{item.propertyName || '–'}</h3>
+                        <p className="text-xs truncate text-[var(--ds-muted)]">
                           {[item.occupancyName, item.address].filter(Boolean).join(' · ') || '–'}
                         </p>
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 text-xs pt-1 border-t" style={{ borderColor: 'var(--ds-border-soft)' }}>
-                      <div>
-                        <span className="text-[11px] block" style={{ color: 'var(--ds-muted)' }}>
-                          Passage
+                    <div className="grid grid-cols-2 gap-2 text-xs pt-2.5 border-t border-[var(--ds-border-soft)]">
+                      <div className="min-w-0">
+                        <span className="inline-flex items-center gap-1 text-[11px] text-[var(--ds-muted)]">
+                          <KeyRound className="w-3 h-3 shrink-0" aria-hidden="true" />
+                          <span>Passage</span>
                         </span>
-                        <span className="font-medium">
+                        <span className="font-medium block truncate">
                           {[item.passageSystem, item.tagType].filter(Boolean).join(' · ') || '–'}
                         </span>
                       </div>
-                      <div>
-                        <span className="text-[11px] block" style={{ color: 'var(--ds-muted)' }}>
-                          Central IP
+                      <div className="min-w-0">
+                        <span className="inline-flex items-center gap-1 text-[11px] text-[var(--ds-muted)]">
+                          <Wifi className="w-3 h-3 shrink-0" aria-hidden="true" />
+                          <span>Central IP</span>
                         </span>
-                        <span className="font-mono">{item.centralIp || '–'}</span>
+                        <span className="font-mono block truncate">{item.centralIp || '–'}</span>
                       </div>
-                      <div>
-                        <span className="text-[11px] block" style={{ color: 'var(--ds-muted)' }}>
-                          Larm
+                      <div className="min-w-0">
+                        <span className="inline-flex items-center gap-1 text-[11px] text-[var(--ds-muted)]">
+                          <Radio className="w-3 h-3 shrink-0" aria-hidden="true" />
+                          <span>Larm</span>
                         </span>
                         <span
-                          className={
+                          className={`block truncate ${
                             legacyAlarm
                               ? 'font-semibold text-rose-700 dark:text-rose-300'
                               : 'font-medium'
-                          }
+                          }`}
                         >
                           {hasAlarmData(item)
                             ? [item.alarmActive, item.alarmTechnology].filter(Boolean).join(' · ') || 'Registrerat'
                             : '–'}
                         </span>
                       </div>
-                      <div>
-                        <span className="text-[11px] block" style={{ color: 'var(--ds-muted)' }}>
+                      <div className="min-w-0">
+                        <span className="text-[11px] block text-[var(--ds-muted)]">
                           Leverantör / Besökt
                         </span>
                         <span className="truncate block">
@@ -785,8 +774,7 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
 
                     {item.notes && (
                       <p
-                        className="text-[11px] line-clamp-2 pt-1 border-t"
-                        style={{ borderColor: 'var(--ds-border-soft)', color: 'var(--ds-muted)' }}
+                        className="text-xs line-clamp-2 pt-2 border-t border-[var(--ds-border-soft)] text-[var(--ds-muted)]"
                       >
                         {item.notes}
                       </p>
@@ -1334,25 +1322,9 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
 
               {canEdit && (
                 <div
-                  className="flex items-center justify-between gap-2 pt-3 border-t"
+                  className="flex items-center justify-end gap-2 pt-3 border-t"
                   style={{ borderColor: 'var(--ds-border-soft)' }}
                 >
-                  <div>
-                    {editingId && (
-                      <PurgeOnly><IconActionButton action="delete"
-                        type="button"
-                        onClick={() =>
-                          confirmDeleteId === editingId
-                            ? void handleDeleteItem(editingId)
-                            : setConfirmDeleteId(editingId)
-                        }
-                        className="ds-btn-danger cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                        <span>{confirmDeleteId === editingId ? 'Bekräfta radering' : 'Ta bort'}</span>
-                      </IconActionButton></PurgeOnly>
-                    )}
-                  </div>
                   <button type="submit" className="ds-btn-primary cursor-pointer">
                     <span>Spara</span>
                   </button>
