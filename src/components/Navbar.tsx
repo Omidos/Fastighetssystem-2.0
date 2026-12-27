@@ -15,6 +15,7 @@ import {
   Building,
   Cloud,
   CloudOff,
+  Columns2,
   Compass,
   Cpu,
   Sparkles,
@@ -52,6 +53,33 @@ import {
 } from 'lucide-react';
 import { api, type OneDriveSyncStatus } from '../services/api.ts';
 import { OneDriveSyncControl } from './OneDriveSyncControl.tsx';
+import { isSplitPaneChild, SPLIT_VIEW_STATE_EVENT, toggleSplitWorkspace } from './SplitWorkspaceShell.tsx';
+
+const SplitViewTopbarButton: React.FC = () => {
+  const [active, setActive] = useState(false);
+  useEffect(() => {
+    const onState = (event: Event) => {
+      const detail = (event as CustomEvent<{ open: boolean }>).detail;
+      if (detail && typeof detail.open === 'boolean') setActive(detail.open);
+    };
+    window.addEventListener(SPLIT_VIEW_STATE_EVENT, onState);
+    return () => window.removeEventListener(SPLIT_VIEW_STATE_EVENT, onState);
+  }, []);
+  return (
+    <button
+      type="button"
+      onClick={toggleSplitWorkspace}
+      title={active ? 'Stäng delad vy (2 fönster)' : 'Delad vy – öppna 2 fönster bredvid varandra'}
+      aria-label={active ? 'Stäng delad vy' : 'Öppna 2 fönster bredvid varandra'}
+      aria-pressed={active}
+      className={`hidden xl:inline-flex items-center justify-center w-9 px-0 py-1.5 cursor-pointer ${
+        active ? 'ds-btn-primary' : 'ds-topbar-btn'
+      }`}
+    >
+      <Columns2 className="w-4 h-4" aria-hidden="true" />
+    </button>
+  );
+};
 import { localFileDb, LocalFileDbSnapshot } from '../utils/localFileDb.ts';
 import { legacyOfflineDrafts, type LegacyOfflineDraft } from '../utils/legacyOfflineDrafts.ts';
 import { omniVault, VaultSnapshotState } from '../utils/vault.ts';
@@ -1340,6 +1368,11 @@ export const Navbar: React.FC<NavbarProps> = ({
         >
           <HelpCircle className="w-4 h-4" />
         </button>
+
+        {/* Delad vy: öppna 2 fönster bredvid varandra på bred/ultrawide skärm */}
+        {!isSplitPaneChild() && (
+          <SplitViewTopbarButton />
+        )}
 
         {/* Color Mode Toggle */}
         <button

@@ -595,16 +595,21 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
       {sides.every((side) => !overviewCards(currentLayout, side).some(permitted)) && (
         <p className="text-sm" style={{ color: 'var(--ds-muted)' }}>Inga rutor visas. Tryck på pennan för att visa dem igen.</p>
       )}
-      <div className="grid grid-cols-1 lg:grid-cols-2 items-start gap-6" onDragLeave={(event) => {
-        if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setDropTarget(null);
-      }}>
+      <div className="ds-overview-container">
+      <div
+        className={draft ? 'grid grid-cols-1 lg:grid-cols-2 items-start gap-6' : 'ds-overview-grid'}
+        data-cards={!draft && sides.reduce((n, s) => n + overviewCards(currentLayout, s).filter(permitted).length, 0) >= 3 ? 'many' : 'few'}
+        onDragLeave={(event) => {
+          if (!(event.relatedTarget instanceof Node) || !event.currentTarget.contains(event.relatedTarget)) setDropTarget(null);
+        }}
+      >
         {sides.map((side) => {
           const cards = overviewCards(currentLayout, side).filter(permitted);
           const opposite = overviewCards(currentLayout, side === 'left' ? 'right' : 'left').some(permitted);
           const columnTarget = dropTarget?.column === side && !dropTarget.anchor;
           return cards.length || draft ? (
             <div key={side}
-              className={draft ? 'flex min-h-20 min-w-0 flex-col gap-6 rounded-xl' : `contents lg:flex lg:flex-col lg:gap-6 ${!opposite ? 'lg:col-span-2' : ''}`}
+              className={draft ? 'flex min-h-20 min-w-0 flex-col gap-6 rounded-xl' : 'contents'}
               onDragOver={(event) => allowDrop(event, { column: side })}
               onDrop={(event) => dropCard(event, { column: side })}>
               {cards.map((card) => {
@@ -676,6 +681,7 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
             </div>
           ) : null;
         })}
+      </div>
       </div>
     </div>
   );

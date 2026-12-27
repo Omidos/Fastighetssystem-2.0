@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
+import { SplitWorkspaceShell } from './components/SplitWorkspaceShell.tsx';
 import './index.css';
 import './components/detailDialogScroll.css';
 import './fastighet-tydlig.css';
@@ -12,7 +13,9 @@ async function bootstrapApp() {
 
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
-      <App />
+      <SplitWorkspaceShell>
+        <App />
+      </SplitWorkspaceShell>
     </StrictMode>
   );
 }

@@ -161,10 +161,30 @@ html[data-theme="intranet"]:not([data-mode="dark"]) .ds-detail-tabs--chips .ds-d
     color: var(--ds-ink-strong);
   }
 
-  /* Håller ? i exakt vertikal linje med X under den 28px höga fönsterlisten */
+  .ds-modal-win-btn--active {
+    background-color: var(--ds-accent-soft);
+    color: var(--ds-accent);
+  }
+
+  .ds-modal-win-close:hover {
+    background-color: var(--ds-danger);
+    color: #ffffff;
+  }
+
+  /* På desktop bor stäng-krysset längst upp till höger i fönsterlisten (som på ett vanligt fönster).
+     Dölj det dubbla krysset i dialoghuvudet och låt ? sitta rent längst ut till höger i huvudet. */
+  .ds-detail-dialog--windowed .ds-detail-dialog-header button[aria-label^="Stäng"] {
+    display: none;
+  }
+
+  .ds-detail-dialog--windowed .ds-detail-dialog-header {
+    padding-right: calc(var(--ds-modal-edge) + var(--ds-ctl-h, 36px) + var(--ds-modal-gap)) !important;
+  }
+
   .ds-detail-dialog--windowed .ds-detail-help-btn,
   .ds-detail-dialog--windowed .ds-detail-help-btn--reserved {
     top: calc(1rem + 28px);
+    right: var(--ds-modal-edge);
   }
 
   /* Maximerat läge */
@@ -177,33 +197,34 @@ html[data-theme="intranet"]:not([data-mode="dark"]) .ds-detail-tabs--chips .ds-d
     transform: none !important;
   }
 
-  /* Minimerat läge: kompakt flytande list i nedre högra hörnet; sidan bakom blir synlig & klickbar */
-  .ds-modal-backdrop:has(.ds-detail-dialog--minimized) {
+  /* Fäst på vänster eller höger halva (bred/ultrawide skärm): andra halvan förblir synlig & klickbar */
+  .ds-modal-backdrop:has(.ds-detail-dialog--docked) {
     background-color: transparent !important;
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
     pointer-events: none;
   }
 
-  .ds-detail-dialog--minimized.ds-modal-panel,
-  html[data-theme="intranet"]:not([data-mode="dark"]) .ds-detail-dialog--minimized.ds-modal-panel {
+  .ds-detail-dialog--docked.ds-modal-panel,
+  html[data-theme="intranet"]:not([data-mode="dark"]) .ds-detail-dialog--docked.ds-modal-panel {
     position: fixed !important;
-    right: 16px;
-    bottom: 16px;
-    width: min(320px, calc(100vw - 32px)) !important;
-    max-width: 320px !important;
-    height: auto !important;
-    max-height: none !important;
+    top: 12px;
+    width: calc(50vw - 18px) !important;
+    max-width: calc(50vw - 18px) !important;
+    height: calc(100dvh - 24px) !important;
+    max-height: calc(100dvh - 24px) !important;
     transform: none !important;
     pointer-events: auto;
-    border-radius: 12px !important;
-    overflow: hidden;
   }
 
-  .ds-detail-dialog--minimized .ds-modal-window-bar {
-    height: 40px;
-    border-bottom: 0;
-    cursor: default;
+  .ds-detail-dialog--dock-left.ds-modal-panel {
+    left: 12px;
+    right: auto;
+  }
+
+  .ds-detail-dialog--dock-right.ds-modal-panel {
+    right: 12px;
+    left: auto;
   }
 
   /* Storlekshandtag (höger, botten, hörn) */

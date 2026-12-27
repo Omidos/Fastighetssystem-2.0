@@ -2237,38 +2237,60 @@ button.ds-action-icon[data-action="delete"]:not(.ds-btn-danger) { color: var(--d
 button.ds-action-icon[data-action="archive"]:not(.ds-btn-danger) { color: var(--ds-warn); }
 
 /* ==========================================================================
-   RESPONSIVA KORTLAYOTER (CSS Grid med minmax() + valbart antal kolumner)
-   Standard (auto) skalar mjukt till 1 på mobil, 2 på laptop, 3 på bred skärm
-   utan att klämma in 5–6 smala kort. Användaren kan välja 2, 3 eller Auto.
+   RESPONSIVA KORTLAYOTER (Auto: 1 på mobil, 2 på mindre skärm, max 3 på stor)
+   Anpassar sig automatiskt efter fönsterbredd utan att någonsin klämma in
+   fler än 3 kort på en rad (även på ultrawide-skärmar).
    ========================================================================== */
-.ds-card-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr));
-  gap: 0.875rem;
-}
-
+.ds-card-grid,
 .ds-card-grid-wide {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr));
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.875rem;
 }
 
-@media (min-width: 768px) {
-  .ds-card-grid[data-cols="2"],
-  .ds-card-grid-wide[data-cols="2"] {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .ds-card-grid[data-cols="3"],
-  .ds-card-grid-wide[data-cols="3"] {
+@media (min-width: 640px) {
+  .ds-card-grid,
+  .ds-card-grid-wide {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
 @media (min-width: 1120px) {
-  .ds-card-grid[data-cols="3"],
-  .ds-card-grid-wide[data-cols="3"] {
+  .ds-card-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .ds-card-grid-wide {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Responsiv översikt (Container Queries): 1 kolumn på smal yta/mobil,
+   2 kolumner på laptop/delad vy, max 3 kolumner på bred/ultrawide skärm. */
+.ds-overview-container {
+  container-type: inline-size;
+}
+
+.ds-overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 1rem;
+}
+
+@container (min-width: 720px) {
+  .ds-overview-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem;
+  }
+}
+
+@container (min-width: 1480px) {
+  .ds-overview-grid[data-cards="many"] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
   }
 }
 
