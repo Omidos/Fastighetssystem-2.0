@@ -123,12 +123,26 @@ html[data-theme="intranet"]:not([data-mode="dark"]) .ds-detail-tabs--chips .ds-d
 }
 
 @media (min-width: 640px) and (min-height: 521px) {
-  /* Jämn standardstorlek för alla detaljmodaler (kan ändras manuellt eller maximeras) */
+  /* Jämn standardstorlek och garanterad inre rullning för alla teman (Intranät, Grön, Mörkt m.fl.) */
   .ds-detail-dialog.ds-modal-panel {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
     width: min(1020px, calc(100vw - 32px));
     max-width: calc(100vw - 24px);
     height: min(740px, calc(100dvh - 32px));
     max-height: calc(100dvh - 24px);
+  }
+
+  .ds-detail-dialog .ds-detail-dialog-header {
+    flex: 0 0 auto;
+  }
+
+  .ds-detail-dialog .ds-detail-dialog-body {
+    flex: 1 1 0%;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-gutter: stable;
   }
 
   .ds-modal-window-bar {
@@ -195,7 +209,13 @@ html[data-theme="intranet"]:not([data-mode="dark"]) .ds-detail-tabs--chips .ds-d
     transform: none !important;
   }
 
-  /* Alla övriga modaler (.ds-generic-windowed): dölj dubbelt stäng-kryss i huvudet på desktop */
+  /* Alla övriga modaler (.ds-generic-windowed): garantera rullning och dölj dubbelt stäng-kryss i huvudet på desktop */
+  .ds-generic-windowed.ds-modal-panel {
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+    scrollbar-gutter: stable;
+  }
+
   .ds-generic-windowed button[aria-label^="Stäng"]:not(.ds-modal-win-close):not(.ds-generic-help-close),
   .ds-generic-windowed button[title^="Stäng"]:not(.ds-modal-win-close):not(.ds-generic-help-close) {
     display: none;

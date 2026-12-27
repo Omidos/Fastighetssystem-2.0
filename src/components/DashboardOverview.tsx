@@ -22,7 +22,7 @@ import { formatDate, SYSTEM_TODAY } from '../utils/formatters.ts';
 import { DeepNavTarget } from './Navbar.tsx';
 import { NewsFeedCard } from './NewsFeedCard.tsx';
 import { OutlookTodoPanel } from './OutlookTodoPanel.tsx';
-import { ClipboardList, Database, EyeOff, FolderKanban, GripVertical, Pencil, Sparkles } from 'lucide-react';
+import { ClipboardList, Database, EyeOff, FolderKanban, GripVertical, Pencil } from 'lucide-react';
 import { canAccess } from '../utils/permissions.ts';
 import { dropOverview, moveOverview, normalizeOverview, OVERVIEW_LABELS, OVERVIEW_SIZES, overviewCards } from '../utils/overviewLayout.ts';
 import type { OverviewCard, OverviewColumn, OverviewDropTarget } from '../utils/overviewLayout.ts';
@@ -605,7 +605,6 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
       >
         {sides.map((side) => {
           const cards = overviewCards(currentLayout, side).filter(permitted);
-          const opposite = overviewCards(currentLayout, side === 'left' ? 'right' : 'left').some(permitted);
           const columnTarget = dropTarget?.column === side && !dropTarget.anchor;
           return cards.length || draft ? (
             <div key={side}

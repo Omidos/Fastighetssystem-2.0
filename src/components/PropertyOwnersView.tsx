@@ -12,14 +12,11 @@ import {
   Phone,
   Plus,
   Search,
-  Trash2,
   X,
 } from 'lucide-react';
 import type { Property, PropertyOwner } from '../types/index.ts';
 import { useViewMode, ViewModeToggle } from './ViewModeToggle.tsx';
 import { StandardExportButton, type StandardExportSheet } from './StandardExportButton.tsx';
-import { DeleteConfirmDialog } from './DeleteConfirmDialog.tsx';
-import { PurgeOnly } from './PurgeAccess.tsx';
 
 interface PropertyOwnersViewProps {
   owners: PropertyOwner[];
@@ -96,7 +93,6 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
   const [editingOwner, setEditingOwner] = useState<PropertyOwner | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   // Link existing properties modal
   const [linkingOwner, setLinkingOwner] = useState<PropertyOwner | null>(null);
@@ -111,7 +107,6 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
         if (linkingOwner && !savingLinks) setLinkingOwner(null);
         else if (modalOpen && !saving) {
           setModalOpen(false);
-          setConfirmDeleteId(null);
         } else if (viewingOwner) {
           setViewingOwner(null);
         }
@@ -164,7 +159,6 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
   const openCreateModal = () => {
     setEditingOwner(null);
     setForm(EMPTY_FORM);
-    setConfirmDeleteId(null);
     setModalOpen(true);
   };
 
@@ -185,7 +179,6 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
       faultReportEmail: owner.faultReportEmail || '',
       notes: owner.notes || '',
     });
-    setConfirmDeleteId(null);
     setModalOpen(true);
   };
 
@@ -223,18 +216,6 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
       }
       setModalOpen(false);
       setEditingOwner(null);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  const handleDeleteOwner = async (id: string) => {
-    setSaving(true);
-    try {
-      await onDeleteOwner?.(id);
-      setModalOpen(false);
-      setEditingOwner(null);
-      setConfirmDeleteId(null);
     } finally {
       setSaving(false);
     }
@@ -1087,23 +1068,9 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
               </div>
 
               <div
-                className="flex items-center justify-between gap-2 pt-3 border-t"
+                className="flex items-center justify-end gap-2 pt-3 border-t"
                 style={{ borderColor: 'var(--ds-border-soft)' }}
               >
-                {editingOwner && onDeleteOwner ? (
-                  <PurgeOnly><IconActionButton action="delete"
-                    type="button"
-                    onClick={() => setConfirmDeleteId(editingOwner.id)}
-                    data-tooltip="Ta bort fastighetsägare"
-                    aria-label="Ta bort fastighetsägare"
-                    className="ds-icon-btn ds-btn-secondary text-rose-600 cursor-pointer"
-                  >
-                    <Trash2 className="w-4 h-4" />
-                  </IconActionButton></PurgeOnly>
-                ) : (
-                  <span />
-                )}
-
                 <button type="submit" disabled={saving} className="ds-btn-primary cursor-pointer disabled:opacity-60">
                   <Check className="w-4 h-4 shrink-0" />
                   <span>{saving ? 'Sparar...' : 'Spara'}</span>
@@ -1230,16 +1197,6 @@ export const PropertyOwnersView: React.FC<PropertyOwnersViewProps> = ({
         </div>,
         document.body
       )}
-      <DeleteConfirmDialog
-        open={Boolean(confirmDeleteId)}
-        title="Ta bort fastighetsägare?"
-        itemLabel={owners.find((o) => o.id === confirmDeleteId)?.name}
-        busy={saving}
-        onCancel={() => setConfirmDeleteId(null)}
-        onConfirm={() => {
-          if (confirmDeleteId) void handleDeleteOwner(confirmDeleteId);
-        }}
-      />
     </div>
   );
 };

@@ -1,5 +1,4 @@
 import { IconActionButton } from './IconActionButton';
-import { PurgeOnly } from './PurgeAccess.tsx';
 import React, { startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import {
@@ -11,7 +10,6 @@ import {
   Radio,
   Search,
   ShieldAlert,
-  Trash2,
   Upload,
   Wifi,
   X,
@@ -26,7 +24,6 @@ import {
 } from '../utils/passageAlarmCsv.ts';
 import { ViewModeToggle, useViewMode } from './ViewModeToggle.tsx';
 import { CardGridSkeleton, TableRowsSkeleton } from './SkeletonLoader.tsx';
-import { DeleteConfirmDialog } from './DeleteConfirmDialog.tsx';
 
 interface PassageAlarmInventoryViewProps {
   properties: Property[];
@@ -156,11 +153,6 @@ function hasAlarmData(item: PassageAlarmInventoryItem): boolean {
   );
 }
 
-function formatSek(val?: number | null): string {
-  if (val == null || !Number.isFinite(val)) return '–';
-  return `${Math.round(val).toLocaleString('sv-SE')} kr`;
-}
-
 export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps> = ({
   properties,
   occupancies,
@@ -184,7 +176,6 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Omit<PassageAlarmInventoryItem, 'id'>>(createEmptyDraft());
-  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   // Local CSV import modal
   const [importModalOpen, setImportModalOpen] = useState(false);
@@ -254,7 +245,6 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
       if (e.key === 'Escape') {
         setModalOpen(false);
         setImportModalOpen(false);
-        setConfirmDeleteId(null);
       }
     };
     window.addEventListener('keydown', onKey);
@@ -334,7 +324,6 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
 
   const openCreateModal = (prefillProp?: Property, prefillOcc?: Occupancy) => {
     setEditingId(null);
-    setConfirmDeleteId(null);
     setDraft(createEmptyDraft(prefillProp, prefillOcc));
     setModalOpen(true);
   };
@@ -350,7 +339,6 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
 
   const openEditModal = (item: PassageAlarmInventoryItem) => {
     setEditingId(item.id);
-    setConfirmDeleteId(null);
     const { id: _ignored, ...rest } = item;
     setDraft({ ...createEmptyDraft(), ...rest });
     setModalOpen(true);
@@ -405,17 +393,6 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
     await persistItems(next);
     setModalOpen(false);
     setEditingId(null);
-  };
-
-  const handleDeleteItem = async (id: string) => {
-    if (!canEdit) return;
-    const next = items.filter((i) => i.id !== id);
-    await persistItems(next);
-    setConfirmDeleteId(null);
-    if (editingId === id) {
-      setModalOpen(false);
-      setEditingId(null);
-    }
   };
 
   const handleCsvFileSelected = (file?: File | null) => {
@@ -689,18 +666,6 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
                               >
                                 <Pencil className="w-4 h-4" />
                               </IconActionButton>
-                              {canEdit && (
-                                <PurgeOnly><IconActionButton action="delete"
-                                  type="button"
-                                  onClick={() => setConfirmDeleteId(item.id)}
-                                  data-tooltip="Ta bort"
-                                  data-tooltip-align="right"
-                                  aria-label="Ta bort"
-                                  className="ds-icon-btn ds-btn-secondary cursor-pointer"
-                                >
-                                  <Trash2 className="w-4 h-4" />
-                                </IconActionButton></PurgeOnly>
-                              )}
                             </div>
                           </td>
                         </tr>
@@ -1357,21 +1322,9 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
 
               {canEdit && (
                 <div
-                  className="flex items-center justify-between gap-2 pt-3 border-t"
+                  className="flex items-center justify-end gap-2 pt-3 border-t"
                   style={{ borderColor: 'var(--ds-border-soft)' }}
                 >
-                  <div>
-                    {editingId && (
-                      <PurgeOnly><IconActionButton action="delete"
-                        type="button"
-                        onClick={() => setConfirmDeleteId(editingId)}
-                        className="ds-btn-danger cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                        <span>Ta bort</span>
-                      </IconActionButton></PurgeOnly>
-                    )}
-                  </div>
                   <button type="submit" className="ds-btn-primary cursor-pointer">
                     <span>Spara</span>
                   </button>
@@ -1382,27 +1335,6 @@ export const PassageAlarmInventoryView: React.FC<PassageAlarmInventoryViewProps>
         </div>,
         document.body
       )}
-
-      <DeleteConfirmDialog
-        open={Boolean(confirmDeleteId)}
-        title="Ta bort inventeringspost?"
-        itemLabel={
-          confirmDeleteId
-            ? (() => {
-                const target = items.find((x) => x.id === confirmDeleteId);
-                return target
-                  ? [target.objectNo, target.propertyName, target.occupancyName].filter(Boolean).join(' · ')
-                  : undefined;
-              })()
-            : undefined
-        }
-        onCancel={() => setConfirmDeleteId(null)}
-        onConfirm={() => {
-          if (confirmDeleteId) {
-            void handleDeleteItem(confirmDeleteId);
-          }
-        }}
-      />
 
       {/* MODAL: LOCAL CSV IMPORT */}
       {importModalOpen &&

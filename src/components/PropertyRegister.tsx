@@ -86,7 +86,6 @@ import {
   Briefcase,
   Building2,
   Check,
-  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Columns3,
@@ -99,7 +98,6 @@ import {
   FileText,
   FolderUp,
   History,
-  KeyRound,
   Nfc,
   LayoutGrid,
   Link2,
@@ -115,7 +113,6 @@ import {
   Star,
   Trash2,
   CircleDollarSign,
-  Wrench,
   X,
 } from 'lucide-react';
 

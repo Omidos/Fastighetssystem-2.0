@@ -1,5 +1,5 @@
 import { IconActionButton } from './IconActionButton';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertTriangle, Archive, Download, RotateCcw, Trash2, Upload, X } from 'lucide-react';
 import { api } from '../services/api.ts';
