@@ -1,1 +1,0 @@
-function e(){return{async scan(){throw Error(`OCR av skannade dokument är avstängt i den publika demon. I den riktiga installationen körs OCR helt lokalt.`)},close(){}}}export{e as makeLocalPdfOcr};
