@@ -1,5 +1,5 @@
 import { IconActionButton } from './IconActionButton';
-import React,{useState} from 'react';
+import {useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Bell} from 'lucide-react';
 import type {ReminderTodoSource} from '../utils/reminderTodoSync.ts';

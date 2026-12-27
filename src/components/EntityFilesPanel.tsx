@@ -64,22 +64,6 @@ function readFileAsDataUrl(file: File): Promise<string> {
   });
 }
 
-function decodeTextDataUrl(dataUrl?: string): string {
-  if (!dataUrl) return '';
-  try {
-    const idx = dataUrl.indexOf('base64,');
-    if (idx === -1) return dataUrl;
-    const b64 = dataUrl.slice(idx + 7);
-    const bin = atob(b64);
-    const bytes = new Uint8Array(bin.length);
-    for (let i = 0; i < bin.length; i++) {
-      bytes[i] = bin.charCodeAt(i);
-    }
-    return new TextDecoder().decode(bytes);
-  } catch {
-    return '';
-  }
-}
 
 function formatDateTimeShort(iso: string): string {
   if (!iso) return '–';

@@ -1,7 +1,6 @@
-import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, it, expect } from 'vitest';
-import { Archive, Check, Copy, Loader2 } from 'lucide-react';
+import { Archive, Check, Loader2 } from 'lucide-react';
 import { IconActionButton } from './IconActionButton';
 import { LinkedReminderButton } from './LinkedReminderButton';
 

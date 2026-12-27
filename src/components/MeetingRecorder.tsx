@@ -1,5 +1,5 @@
 import { IconActionButton } from './IconActionButton';
-import React, { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Mic, Square, X } from 'lucide-react';
 
@@ -24,7 +24,7 @@ export function MeetingRecorder({meetingTitle,onClose}:{meetingTitle:string;onCl
   const [readyToRecord,setReadyToRecord]=useState(false);
   const [audioSaved,setAudioSaved]=useState(false);
   const [confirmClose,setConfirmClose]=useState(false);
-  const [progress,setProgress]=useState('');
+  const [progress]=useState('');
   const capture=useRef<MediaRecorder | undefined>(undefined);
   const activeStream=useRef<MediaStream | undefined>(undefined);
   const alive=useRef(true);

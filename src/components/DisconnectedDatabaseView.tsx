@@ -1,5 +1,5 @@
 import { IconActionButton } from './IconActionButton';
-import React, { useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { FolderOpen, Link2, Link2Off } from 'lucide-react';
 import { readDatabasePreview, type DatabasePreview } from '../utils/databasePreview.ts';
 

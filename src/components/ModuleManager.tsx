@@ -9,7 +9,6 @@ import {
   Lock,
   Palette,
   RotateCcw,
-  Share2,
   Sliders,
   Table2,
   Users,
@@ -46,7 +45,6 @@ import { VaultSnapshotState } from '../utils/vault.ts';
 import { SettingsSubTab } from './Navbar.tsx';
 import { ImportExportHub } from './ImportExportHub.tsx';
 import { UserPermissionsManager } from './UserPermissionsManager.tsx';
-import { M365IntegrationsPanel } from './M365IntegrationsPanel.tsx';
 import { DatabaseSyncPanel } from './DatabaseSyncPanel.tsx';
 import { DatabaseTableToolView, type AdminToolsTab } from './DatabaseTableToolView.tsx';
 import { AdminHealthStrip, type AdminUpdateSummary } from './AdminHealthStrip.tsx';
@@ -912,7 +910,6 @@ export const ModuleManager: React.FC<ModuleManagerProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               {colorControls.map((ctrl) => {
                 const currentHex = custom[ctrl.key] || ctrl.fallback;
-                const isOverridden = Boolean(custom[ctrl.key]);
                 return (
                   <div
                     key={ctrl.key}

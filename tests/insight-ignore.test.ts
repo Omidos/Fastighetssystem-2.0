@@ -38,7 +38,6 @@ describe('Fastighetshjälpen ignorera (bara Verktyg/?, aldrig översikten)', () 
     expect(dash).not.toContain('FastighetshjalpenInsightsPanel');
     expect(dash).toContain('ramImportNode'); // frivillig widget, av som standard
     const app = readFileSync('src/App.tsx', 'utf8');
-    const toolsAt = app.indexOf("currentView === 'jsonGraph'");
     expect(app.indexOf('<FastighetshjalpenInsightsPanel')).toBeGreaterThan(0);
     expect(app.indexOf('<RamImportPanel')).toBeGreaterThan(0);
     expect(app.match(/<FastighetshjalpenInsightsPanel/g)).toHaveLength(1); // endast Verktyg

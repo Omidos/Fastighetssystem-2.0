@@ -2,14 +2,11 @@ import { IconActionButton } from './IconActionButton';
 import type { ProjectSelection } from './ProjectPicker.tsx';
 import React, { useState, useMemo } from 'react';
 import { Project, Property, ProjectMeeting, ProjectMilestone } from '../types/index.ts';
-import { formatDate } from '../utils/formatters.ts';
 import { 
   ChevronLeft, 
   ChevronRight, 
-  Calendar as CalendarIcon, 
   Clock, 
   Flag, 
-  Users, 
   X,
   ArrowRight,
   Layers,

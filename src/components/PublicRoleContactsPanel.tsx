@@ -1,5 +1,5 @@
 import { IconActionButton } from './IconActionButton';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import type { PropertyOwner, PublicRoleContact } from '../types/index.ts';
 import { prepareRoleContactImport, uniqueRoleContacts } from '../utils/publicRoleContacts.ts';
 

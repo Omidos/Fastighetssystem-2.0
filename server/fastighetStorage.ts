@@ -119,14 +119,8 @@ import type { DepreciationMethod, RegisterCollections, RegisterKind } from '../s
 import { storage } from './storage.ts';
 import { importMasterExcelIntoState } from '../src/utils/masterExcel.ts';
 import {
-  ensureSeedGuides,
-  FASTIGHET_SEED_BOUNDARIES,
-  FASTIGHET_SEED_BUDGETS,
-  FASTIGHET_SEED_INSTALLATIONS,
   FASTIGHET_SEED_OCCUPANCIES,
   FASTIGHET_SEED_PROPERTIES,
-  FASTIGHET_SEED_PROPERTY_OWNERS,
-  FASTIGHET_SEED_PURCHASES,
   FASTIGHET_SEED_SUPPLIERS,
 } from '../src/utils/fastighetSeedData.ts';
 

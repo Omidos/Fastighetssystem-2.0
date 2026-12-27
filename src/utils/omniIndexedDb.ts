@@ -32,11 +32,8 @@ import { parseAnyDatabaseJson } from './vault.ts';
 import { normalizeImportedWorkOrder } from './workorderImport.ts';
 import { inferBatchBudgetYear, normalizeImportedPurchase } from './purchaseImport.ts';
 import {
-  DEFAULT_CHECKLIST_TEMPLATES,
   FASTIGHET_SEED_OCCUPANCIES,
   FASTIGHET_SEED_PROPERTIES,
-  FASTIGHET_SEED_PROPERTY_MANAGERS,
-  FASTIGHET_SEED_PROPERTY_OWNERS,
 } from './fastighetSeedData.ts';
 
 export type LocalFileFormat = 'xlsx' | 'xls' | 'csv' | 'json';

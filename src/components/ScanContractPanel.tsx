@@ -1,5 +1,5 @@
 import { IconActionButton } from './IconActionButton';
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { FileUp, X } from 'lucide-react';
 import type { BoundaryRule, Occupancy, Property, PropertyDoc } from '../types/index.ts';
 import type { ReviewedBoundary } from '../utils/scannedBoundaries.ts';

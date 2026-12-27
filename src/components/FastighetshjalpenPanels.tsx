@@ -1,6 +1,6 @@
 import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, Brain, CalendarClock, Check, ChevronDown, CircleDollarSign, Database, EyeOff, FolderOpen, GitPullRequestArrow, Inbox, ShieldCheck, Sparkles, TrendingUp, Undo2, Wrench, X } from 'lucide-react';
+import { AlertTriangle, Brain, CalendarClock, Check, ChevronDown, CircleDollarSign, Database, EyeOff, GitPullRequestArrow, Inbox, ShieldCheck, Sparkles, TrendingUp, Undo2, Wrench, X } from 'lucide-react';
 import { insightFingerprint, loadIgnoredInsights, saveIgnoredInsights, visibleInsights } from '../utils/insightIgnore.ts';
 import type { Property, PropertyComponent, WorkOrder } from '../types/index.ts';
 import { Fastighetshjälpen, casesFromWorkOrders } from '../utils/aiMotor.ts';

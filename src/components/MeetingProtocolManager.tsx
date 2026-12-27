@@ -7,7 +7,6 @@ import { createPortal } from 'react-dom';
 import { 
   ProjectMeeting, 
   MeetingActionItem, 
-  MeetingAttendee,
   ActionItemType 
 } from '../types/index.ts';
 import { formatDate } from '../utils/formatters.ts';
@@ -22,8 +21,6 @@ import {
   Plus, 
   ChevronDown, 
   ChevronUp,
-  AlertCircle,
-  ExternalLink,
   X
 } from 'lucide-react';
 

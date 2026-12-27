@@ -2,7 +2,7 @@
   "name": "fastighetssystem",
   "description": "Local-first fastighets- och lokalsamordningssystem",
   "private": true,
-  "version": "2026.12.27-0450",
+  "version": "2026.12.27-2105",
   "type": "module",
   "scripts": {
     "dev": "node --import dotenv/config --import tsx server.ts",

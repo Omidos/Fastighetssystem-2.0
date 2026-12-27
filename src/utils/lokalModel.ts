@@ -152,8 +152,6 @@ export function sanitizeExternalUrl(raw?: string): string {
 const EXEMPEL_BOENDE_BASE = 'https://exempel.se/Vard--och-omsorgsboenden-i-Exempel/Alla-vard--och-omsorgsboenden/';
 const EXEMPEL_BOENDE_SLUGS = [] as string[];
 
-const EXEMPEL_MOTESPLATS_SENIOR_BASE = 'https://exempel.se/Motesplatser-for-seniorer/';
-const EXEMPEL_MOTESPLATS_VUXNA_BASE = 'https://exempel.se/Motesplatser-for-vuxna-med-psykisk-ohalsa/';
 const EXEMPEL_MOTESPLATS_ENTRIES: ReadonlyArray<{ slug: string; key: string; base: string; requirePrefix?: boolean }> = [];
 
 const toMatchKey = (raw?: string): string =>

@@ -147,12 +147,6 @@ export const ExempelStadLogo: React.FC<{ className?: string }> = ({ className = 
   </div>
 );
 
-/**
- * Rådata från Exempelkommunens verksamhets- och fastighetsregister:
- * Objeknummer;Benämning;Verksamhet;Adress;Fastighetsägare
- */
-const RAW_OBJECT_DATA = ``;
-
 interface ObjectRecord {
   objNr: string;
   benamning: string;
@@ -163,22 +157,6 @@ interface ObjectRecord {
   occupancyId?: string;
 }
 
-const STATIC_OBJECT_RECORDS: ObjectRecord[] = RAW_OBJECT_DATA.trim()
-  .split('\n')
-  .map((line): ObjectRecord | null => {
-    const parts = line.split(';').map((p) => p.trim());
-    if (parts.length < 4) return null;
-    const objNr = parts[0];
-    const benamning = parts[1];
-    const fastighetsagare = parts.length > 4 ? parts[parts.length - 1] : '';
-    const adress = parts.length > 4 ? parts[parts.length - 2] : parts[3];
-    const verksamhet =
-      parts.length > 5 ? parts.slice(2, parts.length - 2).join('; ') : parts[2];
-    if (!adress) return null;
-    return { objNr, benamning, verksamhet, adress, fastighetsagare };
-  })
-  .filter((r): r is ObjectRecord => r !== null);
-
 const VANINGSPLAN_OPTIONS = [
   { value: 'Källare', label: 'Källare' },
   { value: '1', label: '1' },
@@ -186,13 +164,6 @@ const VANINGSPLAN_OPTIONS = [
   { value: '3', label: '3' },
   { value: '4', label: '4' },
   { value: '5', label: '5' },
-];
-
-const DEFAULT_KOSTNADSSTALLE_OPTIONS = [
-  { value: '10420 - Fastighetsdrift', label: '10420 - Fastighetsdrift' },
-  { value: '21500 - Skolområde Centrum', label: '21500 - Skolområde Centrum' },
-  { value: '30810 - Omsorg Väster', label: '30810 - Omsorg Väster' },
-  { value: '41200 - Förvaltning gemensamt', label: '41200 - Förvaltning gemensamt' },
 ];
 
 export const FELKATEGORI_OPTIONS = [

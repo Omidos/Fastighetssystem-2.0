@@ -158,7 +158,6 @@ export function setApiSessionMode(mode: AuthMode): void {
 export function startDemoApiSession(preferredUserIdOrRole?: string): AppUser {
   ramImportActive = false;
   sessionMode = 'demo';
-  reqsArchiveLoaded = false;
   const bundle = buildInitialBundle({ includeBaseData: true, demoAdmin: true });
   memoryDriver.loadBundle(bundle);
   omniVault.startDemoMode();
@@ -189,16 +188,12 @@ export function startVaultApiSession(bundle: BackupBundle, userId: string): void
   authToken = '';
 }
 
-let reqsArchiveLoaded = false;
-
 export async function ensureLocalReqsArchiveLoaded(): Promise<number> {
-  reqsArchiveLoaded = true;
   return 0;
 }
 
 export function startStandaloneApiSession(bundle: BackupBundle, userId?: string): AppUser {
   sessionMode = 'standalone';
-  reqsArchiveLoaded = false;
   memoryDriver.loadBundle(bundle);
   authToken = '';
   const targetId = userId || STANDALONE_OPEN_USER_ID;

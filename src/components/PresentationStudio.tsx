@@ -1,6 +1,6 @@
 import { IconActionButton } from './IconActionButton';
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, Building2, ExternalLink, Film, Layers3, Maximize, Minimize, Play, Settings2, ShieldCheck, Volume2, VolumeX, X } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, BookOpen, ExternalLink, Film, Layers3, Maximize, Minimize, Play, Settings2, ShieldCheck, Volume2, VolumeX, X } from 'lucide-react';
 import type { ModuleConfig } from '../types/index.ts';
 import { ExempelStadLogo } from './FaultReportForm.tsx';
 import { caseShot } from './PresentationImages.ts';

@@ -4,7 +4,6 @@ import {
   ArrowUpCircle,
   ChevronDown,
   ChevronUp,
-  Cpu,
   Database,
   Loader2,
   RefreshCw,

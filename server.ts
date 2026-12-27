@@ -20,7 +20,7 @@ import { checkExternalLocalDbUpdate, detachLocalDb, getLocalDbDir, getLocalDbPat
 import { validatePropertyDesignation } from './src/utils/propertyDesignation';
 import { retireLegacyWorker } from './server/retireLegacyWorker.ts';
 import { sqliteLocalMode, localCoordinatorReady, localCoordinatorRouter, setLocalCoordinatorPersistHook } from './server/sqliteLocalCoordinator.ts';
-import { localPath, initLocalSqliteSession, readSqliteMigrationReport, releaseEditLease, shutdownLocalSqliteSession, sqliteRoot, startDailySqliteBackups } from './server/sqlite/localRuntime.ts';
+import { initLocalSqliteSession, readSqliteMigrationReport, releaseEditLease, shutdownLocalSqliteSession, sqliteRoot, startDailySqliteBackups } from './server/sqlite/localRuntime.ts';
 import {
   isDeletableRecordTable,
   LocalRecordStore,

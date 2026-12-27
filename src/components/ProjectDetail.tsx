@@ -14,7 +14,6 @@ import {
   WorkOrder,
   AppUser,
 } from '../types/index.ts';
-import { getStatusBadgeClasses, formatDate } from '../utils/formatters.ts';
 import { getRecordLockState } from '../utils/omniIndexedDb.ts';
 import { exportProjectReportPdf } from '../utils/pdfExport.ts';
 import { ProjectOverviewTab } from './ProjectOverviewTab.tsx';
@@ -29,13 +28,9 @@ import {
   FileText, 
   Users, 
   CalendarClock, 
-  Building2, 
-  Share2, 
   Archive,
-  HardHat,
   BookmarkCheck,
   FolderPlus,
-  Flag,
   CheckCircle2,
   Copy,
   ListChecks,
@@ -167,13 +162,6 @@ export const ProjectDetail: React.FC<ProjectDetailProps> = ({
     window.addEventListener('keydown', onEsc);
     return () => window.removeEventListener('keydown', onEsc);
   }, [archiveModalOpen, isDuplicateModalOpen, isSaveTemplateModalOpen, isApplyTemplateModalOpen, onBack]);
-
-  const statusStyle = getStatusBadgeClasses(project.status);
-
-  const handleDelete = async () => {
-    await onDeleteProject(project.id);
-    onBack();
-  };
 
   const handleSaveAsTemplateSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

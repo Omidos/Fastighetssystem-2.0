@@ -1,6 +1,6 @@
 import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ArrowLeft, ExternalLink, Plus, RotateCcw, Scale, Search, X } from 'lucide-react';
+import { ArrowLeft, ExternalLink, RotateCcw, Scale, Search, X } from 'lucide-react';
 import type { Occupancy, Property } from '../types/index.ts';
 import { occupancyCostCenters } from '../utils/lokalModel.ts';
 import { StandardExportButton, type StandardExportSheet } from './StandardExportButton.tsx';

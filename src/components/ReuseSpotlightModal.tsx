@@ -277,11 +277,14 @@ export const ReuseSpotlightModal: React.FC<ReuseSpotlightModalProps> = ({
         </div>
 
         {/* Floating Glass Details & Full Notes Bar */}
-        <div className="mt-4 w-full bg-white/12 backdrop-blur-xl border border-white/20 rounded-2xl p-4 sm:p-5 text-white space-y-3 shadow-2xl">
+        <div
+          className="mt-4 w-full bg-slate-950/75 backdrop-blur-xl border border-white/20 rounded-2xl p-4 sm:p-5 text-white space-y-3 shadow-2xl"
+          style={{ color: '#ffffff' }}
+        >
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-lg font-bold leading-tight">{item.title}</h2>
+                <h2 className="text-lg font-bold leading-tight text-white" style={{ color: '#ffffff' }}>{item.title}</h2>
                 <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold border ${statusTone}`}>
                   {item.status}
                 </span>

@@ -27,7 +27,6 @@ import {
 import {
   buildOrderEmail,
   buildWorkOrderShareText,
-  DEFAULT_KSTL,
   FAULT_CATEGORIES,
   rankNearestProperties,
   resolveOrgShortName,
@@ -71,23 +70,18 @@ import {
   CheckSquare,
   ChevronRight,
   Columns,
-  Copy,
   CopyPlus,
   ExternalLink,
   FileText,
   Link2,
   LocateFixed,
   Lock,
-  Mail,
   MapPin,
   Merge,
   Pencil,
   Plus,
   Search,
-  Share2,
   Square,
-  Star,
-  Trash2,
   Archive,
   Unlock,
   UserCheck,
@@ -260,7 +254,6 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
   const [copiedSupTokenId, setCopiedSupTokenId] = useState<string | null>(null);
   const [unlockReason, setUnlockReason] = useState('');
   const [unlockPromptOpen, setUnlockPromptOpen] = useState(false);
-  const [confirmDeleteWo, setConfirmDeleteWo] = useState(false);
   const [editingHeader, setEditingHeader] = useState(false);
   const headerVersion = useRef<string | undefined>(undefined);
   const descVersion = useRef<string | undefined>(undefined);
@@ -351,7 +344,6 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
   const [newCostResp, setNewCostResp] = useState<CostResponsibility>('fastighet');
   const [newCostSek, setNewCostSek] = useState<number>(0);
   const orgShort = resolveOrgShortName(moduleConfig);
-  const defaultKstl = moduleConfig?.orgDefaultKstl ?? DEFAULT_KSTL;
   const [newAssignedTo, setNewAssignedTo] = useState(activeUserName || '');
   const [showCreateMore, setShowCreateMore] = useState(false);
   const [gpsRef, setGpsRef] = useState<{ lat: number; lng: number; label: string; isLive: boolean } | null>(null);
@@ -386,7 +378,6 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
   const [orderBody, setOrderBody] = useState('');
   const [includeDescInMail, setIncludeDescInMail] = useState(true);
   const [includeLogInMail, setIncludeLogInMail] = useState(false);
-  const [copiedQuickCard, setCopiedQuickCard] = useState(false);
   const [sideShareFeedback, setSideShareFeedback] = useState<string | null>(null);
   const [sideShareSending, setSideShareSending] = useState(false);
   const [orderWasSent, setOrderWasSent] = useState(false);
@@ -780,7 +771,6 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
   const handleCloseDetail = () => {
     setSelectedId(null);
     clearHoverPreview();
-    setConfirmDeleteWo(false);
     setUnlockPromptOpen(false);
     onClearSelection?.();
   };
@@ -931,22 +921,6 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
       setInlineSupFramework(true);
     } finally {
       setInlineSupSaving(false);
-    }
-  };
-
-  const handleCopyQuickCard = async (wo: WorkOrder) => {
-    const sup = suppliers.find((s) => s.id === wo.supplierId);
-    const text = buildWorkOrderShareText({
-      property: propMap.get(wo.propertyId),
-      workOrder: wo,
-      supplier: sup,
-    });
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopiedQuickCard(true);
-      setTimeout(() => setCopiedQuickCard(false), 2200);
-    } catch {
-      // Fallback ignored
     }
   };
 
@@ -2653,14 +2627,12 @@ export const WorkorderManager: React.FC<WorkorderManagerProps> = ({
                       onMouseLeave={clearHoverPreview}
                       onClick={() => {
                         clearHoverPreview();
-                        setConfirmDeleteWo(false);
                         setSelectedId(wo.id);
                       }}
                       onKeyDown={(e) => {
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
                           clearHoverPreview();
-                          setConfirmDeleteWo(false);
                           setSelectedId(wo.id);
                         }
                       }}

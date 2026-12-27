@@ -1,5 +1,3 @@
-import fs from 'node:fs';
-import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type {
   AppUser,
@@ -19,7 +17,6 @@ import {
   answerStructuredQuestion,
   answerStructuredQuestionBatch,
   splitMultiQuestions,
-  type ConversationQueryContext,
   type StructuredQueryLoaders,
 } from '../src/utils/localStructuredQuery.ts';
 import type { FastighetGlossaryEntry } from '../src/utils/fastighetGlossary.ts';

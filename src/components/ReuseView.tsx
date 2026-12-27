@@ -736,7 +736,7 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                       <td className="py-2.5 px-3">
                         <div className="flex items-center gap-2.5 min-w-0">
                           {item.photoDataUrl && (
-                            <IconActionButton
+                            <button
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
@@ -744,7 +744,7 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                               }}
                               title="Öppna detaljvy & zooma bild"
                               aria-label={`Förstora bild för ${item.title}`}
-                              className="group relative w-12 h-9 rounded-md overflow-hidden border border-slate-200 hover:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500 shrink-0 cursor-zoom-in"
+                              className="group relative w-12 h-9 rounded-md overflow-hidden border border-slate-200 hover:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500 shrink-0 cursor-zoom-in p-0 bg-slate-100"
                             >
                               <img
                                 src={item.photoDataUrl}
@@ -756,7 +756,7 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                               <span className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/35 flex items-center justify-center transition-colors">
                                 <ZoomIn className="w-3.5 h-3.5 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
                               </span>
-                            </IconActionButton>
+                            </button>
                           )}
                           <div className="min-w-0">
                             <p className="font-semibold text-slate-900 truncate">{item.title}</p>
@@ -1014,7 +1014,7 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                   <CameraCaptureButton onCapture={(file) => handlePhotoFile(file)} />
                   {form.photoDataUrl && (
                     <div className="flex items-center gap-2">
-                      <IconActionButton
+                      <button
                         type="button"
                         onClick={() =>
                           setPreviewPhotoItem({
@@ -1035,7 +1035,7 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                         }
                         title="Förstora bild"
                         aria-label="Förstora förhandsvisningsbild"
-                        className="group relative w-10 h-10 rounded overflow-hidden border border-slate-200 hover:border-teal-500 cursor-zoom-in"
+                        className="group relative w-10 h-10 rounded overflow-hidden border border-slate-200 hover:border-teal-500 cursor-zoom-in p-0 bg-slate-100"
                       >
                         <img
                           src={form.photoDataUrl}
@@ -1045,7 +1045,7 @@ export const ReuseView: React.FC<ReuseViewProps> = ({
                         <span className="absolute inset-0 bg-slate-900/0 group-hover:bg-slate-900/35 flex items-center justify-center transition-colors">
                           <ZoomIn className="w-3.5 h-3.5 text-white opacity-0 group-hover:opacity-100 transition-opacity" />
                         </span>
-                      </IconActionButton>
+                      </button>
                       <IconActionButton action="delete"
                         type="button"
                         onClick={() => setForm((f) => ({ ...f, photoDataUrl: '' }))}

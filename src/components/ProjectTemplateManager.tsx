@@ -18,14 +18,9 @@ import {
   X,
   Plus,
   Trash2,
-  Layers,
   CheckSquare,
   FileText,
-  Sparkles,
-  Copy,
   Flag,
-  Clock,
-  ArrowRight,
   FolderPlus,
   CheckCircle2,
   BookmarkCheck
@@ -122,7 +117,7 @@ export const ProjectTemplateManager: React.FC<ProjectTemplateManagerProps> = ({
   const [newTaskDesc, setNewTaskDesc] = useState('');
   const [newTaskPriority, setNewTaskPriority] = useState<TaskPriority>('Hög');
   const [newTaskRole, setNewTaskRole] = useState('Projektledare');
-  const [newTaskOffset, setNewTaskOffset] = useState<number>(30);
+  const [newTaskOffset] = useState<number>(30);
 
   const [newDocTitle, setNewDocTitle] = useState('');
   const [newDocType, setNewDocType] = useState<DocumentType>('Ritning (A/K/VVS/EL)');

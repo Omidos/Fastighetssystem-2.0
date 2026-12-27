@@ -1430,6 +1430,22 @@ html[data-theme="excel-blue"] table {
   border: 1px solid var(--ds-table-grid);
 }
 
+html[data-theme="excel-blue"] .ds-card table {
+  border: 0;
+}
+
+html[data-theme="excel-blue"] .ds-card thead th {
+  border-top: 0;
+}
+
+html[data-theme="excel-blue"] .ds-card thead th:first-child {
+  border-left: 0;
+}
+
+html[data-theme="excel-blue"] .ds-card tbody tr:last-child td {
+  border-bottom: 0;
+}
+
 html[data-theme="excel"] thead th,
 html[data-theme="excel-blue"] thead th {
   background-color: var(--ds-table-head-bg);

@@ -13,29 +13,21 @@ import {
   CircleDot,
   ClipboardCheck,
   Building,
-  Cloud,
-  CloudOff,
   Compass,
   Cpu,
   Sparkles,
   Database,
-  Download,
-  FileJson,
   FolderOpen,
-  FolderSync,
-  HardDrive,
   HelpCircle,
   Home,
   KeyRound,
   LayoutDashboard,
-  Loader2,
   LogOut,
   Menu,
   Nfc,
   Moon,
   Plus,
   Recycle,
-  RefreshCw,
   Save,
   Search,
   Settings,
@@ -46,13 +38,12 @@ import {
   Truck,
   Upload,
   UserPlus,
-  WifiOff,
   Wrench,
   X,
 } from 'lucide-react';
 import { api, type OneDriveSyncStatus } from '../services/api.ts';
 import { OneDriveSyncControl } from './OneDriveSyncControl.tsx';
-import { localFileDb, LocalFileDbSnapshot } from '../utils/localFileDb.ts';
+import { localFileDb } from '../utils/localFileDb.ts';
 import { legacyOfflineDrafts, type LegacyOfflineDraft } from '../utils/legacyOfflineDrafts.ts';
 import { omniVault, VaultSnapshotState } from '../utils/vault.ts';
 import {

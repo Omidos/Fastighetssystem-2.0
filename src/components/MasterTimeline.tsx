@@ -1,29 +1,22 @@
 import { IconActionButton } from './IconActionButton';
 import React, { useEffect, useState, useMemo } from 'react';
-import { Project, Property, ProjectMeeting, ProjectMilestone } from '../types/index.ts';
-import { formatDate, formatSEK, getStatusBadgeClasses } from '../utils/formatters.ts';
+import { Project, Property, ProjectMeeting } from '../types/index.ts';
+import { formatDate, getStatusBadgeClasses } from '../utils/formatters.ts';
 import { ProjectPicker, type ProjectSelection } from './ProjectPicker.tsx';
 import { CalendarMonthView } from './CalendarMonthView.tsx';
 import { useUserPrefs } from '../utils/userPrefsContext.tsx';
 import { 
   CalendarClock, 
   Building2, 
-  Flag, 
   CheckCircle2, 
-  Users, 
   ChevronRight, 
   Calendar as CalendarIcon, 
-  Clock, 
-  Layers, 
   ArrowRight, 
   TrendingUp, 
   AlertTriangle, 
   Columns, 
-  Maximize2, 
-  Filter, 
   SlidersHorizontal, 
   BarChart3, 
-  CalendarCheck2 
 } from 'lucide-react';
 
 interface MasterTimelineProps {

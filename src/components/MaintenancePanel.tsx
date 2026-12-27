@@ -1,6 +1,6 @@
 import { IconActionButton } from './IconActionButton';
 import React, { useCallback, useEffect, useState } from 'react';
-import { Activity, CalendarClock, RefreshCw, Wrench } from 'lucide-react';
+import { CalendarClock, RefreshCw, Wrench } from 'lucide-react';
 import type { ModuleConfig } from '../types/index.ts';
 import { evaluateMaintenance, type MaintenanceConfig } from '../utils/maintenance.ts';
 

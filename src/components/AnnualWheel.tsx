@@ -58,7 +58,6 @@ import {
   LayoutDashboard,
   List,
   ListChecks,
-  Lock,
   Plus,
   RotateCcw,
   Search,

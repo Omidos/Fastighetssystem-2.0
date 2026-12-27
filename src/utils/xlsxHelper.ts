@@ -541,20 +541,11 @@ const ORDER_CHECK_COLS: Array<[string, RegExp]> = [
   ['Status', /^status$/i],
 ];
 
-const normHeader = (s: unknown) =>
-  String(s ?? '')
-    .trim()
-    .toLowerCase()
-    .replace(/\s*\*$/, '')
-    .replace(/\s+/g, ' ');
-
 function classifyFieldCheckHeaders(headers: string[]): {
   kind: string;
   where: string;
   map: string[];
 } {
-  const n = headers.map(normHeader);
-
   const um = headers.map(
     (h) => (USER_CHECK_COLS.find(([, re]) => re.test(String(h).trim())) || [''])[0]
   );

@@ -1,5 +1,5 @@
 import { IconActionButton } from './IconActionButton';
-import React,{useEffect,useMemo,useRef,useState} from 'react';
+import {useEffect,useMemo,useRef,useState} from 'react';
 import {createPortal} from 'react-dom';
 import {Camera,CreditCard,Printer,X} from 'lucide-react';
 import type {KeyRecord,Property} from '../types/index.ts';

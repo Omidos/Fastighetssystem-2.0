@@ -441,7 +441,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
   const [designation, setDesignation] = useState('');
   const [objectNo, setObjectNo] = useState('');
   const [address, setAddress] = useState('');
-  const [municipality, setMunicipality] = useState(moduleConfig?.orgCity || '');
+  const [municipality] = useState(moduleConfig?.orgCity || '');
   const [ownerId, setOwnerId] = useState('');
   const [landlord, setLandlord] = useState('');
   const [area, setArea] = useState<number>(1500);
@@ -538,7 +538,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
   const [newKeyNo, setNewKeyNo] = useState('');
   const [newKeyKind, setNewKeyKind] = useState<KeyKind>('Tagg');
   const [newKeyHolder, setNewKeyHolder] = useState('');
-  const [newKeyGroup, setNewKeyGroup] = useState('All personal');
+  const [newKeyGroup] = useState('All personal');
 
   // Lokaldokument state
   const [docKindFilter, setDocKindFilter] = useState<string>('');
@@ -2895,7 +2895,7 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                       <>
                         <div className="flex justify-between gap-4">
                           <dt className="text-[var(--ds-muted)] shrink-0">Fastighetsägare</dt>
-                          <dd className="font-medium text-[var(--ds-ink-strong)] text-right space-y-0.5">
+                          <dd className="min-w-0 break-words font-medium text-[var(--ds-ink-strong)] text-right space-y-0.5">
                             <div className="inline-flex items-center justify-end gap-1.5 flex-wrap">
                               <span>
                                 {linkedOwner?.name || selectedProperty.landlord || '–'}
@@ -2946,12 +2946,15 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                         {managersList.length > 0 && (
                           <div className="flex justify-between gap-4">
                             <dt className="text-[var(--ds-muted)] shrink-0">
-                              {managersList.length > 1 ? 'Förvaltare' : 'Förvaltare'}
+                              Förvaltare
                             </dt>
-                            <dd className="text-[var(--ds-ink)] text-right space-y-1">
+                            <dd className="min-w-0 break-words text-[var(--ds-ink)] text-right space-y-1">
                               {managersList.map((m, idx) => (
-                                <div key={`${m.name}-${idx}`} className="leading-snug">
-                                  {[m.name, m.phone, m.email].filter(Boolean).join(' · ')}
+                                <div key={`${m.name}-${idx}`} className="leading-snug break-words">
+                                  {[m.name, m.phone].filter(Boolean).join(' · ')}
+                                  {m.email ? (
+                                    <span className="block break-all text-[var(--ds-muted)]">{m.email}</span>
+                                  ) : null}
                                 </div>
                               ))}
                             </dd>
@@ -2961,15 +2964,15 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                     );
                   })()}
                   <div className="flex justify-between gap-4">
-                    <dt className="text-[var(--ds-muted)]">Felanmälan hyresvärd</dt>
-                    <dd className="font-mono text-[var(--ds-ink)] text-right">
+                    <dt className="text-[var(--ds-muted)] shrink-0">Felanmälan hyresvärd</dt>
+                    <dd className="min-w-0 break-all font-mono text-[var(--ds-ink)] text-right">
                       {selectedProperty.faultReportEmail || '–'}
                     </dd>
                   </div>
                   {(selectedProperty.totalAreaM2 > 0 || selectedProperty.apartmentsCount) && (
                     <div className="flex justify-between gap-4">
-                      <dt className="text-[var(--ds-muted)]">Yta / Lägenheter</dt>
-                      <dd className="text-[var(--ds-ink)] text-right tabular-nums">
+                      <dt className="text-[var(--ds-muted)] shrink-0">Yta / Lägenheter</dt>
+                      <dd className="min-w-0 break-words text-[var(--ds-ink)] text-right tabular-nums">
                         {selectedProperty.totalAreaM2 > 0
                           ? `${Math.round(selectedProperty.totalAreaM2 ?? 0).toLocaleString('sv-SE')} m²`
                           : '–'}
@@ -2981,8 +2984,8 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                   )}
                   {isOptionalModuleEnabled('fireSafety', moduleConfig, activeUserRole) && (
                     <div className="flex justify-between gap-4">
-                      <dt className="text-[var(--ds-muted)]">Brandskydd (SBA)</dt>
-                      <dd className="font-medium text-[var(--ds-ink-strong)] text-right">
+                      <dt className="text-[var(--ds-muted)] shrink-0">Brandskydd (SBA)</dt>
+                      <dd className="min-w-0 break-words font-medium text-[var(--ds-ink-strong)] text-right">
                         {selectedProperty.sbaResponsible || 'Saknas'}
                         {selectedProperty.sbaNextCheck
                           ? ` · Nästa ${formatDate(selectedProperty.sbaNextCheck)}`
@@ -2991,8 +2994,8 @@ export const PropertyRegister: React.FC<PropertyRegisterProps> = ({
                     </div>
                   )}
                   <div className="flex justify-between gap-4">
-                    <dt className="text-[var(--ds-muted)]">Kontakt på plats</dt>
-                    <dd className="text-[var(--ds-ink)] text-right">
+                    <dt className="text-[var(--ds-muted)] shrink-0">Kontakt på plats</dt>
+                    <dd className="min-w-0 break-words text-[var(--ds-ink)] text-right">
                       {[selectedProperty.contactPerson, selectedProperty.contactPhone]
                         .filter(Boolean)
                         .join(' · ') || '–'}

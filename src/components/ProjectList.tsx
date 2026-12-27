@@ -11,7 +11,6 @@ import {
   ProjectTask,
   Property,
   ProjectStatus,
-  ProjectType,
   WorkOrder,
 } from '../types/index.ts';
 import { formatSEK, formatDate, getStatusBadgeClasses } from '../utils/formatters.ts';
@@ -615,9 +614,6 @@ export const ProjectList: React.FC<ProjectListProps> = ({
           {filteredProjects.map(project => {
             const property = propertyMap.get(project.propertyId);
             const statusStyle = getStatusBadgeClasses(project.status);
-            const budgetPercent = project.budgetTotalSek > 0 
-              ? Math.min(100, Math.round((project.spentTotalSek / project.budgetTotalSek) * 100))
-              : 0;
 
             const end = new Date(project.endDate).getTime();
             const now = Date.now();

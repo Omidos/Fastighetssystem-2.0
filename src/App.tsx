@@ -16,7 +16,6 @@ import {
   NewsItem,
   Occupancy,
   OutcomeData,
-  PassageAlarmInventoryItem,
   PlannedAction,
   Project,
   ProjectDocument,
@@ -75,7 +74,6 @@ import {
   EconomySubTab,
   LokalSection,
   Navbar,
-  NAV_ITEMS,
   ProjectSection,
   SettingsSubTab,
   WorkspaceSidebar,
@@ -128,7 +126,7 @@ import { applyUserProfileUpdate } from './utils/userProfileMerge.ts';
 import { UserPrefsProvider } from './utils/userPrefsContext.tsx';
 import { canAccess, canPurge } from './utils/permissions.ts';
 import { PurgeAccess } from './components/PurgeAccess.tsx';
-import { AlertTriangle, Loader2, Lock, RefreshCw, X } from 'lucide-react';
+import { AlertTriangle, Lock, RefreshCw, X } from 'lucide-react';
 import { evaluateMaintenance } from './utils/maintenance.ts';
 
 const WorkorderManager = lazy(() => import('./components/WorkorderManager.tsx').then(module => ({ default: module.WorkorderManager })));
@@ -192,7 +190,6 @@ const FALLBACK_USER: AppUser = {
 const emptyBudget = (year: number): AnnualBudget => ({ year, driftBudgetSek: 0, investBudgetSek: 0 });
 
 const EMPTY_GUIDES: NonNullable<ModuleConfig['guides']> = [];
-const EMPTY_PASSAGE_INVENTORY: PassageAlarmInventoryItem[] = [];
 const VERKTYG_VISIBLE_TABS: AdminToolsTab[] = ['import', 'attachments', 'rco'];
 
 function readInitialPortalState(): {
