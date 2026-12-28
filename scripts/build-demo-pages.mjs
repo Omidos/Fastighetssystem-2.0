@@ -9,7 +9,7 @@
 // lätt stubb (se vite.demo-pages.config.ts); demon startar direkt med
 // påhittade exempeldata och sparar ingenting.
 import { execFileSync } from 'node:child_process';
-import { readFileSync, statSync, writeFileSync, readdirSync } from 'node:fs';
+import { readFileSync, statSync, writeFileSync, readdirSync, cpSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -45,6 +45,8 @@ html = html
 
 writeFileSync(path.join(outDir, 'index.html'), html);
 writeFileSync(path.join(outDir, '.nojekyll'), '');
+// Keep the public presentation alongside the unchanged root demo.
+cpSync(path.join(root, 'docs', 'presentation'), path.join(outDir, 'presentation'), { recursive: true });
 
 let total = statSync(path.join(outDir, 'index.html')).size;
 let largest = 0;

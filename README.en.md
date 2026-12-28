@@ -1,6 +1,6 @@
 # Property Management System (Fastighetssystem)
 
-[På svenska](README.md) · **Live demo:** https://omidos.github.io/Fastighetssystem-2.0/
+[På svenska](README.md) · **[Product presentation (Swedish)](https://omidos.github.io/Fastighetssystem-2.0/presentation/)** · **[Live demo](https://omidos.github.io/Fastighetssystem-2.0/)**
 
 A local-first operations system for property and premises coordination:
 properties and premises, operations, cases, projects, agreements, keys,

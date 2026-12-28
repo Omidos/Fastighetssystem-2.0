@@ -1,8 +1,8 @@
 # Fastighetssystem
 
-[English](README.en.md) · [Release v2026.12.22](RELEASE.md) · Svenska är standardspråk — systemet känner av språket automatiskt (Sverige → svenska, alla andra → engelska tillsvidare) och varje användare kan byta själv.
+[English](README.en.md) · **[Presentation](https://omidos.github.io/Fastighetssystem-2.0/presentation/)** · **[Testa live-demon](https://omidos.github.io/Fastighetssystem-2.0/)** · [Releaser](https://github.com/Omidos/Fastighetssystem-2.0/releases) · Svenska är standardspråk — systemet känner av språket automatiskt (Sverige → svenska, alla andra → engelska tillsvidare) och varje användare kan byta själv.
 
-![Fastighetssystem – syntetisk översikt](docs/assets/fastighet-overview-synthetic.svg)
+![Fastighetssystem – faktisk översikt i publik demo](docs/presentation/assets/overview.webp)
 
 Ett local-first verksamhetsstöd för fastighets- och lokalsamordning: fastigheter
 och lokaler, verksamheter, ärenden, projekt, avtal, nycklar, installationer,
@@ -15,17 +15,19 @@ påhittade exempeldata.
 
 ## Presentation
 
-Skärmbilder från demon med påhittade data. Testa själv:
-https://omidos.github.io/Fastighetssystem-2.0/ — tryck **?** och välj
-**Genomgång av systemet** för en valfri steg-för-steg-genomgång.
+[Utforska den nya presentationssidan](https://omidos.github.io/Fastighetssystem-2.0/presentation/) på dator, surfplatta eller mobil. [Öppna live-demon direkt](https://omidos.github.io/Fastighetssystem-2.0/) utan inloggning. Tryck **?** och välj **Genomgång av systemet** för en valfri steg-för-steg-genomgång.
 
-| Översikt med Fastighetshjälpens insikter | Fastighetssida, viktigaste först |
+Faktiska skärmbilder från den publika demon v2026.12.27-2105 med enbart fiktiva exempeldata.
+
+| Lokaler | Ärenden |
 |---|---|
-| ![Översikt med Fastighetshjälpens insikter](public/screenshots/overview.svg) | ![Fastighetssida, viktigaste först](public/screenshots/property.svg) |
-| **Felanmälan med första-linjen-checklista** | **Projektchecklista med beroenden** |
-| ![Felanmälan med första-linjen-checklista](public/screenshots/checklist.svg) | ![Projektchecklista med beroenden och ändringslogg](public/screenshots/project.svg) |
-| **Admin: moduler, underhåll & självläkning** | **Genomgång av systemet (valfri)** |
-| ![Admin och inställningar med underhåll och självläkning](public/screenshots/setup.svg) | ![Genomgång av systemet](public/screenshots/tour.svg) |
+| ![Lokalregister i den publika demon](docs/presentation/assets/properties.webp) | ![Ärendelista i den publika demon](docs/presentation/assets/cases.webp) |
+| **Projekt** | **Ekonomi och årshjul** |
+| ![Projektlista i den publika demon](docs/presentation/assets/projects.webp) | ![Ekonomi i den publika demon](docs/presentation/assets/finance.webp) |
+| **Lokalbehovsplan** | **Komponentregister och underhållsplan** |
+| ![Lokalbehovsplan i den publika demon](docs/presentation/assets/planning.webp) | ![Komponentregister i den publika demon](docs/presentation/assets/maintenance.webp) |
+| **Återbruk** | **Översikt på mobil** |
+| ![Återbruk i den publika demon](docs/presentation/assets/reuse.webp) | <img src="docs/presentation/assets/overview-mobile.webp" alt="Översikt på mobil i den publika demon" width="180"> |
 
 Systemet sköter sig självt: watchdog-start (`--watch`) startar om vid
 krasch/hängning, autostart vid inloggning, underhållsläge med notis i
