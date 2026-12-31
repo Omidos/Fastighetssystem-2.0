@@ -208,7 +208,7 @@ describe('Direct OneDrive SQLite (TRUNCATE), single fastighet.lock, backup pruni
     // Seed 18 synthetic daily snapshots
     for (let day = 1; day <= 18; day += 1) {
       const dd = String(day).padStart(2, '0');
-      writeFileSync(join(backupDir, `fastighet-2026-11-${dd}.db`), 'synthetic-snapshot');
+      createBundleDb(join(backupDir, `fastighet-2026-11-${dd}.db`), makeSyntheticBundle());
     }
 
     const removed = pruneLocalSqliteBackups(root, 14);

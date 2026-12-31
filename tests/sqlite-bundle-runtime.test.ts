@@ -1,11 +1,12 @@
-import { existsSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import { commitBundleDb, createBundleDb, loadBundleDb, SqliteWriteConflict, withBundleDb } from '../server/sqlite/bundleStore';
 import { createLocalSnapshot } from '../server/sqlite/localBackup';
 import type { BackupBundle } from '../src/types';
-import { ensureDailyLocalSqliteBackup, sqliteRoot } from '../server/sqlite/localRuntime';
+import { ensureDailyLocalSqliteBackup, pruneLocalSqliteBackups, sqliteRoot } from '../server/sqlite/localRuntime';
 
 function sample() {
   return {
@@ -155,7 +156,8 @@ it('behåller 30 svenska kalenderdagar, tre uppdateringskopior och manuella file
     ensureDailyLocalSqliteBackup(root,new Date('2026-10-01T10:00:00Z'));
     const backup = (s:string) => join(root,'backup','fastighet-'+s+'.db');
     for (const s of ['manuell','2026-10-31','2026-11-01','2026-11-02','2026-11-03','2026-11-04']) {
-      writeFileSync(backup(s==='manuell'?s:s+'T10-00-00-000Z-fore-uppdatering'),'fixture');
+      if (s === 'manuell') writeFileSync(backup(s), 'fixture');
+      else createBundleDb(backup(s+'T10-00-00-000Z-fore-uppdatering'), sample() as unknown as BackupBundle);
     }
     const last=ensureDailyLocalSqliteBackup(root,new Date('2026-11-29T23:15:00Z'));
     expect(existsSync(backup('2026-10-01'))).toBe(false);
@@ -186,3 +188,129 @@ it('behåller föregående dagskopia vid exklusivt SQLite-lås och kan försöka
     expect(existsSync(first!)).toBe(false);
   } finally { rmSync(root,{recursive:true,force:true}); }
 }, 20000);
+
+
+it.each(['', 'inte SQLite'])('ersätter inte en felaktig dagsfil tyst (%j), utan sparar en ny verifierad kopia', (invalid) => {
+  const root = mkdtempSync(join(tmpdir(), 'fastighet-daily-invalid-'));
+  const file = join(root, 'fastighet.db');
+  const earlier = new Date('2026-12-13T10:00:00Z');
+  const today = new Date('2026-12-14T10:00:00Z');
+  const dir = join(root, 'backup');
+  const target = join(dir, 'fastighet-2026-12-14.db');
+  try {
+    createBundleDb(file, sample() as unknown as BackupBundle);
+    const previous = ensureDailyLocalSqliteBackup(root, earlier)!;
+    const prevBytes = readFileSync(previous);
+    writeFileSync(target, invalid);
+    expect(ensureDailyLocalSqliteBackup(root, today)).toBe(target);
+    expect(loadBundleDb(target, true)).toEqual(loadBundleDb(file, true));
+    expect(readFileSync(previous)).toEqual(prevBytes);
+    expect(loadBundleDb(previous, true).bundle.data.projects?.[0]?.id).toBe('job');
+    const invalidCopies = readdirSync(dir).filter(name => name.startsWith('fastighet-2026-12-14.db.invalid-'));
+    expect(invalidCopies).toHaveLength(1);
+    expect(readFileSync(join(dir, invalidCopies[0]), 'utf8')).toBe(invalid);
+    const goodBytes = readFileSync(target);
+    expect(ensureDailyLocalSqliteBackup(root, today)).toBeNull();
+    expect(readFileSync(target)).toEqual(goodBytes);
+  } finally { rmSync(root, {recursive: true, force: true}); }
+});
+
+it('gallrar inte bort senaste giltiga kopian när nyare dagsfiler är korrupta', () => {
+  const root = mkdtempSync(join(tmpdir(), 'fastighet-invalid-prune-'));
+  try {
+    createBundleDb(join(root, 'fastighet.db'), sample() as unknown as BackupBundle);
+    const previous = ensureDailyLocalSqliteBackup(root, new Date('2026-12-13T10:00:00Z'))!;
+    const bytes = readFileSync(previous);
+    const corrupt = join(root, 'backup', 'fastighet-2026-12-14.db');
+    writeFileSync(corrupt, 'inte SQLite');
+    expect(pruneLocalSqliteBackups(root, 1, new Date('2026-12-15T10:00:00Z'))).toEqual([]);
+    expect(readFileSync(previous)).toEqual(bytes);
+    expect(loadBundleDb(previous, true).bundle.data.projects?.[0]?.id).toBe('job');
+    expect(readFileSync(corrupt, 'utf8')).toBe('inte SQLite');
+  } finally { rmSync(root, {recursive: true, force: true}); }
+});
+
+
+it('bevarar en främmande SQLite-fil och skapar en ny dagsbackup, utan att förväxla okänd schemaversion med korruption', () => {
+  const root = mkdtempSync(join(tmpdir(), 'fastighet-daily-foreign-'));
+  const day = new Date('2026-12-14T10:00:00Z');
+  try {
+    createBundleDb(join(root, 'fastighet.db'), sample() as unknown as BackupBundle);
+    const previous = ensureDailyLocalSqliteBackup(root, new Date('2026-12-13T10:00:00Z'))!;
+    const target = join(root, 'backup', 'fastighet-2026-12-14.db');
+    const foreign = new DatabaseSync(target);
+    try { foreign.exec('CREATE TABLE unrelated (id INTEGER); INSERT INTO unrelated VALUES (1)'); }
+    finally { foreign.close(); }
+    const original = readFileSync(target);
+    expect(ensureDailyLocalSqliteBackup(root, day)).toBe(target);
+    const names = readdirSync(join(root, 'backup')).filter(n => n.startsWith('fastighet-2026-12-14.db.invalid-'));
+    expect(names).toHaveLength(1);
+    expect(readFileSync(join(root, 'backup', names[0]))).toEqual(original);
+    const future = new DatabaseSync(target);
+    try { future.exec('PRAGMA user_version=2'); } finally { future.close(); }
+    const futureBytes = readFileSync(target);
+    expect(() => ensureDailyLocalSqliteBackup(root, day)).toThrow(/databasversion/);
+    expect(readFileSync(target)).toEqual(futureBytes);
+    expect(existsSync(previous)).toBe(true);
+  } finally { rmSync(root, {recursive: true, force: true}); }
+});
+
+it('flyttar inte en giltig dagsbackup som tillfälligt är exklusivt låst', () => {
+  const root = mkdtempSync(join(tmpdir(), 'fastighet-daily-target-locked-'));
+  const day = new Date('2026-12-14T10:00:00Z');
+  try {
+    createBundleDb(join(root, 'fastighet.db'), sample() as unknown as BackupBundle);
+    const target = ensureDailyLocalSqliteBackup(root, day)!;
+    const bytes = readFileSync(target);
+    const lock = new DatabaseSync(target);
+    try {
+      lock.exec('BEGIN EXCLUSIVE');
+      expect(() => ensureDailyLocalSqliteBackup(root, day)).toThrow(/locked|busy/i);
+      expect(readdirSync(join(root, 'backup'))).toEqual(['fastighet-2026-12-14.db']);
+    } finally { lock.close(); }
+    expect(readFileSync(target)).toEqual(bytes);
+    expect(ensureDailyLocalSqliteBackup(root, day)).toBeNull();
+  } finally { rmSync(root, {recursive: true, force: true}); }
+}, 20000);
+
+it('behåller tidigare återställbar backup när den nya lokala kopian saknar förväntad tabell', () => {
+  const root = mkdtempSync(join(tmpdir(), 'fastighet-daily-bad-source-'));
+  const file = join(root, 'fastighet.db');
+  try {
+    createBundleDb(file, sample() as unknown as BackupBundle);
+    const previous = ensureDailyLocalSqliteBackup(root, new Date('2026-12-13T10:00:00Z'))!;
+    const bytes = readFileSync(previous);
+    withBundleDb(file, db => db.exec('DROP TABLE project_tasks'));
+    expect(() => ensureDailyLocalSqliteBackup(root, new Date('2026-12-14T10:00:00Z'), 1)).toThrow(/återställas/);
+    expect(readFileSync(previous)).toEqual(bytes);
+    expect(loadBundleDb(previous, true).bundle.data.projects?.[0]?.id).toBe('job');
+  } finally { rmSync(root, {recursive: true, force: true}); }
+});
+
+it('reparerar en syntetisk team-dagskopia och lämnar lokala användare och importfiler utanför teamkopian', () => {
+  const root = mkdtempSync(join(tmpdir(), 'fastighet-daily-team-'));
+  const originalArchive = process.env.FASTIGHET_TEAM_ARCHIVE;
+  process.env.FASTIGHET_TEAM_ARCHIVE = join(root, 'synthetic-team');
+  try {
+    const fixture = sample() as unknown as BackupBundle;
+    fixture.data.users = [{ id: 'synthetic-user' }] as unknown as BackupBundle['data']['users'];
+    fixture.data.importFiles = [{ id: 'synthetic-import' }] as unknown as BackupBundle['data']['importFiles'];
+    const file = join(root, 'fastighet.db');
+    createBundleDb(file, fixture);
+    const earlier = ensureDailyLocalSqliteBackup(root, new Date('2026-12-13T10:00:00Z'))!;
+    const folder = join(root, 'synthetic-team', 'backup');
+    const target = join(folder, 'fastighet-2026-12-14.db');
+    writeFileSync(target, '');
+    expect(ensureDailyLocalSqliteBackup(root, new Date('2026-12-14T10:00:00Z'))).toBe(target);
+    expect(loadBundleDb(target, true).bundle.data.users).toEqual([]);
+    expect(loadBundleDb(target, true).bundle.data.importFiles).toEqual([]);
+    expect(loadBundleDb(file, true).bundle.data.users).toHaveLength(1);
+    expect(loadBundleDb(file, true).bundle.data.importFiles).toHaveLength(1);
+    expect(loadBundleDb(earlier, true).bundle.data.projects?.[0]?.id).toBe('job');
+    expect(readdirSync(folder).filter(n => n.startsWith('fastighet-2026-12-14.db.invalid-'))).toHaveLength(1);
+  } finally {
+    if (originalArchive === undefined) delete process.env.FASTIGHET_TEAM_ARCHIVE;
+    else process.env.FASTIGHET_TEAM_ARCHIVE = originalArchive;
+    rmSync(root, {recursive: true, force: true});
+  }
+});

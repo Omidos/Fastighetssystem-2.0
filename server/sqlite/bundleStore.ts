@@ -266,6 +266,36 @@ export function loadBundleDb(file: string, readOnly = false) {
   } finally { db.close(); }
 }
 
+// Read-only validation of an existing backup. An unreadable/locked file is not
+// evidence of corruption: let callers retry rather than moving or counting it.
+export function isRestorableBundleDb(file: string): boolean {
+  const stat = lstatSync(file);
+  if (!stat.isFile() || stat.nlink !== 1) throw new Error('Databasfilen måste vara en vanlig lokal fil utan länkar.');
+  if (stat.size === 0) return false;
+  let db: DatabaseSync | undefined;
+  try {
+    db = openDb(file, true, true);
+    db.exec('BEGIN');
+    if (db.prepare('PRAGMA application_id').get()?.application_id !== applicationId) return false;
+    if (db.prepare('PRAGMA user_version').get()?.user_version !== schemaVersion) {
+      // A newer/older valid database must not be treated as corrupt.
+      throw new Error('Säkerhetskopians databasversion kan inte verifieras.');
+    }
+    if (db.prepare('PRAGMA quick_check').get()?.quick_check !== 'ok') return false;
+    if (!db.prepare('SELECT generation FROM fastighet_meta WHERE singleton=1').get()) return false;
+    const { bundle, generation } = readBundle(db);
+    return Array.isArray(bundle.data?.properties) && Number.isSafeInteger(generation) && generation > 0;
+  } catch (error) {
+    const sqlite = error as { errcode?: number; message?: string };
+    const primary = typeof sqlite.errcode === 'number' ? sqlite.errcode & 255 : 0;
+    // SQLITE_CORRUPT / SQLITE_NOTADB, missing application schema, invalid JSON.
+    if (primary === 11 || primary === 26 ||
+        (primary === 1 && /no such (?:table|column)/i.test(sqlite.message || '')) ||
+        error instanceof SyntaxError) return false;
+    throw error;
+  } finally { db?.close(); }
+}
+
 export function commitBundleDb(file: string, bundle: BackupBundle, expectedGeneration: number) {
   if (!existsSync(file)) throw new SqliteWriteConflict();
   const db = openDb(file, false);

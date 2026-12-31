@@ -7,7 +7,7 @@ import { LocalRecordStore } from '../server/sqlite/localRecordStore';
 import { OneDriveEventSyncManager } from '../server/sqlite/oneDriveEventSync';
 import { SyncReceipts } from '../server/sqlite/syncReceipts';
 import { LocalKnowledge } from '../server/sqlite/localKnowledge';
-import { loadBundleDb } from '../server/sqlite/bundleStore';
+import { createBundleDb, loadBundleDb } from '../server/sqlite/bundleStore';
 import { pruneLocalSqliteBackups } from '../server/sqlite/localRuntime';
 import type { BackupBundle } from '../src/types';
 
@@ -106,7 +106,12 @@ it('never prunes manual or pre-update copies as daily files', () => {
   const dir = folder(), backup = join(dir,'backup');
   mkdirSync(backup);
   for(const name of ['manual','2026-01-01T10-00-00-000Z-fore-uppdatering','2026-01-02','2026-01-03']) {
-    writeFileSync(join(backup,'fastighet-'+name+'.db'),'test');
+    const file = join(backup,'fastighet-'+name+'.db');
+    if (name === 'manual' || name.includes('fore-uppdatering')) writeFileSync(file, 'test');
+    else createBundleDb(file, {
+      app: 'Fastighetssystem', version: 3, exportedAt: '2026-01-01', counts: {},
+      data: { properties: [{ id: 'p', name: 'Fiktivt test' }] },
+    } as unknown as BackupBundle);
   }
   expect(pruneLocalSqliteBackups(dir,1)).toEqual(['fastighet-2026-01-02.db']);
 });

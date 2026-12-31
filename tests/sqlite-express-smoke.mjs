@@ -165,7 +165,16 @@ try {
   assert.equal(reset.status, 200);
   assert.deepEqual(reset.data.modules, {});
   await stop();
+  // A zero-byte daily file from an interrupted backup must not suppress the
+  // next startup's backup. The old bytes and previous valid copy are retained.
+  writeFileSync(join(backupDir, firstDaily), '');
+  const retained = readFileSync(join(backupDir, 'retained-copy.db'));
   await start();
+  assert.equal(readFileSync(join(backupDir, firstDaily)).subarray(0, 15).toString(), 'SQLite format 3');
+  assert.deepEqual(readFileSync(join(backupDir, 'retained-copy.db')), retained);
+  const damaged = readdirSync(backupDir).filter(name => name.startsWith(firstDaily + '.invalid-'));
+  assert.equal(damaged.length, 1);
+  assert.equal(readFileSync(join(backupDir, damaged[0])).length, 0);
   const nextLogin = await request('/auth/login', { method: 'POST', body: { username: 'admin', password: 'Fiktivt testlösen 2026' } });
   assert.equal(nextLogin.status, 200);
   const defaultsAfterRestart = await request('/settings/modules', { token: nextLogin.data.token });

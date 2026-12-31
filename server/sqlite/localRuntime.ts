@@ -2,7 +2,7 @@ import {randomUUID,createHash} from 'node:crypto';
 import {writeFileSync,constants,copyFileSync,readFileSync,renameSync,rmSync,existsSync, lstatSync, mkdirSync, readdirSync, realpathSync, statSync, unlinkSync } from 'node:fs';
 import { isAbsolute, join, relative, resolve, dirname, sep } from 'node:path';
 import type { BackupBundle } from '../../src/types/index';
-import { commitBundleDb, createBundleDb, loadBundleDb, SqliteWriteConflict, withBundleDb } from './bundleStore';
+import { commitBundleDb, createBundleDb, isRestorableBundleDb, loadBundleDb, SqliteWriteConflict, withBundleDb } from './bundleStore';
 import { createLocalSnapshot } from './localBackup';
 import {
   acquireEditLease,
@@ -276,7 +276,7 @@ export function pruneLocalSqliteBackups(root: string, maxSnapshots = DEFAULT_MAX
     const file = join(dir, name);
     try {
       const st = lstatSync(file);
-      if (!st.isFile() || st.nlink !== 1) continue;
+      if (!st.isFile() || st.nlink !== 1 || !isRestorableBundleDb(file)) continue;
       const count = (counts.get(kind) || 0) + 1;
       counts.set(kind,count);
       const limit = kind === 'fore-uppdatering' || kind === 'fore-synk' ? 3 : Math.max(1, Math.floor(maxSnapshots));
@@ -296,18 +296,31 @@ export function ensureDailyLocalSqliteBackup(root: string, date = new Date(), ma
   const target = join(process.env.FASTIGHET_TEAM_ARCHIVE?backupFolder(root):subdirectory(root,'backup'), 'fastighet-' + day + '.db');
   const alreadyDone = () => {
     try {
-      if (!lstatSync(target).isFile()) throw new Error('Dagens backup är inte en vanlig fil.');
-      return true;
+      const st = lstatSync(target);
+      if (!st.isFile() || st.nlink !== 1) throw new Error('Dagens backup är inte en vanlig fil utan länkar.');
+      return isRestorableBundleDb(target);
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false;
       throw error;
     }
   };
-  if (alreadyDone()) {
-    return null;
+  if (alreadyDone()) return null;
+
+  // Keep the invalid bytes outside the automatic retention pattern. Recheck
+  // identity and validation first, in case another process repaired the file.
+  if (existsSync(target)) {
+    const before = fileMeta(target);
+    if (alreadyDone()) return null;
+    const after = fileMeta(target);
+    if (before.fileIdentity !== after.fileIdentity || before.mtimeMs !== after.mtimeMs || before.size !== after.size) {
+      throw new Error('Dagens backup ändrades under kontrollen. Försöker igen.');
+    }
+    renameSync(target, target + '.invalid-' + randomUUID());
+    console.warn('[sqlite] Ogiltig dagsbackup bevarad separat; försöker skapa en verifierad kopia.');
   }
   try {
     snapshot(root,file,target);
+    if (!isRestorableBundleDb(target)) throw new Error('Dagens backup kunde inte återställas. Tidigare kopior behålls.');
     pruneLocalSqliteBackups(root, maxSnapshots, date);
     return target;
   } catch (error) {
